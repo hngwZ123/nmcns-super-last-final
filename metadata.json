@@ -1,0 +1,6 @@
+{
+  "name": "Hồ Sơ Năng Lực Số — NMCNS VNU",
+  "description": "Portfolio cá nhân phục vụ bài tập học phần Nhập môn Công nghệ số tại Đại học Quốc gia Hà Nội (VNU), tích hợp chỉnh sửa thông tin, lưu trữ bài tập và phản hồi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

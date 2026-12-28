@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Portfolio cá nhân — Nguyễn Tuấn Hưng · ULIS-VNU",
+  "short_name": "NTH Portfolio",
+  "description": "Hồ sơ học tập Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo tại ULIS-VNU (MSSV: 26042489).",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070403",
+  "theme_color": "#070403",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

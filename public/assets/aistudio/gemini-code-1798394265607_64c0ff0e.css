@@ -1,0 +1,76 @@
+.volt-root {
+  /* Core Palette — Polar Opposite of Obsidian/Amber Fire Edition */
+  --volt-studio: #F4F4EE;          /* Warm studio bone/off-white primary light canvas */
+  --volt-studio-alt: #EAEAE0;      /* Subtle secondary light surface / image frame mat */
+  --volt-lime: #D2FF00;            /* Primary signature electric lime-volt accent */
+  --volt-lime-bright: #DFFF2F;     /* Hover/active glint variant for solid volt fills */
+  --volt-lime-deep: #4A5C00;       /* WCAG AA >= 4.5:1 readable volt-olive ink ON light `#F4F4EE`! */
+  --volt-lime-soft: rgba(210, 255, 0, 0.18);
+  --volt-olive: #262B22;           /* Deep matte olive-charcoal statement & footer band */
+  --volt-olive-mid: #32392D;       /* Elevated card surface inside olive bands */
+  --volt-olive-stroke: rgba(244, 244, 238, 0.085); /* Topographic contours on olive */
+  --volt-carbon: #10110F;          /* Carbon showcase void for 7-week project grid */
+  --volt-carbon-card: #161814;     /* Matte square artifact tile surface */
+  --volt-carbon-border: #2A2E27;   /* Crisp 1px architectural tile hairline */
+  --volt-ink: #111210;             /* Deep primary text on `#F4F4EE` & `#D2FF00` */
+  --volt-ink-muted: #4D5149;       /* Secondary caption ink on `#F4F4EE` (>= 6.8:1 contrast) */
+  --volt-ink-subtle: #666B61;      /* Micro stamps on `#F4F4EE` (>= 4.6:1 contrast) */
+  --volt-light-ink: #F4F4EE;       /* Primary text on `#262B22` & `#10110F` */
+  --volt-light-muted: #B6B9AF;     /* Secondary captions on dark bands */
+  --volt-light-stroke: rgba(17, 18, 16, 0.085);    /* Topographic contours on studio light */
+
+  /* Typography Families (Vietnamese subsetted via useVoltFonts) */
+  --volt-font-display: 'Anton', 'Barlow Condensed', system-ui, sans-serif;
+  --volt-font-condensed: 'Barlow Condensed', 'Space Grotesk', system-ui, sans-serif;
+  --volt-font-body: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --volt-font-serif: 'Playfair Display', Georgia, serif;
+
+  /* Fluid PC-First Type Scale (1280px -> 1920px+ widescreen) */
+  --volt-text-hero: clamp(3.5rem, 8.2vw, 9.25rem);
+  --volt-text-display: clamp(2.75rem, 5.8vw, 6.5rem);
+  --volt-text-h2: clamp(2rem, 3.6vw, 4rem);
+  --volt-text-h3: clamp(1.25rem, 1.8vw, 1.75rem);
+  --volt-text-body: clamp(0.95rem, 1.05vw, 1.08rem);
+  --volt-text-micro: 0.72rem;      /* ~11.5px mono/condensed index metadata */
+
+  /* Radii & Spacing Rhythm */
+  --volt-header-h: 76px;
+  --volt-container-max: 1560px;
+  --volt-gutter: clamp(1.25rem, 3.2vw, 3.5rem);
+  --volt-radius-xs: 4px;
+  --volt-radius-sm: 8px;
+  --volt-radius-md: 14px;
+  --volt-radius-lg: 20px;
+  --volt-radius-arch: clamp(28px, 4vw, 56px);
+
+  /* Motion Timing Tokens */
+  --volt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --volt-ease-snap: cubic-bezier(0.76, 0, 0.24, 1);
+  --volt-ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --volt-t-fast: 180ms;
+  --volt-t-med: 340ms;
+  --volt-t-slow: 620ms;
+
+  /* Layering Hierarchy (strict, zero arbitrary 99999 collisions) */
+  --volt-z-bg: 0;
+  --volt-z-content: 10;
+  --volt-z-header: 40;
+  --volt-z-menu: 60;
+  --volt-z-modal: 70;
+  --volt-z-lightbox: 80;
+  --volt-z-splash: 100;
+
+  /* Scroll-Driven Dynamic State Variables (written via refs) */
+  --volt-scroll-y: 0px;
+  --volt-scroll-progress: 0;
+
+  /* Base Scoping */
+  position: relative;
+  min-height: 100dvh;
+  background-color: var(--volt-studio);
+  color: var(--volt-ink);
+  font-family: var(--volt-font-body);
+  overflow-x: clip;                /* NEVER `overflow: hidden` (preserves sticky positioning!) */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}

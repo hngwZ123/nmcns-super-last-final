@@ -1,0 +1,151 @@
+import { memo, useEffect, useRef, useState } from 'react';
+import type { Lang } from '../../i18n/translations';
+
+interface EditorialCursorRingProps {
+  enabled: boolean;
+  lang: Lang;
+}
+
+type RingMode = 'idle' | 'view' | 'flip' | 'drag';
+
+function detectMode(el: Element | null): RingMode {
+  if (!el) return 'idle';
+  if (el.closest('[data-cursor="drag"], [data-testid="filmstrip-scrubber"]')) {
+    return 'drag';
+  }
+  if (el.closest('[data-cursor="flip"], [data-testid="deck-front-face"], [data-testid="deck-back-face"]')) {
+    return 'flip';
+  }
+  if (el.closest('[data-cursor="view"], img, [data-testid="lightbox-trigger"]')) {
+    return 'view';
+  }
+  return 'idle';
+}
+
+/**
+ * Adaptive editorial cursor ring (#17): feather-thin spring-lagged amber ring
+ * orbiting the native OS pointer (NEVER hides native cursor!).
+ * Disabled on touch devices and prefers-reduced-motion.
+ */
+export const EditorialCursorRing = memo(function EditorialCursorRing({
+  enabled,
+  lang,
+}: EditorialCursorRingProps) {
+  const ringRef = useRef<HTMLDivElement | null>(null);
+  const [eligible, setEligible] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [mode, setMode] = useState<RingMode>('idle');
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const fineMq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setEligible(fineMq.matches && !motionMq.matches);
+    sync();
+    fineMq.addEventListener('change', sync);
+    motionMq.addEventListener('change', sync);
+    return () => {
+      fineMq.removeEventListener('change', sync);
+      motionMq.removeEventListener('change', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!enabled || !eligible) {
+      setVisible(false);
+      return;
+    }
+
+    let tx = -100;
+    let ty = -100;
+    let cx = -100;
+    let cy = -100;
+    let rafId: number | null = null;
+    let lastMode: RingMode = 'idle';
+    let shown = false;
+
+    const tick = () => {
+      cx += (tx - cx) * 0.18;
+      cy += (ty - cy) * 0.18;
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      }
+      if (Math.hypot(tx - cx, ty - cy) > 0.35) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!shown) {
+        cx = tx;
+        cy = ty;
+        shown = true;
+        setVisible(true);
+      }
+      const next = detectMode(e.target instanceof Element ? e.target : null);
+      if (next !== lastMode) {
+        lastMode = next;
+        setMode(next);
+      }
+      if (rafId === null) rafId = window.requestAnimationFrame(tick);
+    };
+
+    const onLeave = () => {
+      shown = false;
+      setVisible(false);
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onLeave);
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
+    };
+  }, [enabled, eligible]);
+
+  if (!enabled || !eligible) return null;
+
+  const badgeLabel =
+    mode === 'view'
+      ? lang === 'vi'
+        ? 'XEM'
+        : 'VIEW'
+      : mode === 'flip'
+        ? lang === 'vi'
+          ? 'LẬT'
+          : 'FLIP'
+        : mode === 'drag'
+          ? lang === 'vi'
+            ? 'KÉO'
+            : 'DRAG'
+          : '';
+
+  const isExpanded = mode !== 'idle';
+
+  return (
+    <div
+      ref={ringRef}
+      aria-hidden="true"
+      className="no-print pointer-events-none fixed top-0 left-0 z-[9990] flex items-center justify-center rounded-full border transition-[width,height,opacity,background-color,border-color] duration-200 ease-out"
+      style={{
+        width: isExpanded ? '54px' : '28px',
+        height: isExpanded ? '54px' : '28px',
+        opacity: visible ? (isExpanded ? 0.94 : 0.48) : 0,
+        borderColor: isExpanded ? 'rgba(253, 230, 138, 0.85)' : 'rgba(245, 158, 11, 0.55)',
+        backgroundColor: isExpanded ? 'rgba(12, 6, 4, 0.72)' : 'transparent',
+      }}
+    >
+      {badgeLabel && (
+        <span className="font-mono-tabular text-[9px] font-bold tracking-[0.14em] text-[#FDE68A]">
+          {badgeLabel}
+        </span>
+      )}
+    </div>
+  );
+});

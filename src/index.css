@@ -1,0 +1,2119 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-serif-accent: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #070403;
+  --color-charcoal: #120907;
+  --color-amber-main: #f59e0b;
+  --color-amber-soft: #fde68a;
+  --color-copper: #d97706;
+  --color-crimson: #e11d2e;
+  --color-ivory: #fff7ed;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #1c100d;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(245, 158, 11, 0.35) #0b0705;
+  }
+
+  html.dark {
+    color: #fff7ed;
+  }
+
+  ::selection {
+    background-color: #f59e0b;
+    color: #0b0705;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0b0705;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgba(245, 158, 11, 0.35);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(245, 158, 11, 0.65);
+  }
+}
+
+/* Warm editorial ivory fallback (light mode) vs deep obsidian charcoal with smoky crimson-amber atmosphere (default dark mode) */
+.blueprint-backdrop {
+  background-color: #f6efe7;
+  background-image:
+    radial-gradient(ellipse 75% 55% at 15% 10%, rgba(217, 119, 6, 0.08), transparent 65%),
+    radial-gradient(ellipse 65% 45% at 88% 85%, rgba(225, 29, 46, 0.05), transparent 60%);
+}
+
+.dark .blueprint-backdrop {
+  background-color: #070403;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 18% 8%, rgba(180, 56, 20, 0.22), transparent 62%),
+    radial-gradient(ellipse 65% 50% at 86% 24%, rgba(153, 27, 27, 0.2), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 50% 100%, rgba(120, 32, 12, 0.24), transparent 68%);
+  background-attachment: fixed;
+}
+
+/* Subtle film grain layer rendered across the obsidian shell */
+.film-grain {
+  position: relative;
+}
+
+.film-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.42;
+  background-image: url("/assets/film-grain-128.png");
+  background-repeat: repeat;
+  background-size: 128px 128px;
+}
+
+.zine-paper {
+  background-color: rgba(255, 250, 244, 0.96);
+  background-image: radial-gradient(rgba(28, 16, 13, 0.03) 0.7px, transparent 0.7px);
+  background-size: 20px 20px;
+}
+
+.dark .zine-paper {
+  background-color: rgba(15, 9, 7, 0.94);
+  background-image:
+    linear-gradient(180deg, rgba(255, 215, 170, 0.03) 0%, transparent 18%),
+    radial-gradient(rgba(255, 237, 213, 0.04) 0.65px, transparent 0.65px);
+  background-size: 100% 100%, 22px 22px;
+  contain: layout paint;
+}
+
+/* Reusable dark glassmorphism surface with thin copper/amber border and warm hover glow */
+.obsidian-glass {
+  background-color: rgba(255, 252, 248, 0.94);
+  border: 1px solid rgba(180, 83, 9, 0.22);
+  transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.obsidian-glass:hover {
+  border-color: rgba(180, 83, 9, 0.45);
+  box-shadow: 0 14px 30px -18px rgba(120, 53, 15, 0.26);
+}
+
+.dark .obsidian-glass {
+  background-color: rgba(20, 11, 9, 0.88);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 237, 213, 0.05);
+  contain: layout paint;
+}
+
+.dark .obsidian-glass:hover {
+  border-color: rgba(251, 191, 36, 0.44);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 237, 213, 0.09),
+    0 12px 34px -14px rgba(234, 88, 12, 0.32);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-serif-accent {
+  font-family: var(--font-serif-accent);
+}
+
+.font-script {
+  font-family: "Pinyon Script", "Playfair Display", Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-shadow {
+  box-shadow: 0 24px 60px -28px rgba(28, 16, 13, 0.2), 0 0 0 1px rgba(180, 83, 9, 0.14);
+}
+
+.dark .sheet-shadow {
+  box-shadow:
+    0 32px 80px -24px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(245, 158, 11, 0.2),
+    0 0 60px -20px rgba(220, 38, 38, 0.2);
+}
+
+.poster-shadow {
+  box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.34), 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.dark .poster-shadow {
+  box-shadow: 0 22px 46px -14px rgba(0, 0, 0, 0.85), 0 0 24px -10px rgba(245, 158, 11, 0.2);
+}
+
+.drop-cap::first-letter {
+  font-family: var(--font-serif-accent);
+  font-weight: 700;
+  float: left;
+  font-size: 3.1rem;
+  line-height: 0.86;
+  padding-right: 0.45rem;
+  padding-top: 0.12rem;
+  color: var(--accent-ink, #f59e0b);
+}
+
+.flip-perspective {
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
+}
+
+.flip-inner {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(0deg) translateZ(1px);
+  -webkit-transform: rotateY(0deg) translateZ(1px);
+}
+
+.flip-front {
+  transform: rotateY(0deg) translateZ(1px);
+  -webkit-transform: rotateY(0deg) translateZ(1px);
+}
+
+.flip-back {
+  transform: rotateY(180deg) translateZ(1px);
+  -webkit-transform: rotateY(180deg) translateZ(1px);
+}
+
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.stamp-spin {
+  animation: slow-spin 36s linear infinite;
+}
+
+@keyframes cover-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cover-sweep {
+  0% {
+    transform: translateX(-110%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.cover-rise {
+  animation: cover-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cover-btn-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.cover-btn-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 247, 237, 0.32), transparent);
+  transform: translateX(-110%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.cover-btn-sweep:hover::after {
+  animation: cover-sweep 0.68s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.custom-sakura-cursor,
+  html.custom-sakura-cursor * {
+    cursor: none !important;
+  }
+}
+
+@keyframes fire-bg-breathe {
+  0%,
+  100% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-0.4%, -0.6%, 0);
+  }
+}
+
+@keyframes ember-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.7);
+  }
+  16% {
+    opacity: 0.95;
+  }
+  72% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ember-drift, 18px), var(--ember-lift, -240px), 0) scale(0.2);
+  }
+}
+
+@keyframes spark-streak {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) rotate(var(--spark-angle, -24deg)) scaleY(0.5);
+  }
+  18% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--spark-dx, 46px), var(--spark-dy, -260px), 0) rotate(var(--spark-angle, -24deg)) scaleY(1.25);
+  }
+}
+
+@keyframes flame-wisp-curl {
+  0%,
+  100% {
+    opacity: var(--wisp-opacity, 0.34);
+    transform: translate3d(0, 0, 0) scaleX(1) skewX(0deg);
+  }
+  33% {
+    opacity: calc(var(--wisp-opacity, 0.34) + 0.14);
+    transform: translate3d(8px, -16px, 0) scaleX(1.06) skewX(-5deg);
+  }
+  66% {
+    opacity: calc(var(--wisp-opacity, 0.34) - 0.04);
+    transform: translate3d(-10px, -28px, 0) scaleX(0.95) skewX(6deg);
+  }
+}
+
+@keyframes ash-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) rotate(0deg);
+  }
+  20% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ash-drift, -34px), -190px, 0) rotate(140deg);
+  }
+}
+
+@keyframes cover-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--float-rot, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(calc(var(--float-rot, 0deg) + 3deg));
+  }
+}
+
+@keyframes obsidian-wordmark-glow {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.fire-bg-breathe {
+  animation: fire-bg-breathe 18s ease-in-out infinite;
+}
+
+.fire-ember {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff7ed 0%, #fbbf24 30%, #ea580c 66%, rgba(185, 28, 28, 0) 100%);
+  animation: ember-rise var(--ember-dur, 7s) linear var(--ember-delay, 0s) infinite;
+  pointer-events: none;
+}
+
+.fire-ember-bokeh {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(253, 230, 138, 0.72) 0%, rgba(234, 88, 12, 0.48) 42%, rgba(153, 27, 27, 0) 74%);
+  animation: ember-rise var(--ember-dur, 11s) ease-in-out var(--ember-delay, 0s) infinite;
+  pointer-events: none;
+}
+
+.fire-spark {
+  position: absolute;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fff7ed 0%, #fbbf24 45%, rgba(234, 88, 12, 0) 100%);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.9);
+  animation: spark-streak var(--spark-dur, 4.2s) ease-out var(--spark-delay, 0s) infinite;
+  pointer-events: none;
+}
+
+.fire-wisp {
+  position: absolute;
+  pointer-events: none;
+  animation: flame-wisp-curl var(--wisp-dur, 9.5s) ease-in-out var(--wisp-delay, 0s) infinite;
+}
+
+.fire-ash {
+  position: absolute;
+  border-radius: 30% 70% 60% 40%;
+  background: radial-gradient(circle, rgba(255, 237, 213, 0.75) 0%, rgba(217, 119, 6, 0.35) 55%, transparent 100%);
+  animation: ash-float var(--ash-dur, 12s) linear var(--ash-delay, 0s) infinite;
+  pointer-events: none;
+}
+
+.cover-float {
+  animation: cover-float var(--float-dur, 8s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+.fire-wordmark-glow {
+  animation: obsidian-wordmark-glow 5.2s ease-in-out infinite;
+}
+
+/* Selective soft edge-glow for the centerpiece wordmark letters */
+.wordmark-ivory {
+  color: #fff7ed;
+  text-shadow:
+    0 0 12px rgba(255, 247, 237, 0.4),
+    0 0 26px rgba(245, 158, 11, 0.52),
+    0 0 54px rgba(185, 28, 28, 0.32);
+}
+
+/* Subtle interactive shimmer boost on the Portfolio centerpiece wordmark (opacity-only, zero filter thrashing) */
+.portfolio-wordmark-shimmer {
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease;
+}
+
+.portfolio-wordmark-shimmer:hover {
+  transform: scale(1.012);
+}
+
+/* Organic 3D floating metallic shards (9s–14s non-linear) */
+@keyframes shard-float-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-14deg);
+  }
+  33% {
+    transform: translate3d(6px, -11px, 0) rotate(-9deg);
+  }
+  66% {
+    transform: translate3d(-4px, -5px, 0) rotate(-18deg);
+  }
+}
+
+@keyframes shard-float-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(10deg);
+  }
+  40% {
+    transform: translate3d(-7px, -13px, 0) rotate(15deg);
+  }
+  75% {
+    transform: translate3d(4px, -4px, 0) rotate(6deg);
+  }
+}
+
+@keyframes shard-float-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(4deg);
+  }
+  50% {
+    transform: translate3d(-5px, -10px, 0) rotate(-4deg);
+  }
+}
+
+.shard-float-a {
+  animation: shard-float-a 10.5s ease-in-out infinite;
+}
+
+.shard-float-b {
+  animation: shard-float-b 12.2s ease-in-out -2.4s infinite;
+}
+
+.shard-float-c {
+  animation: shard-float-c 13.8s ease-in-out -4.1s infinite;
+}
+
+/* Subtle pendulum chain sway */
+@keyframes chain-sway-main {
+  0%,
+  100% {
+    transform: rotate(-2.4deg);
+  }
+  50% {
+    transform: rotate(3.2deg);
+  }
+}
+
+@keyframes chain-sway-slow {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2.6deg);
+  }
+}
+
+@keyframes chain-sway-right {
+  0%,
+  100% {
+    transform: rotate(2.8deg);
+  }
+  50% {
+    transform: rotate(-2.6deg);
+  }
+}
+
+.chain-sway-main {
+  animation: chain-sway-main 7.6s ease-in-out infinite;
+}
+
+.chain-sway-slow {
+  animation: chain-sway-slow 10.8s ease-in-out -1.5s infinite;
+}
+
+.chain-sway-right {
+  animation: chain-sway-right 9.4s ease-in-out -3.2s infinite;
+}
+
+/* Dynamic Spotlight Card border highlight */
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    240px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(253, 230, 138, 0.72),
+    rgba(245, 158, 11, 0.25) 45%,
+    transparent 74%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.spotlight-card.is-hovered::before {
+  opacity: 1;
+}
+
+/* Aperture opening preloader (~820ms, once per session) */
+@keyframes aperture-overlay-fade {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes aperture-iris-expand {
+  0% {
+    transform: scale(0.35) rotate(-18deg);
+    opacity: 0.4;
+  }
+  52% {
+    transform: scale(1.05) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(11) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes aperture-scanline-sweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  35% {
+    transform: scaleX(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scaleX(1.2) translateY(-18px);
+    opacity: 0;
+  }
+}
+
+.aperture-preloader {
+  animation: aperture-overlay-fade 820ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.aperture-iris {
+  animation: aperture-iris-expand 820ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.aperture-scanline {
+  animation: aperture-scanline-sweep 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Interactive camera shutter flash (~110ms) */
+@keyframes shutter-flash {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.shutter-flash-overlay {
+  animation: shutter-flash 120ms ease-out forwards;
+}
+
+/* Lightbox fade & image zoom-in */
+@keyframes lightbox-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lightbox-zoom {
+  from {
+    opacity: 0.5;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.lightbox-backdrop {
+  animation: lightbox-fade 200ms ease-out both;
+}
+
+.lightbox-zoom-in {
+  animation: lightbox-zoom 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Quote deck fade */
+@keyframes quote-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.quote-fade {
+  animation: quote-fade-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Calm, unhurried GPU-composited editorial crossfade (540ms, 8px settle, zero dark flash) */
+@keyframes tab-fade-slide {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tab-transition {
+  animation: tab-fade-slide 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Rich Volumetric Light Cones baked with smooth multi-stop gradients */
+.volumetric-core {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(128vw, 1520px);
+  height: min(88vh, 860px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse 54% 48% at 50% 50%,
+    rgba(253, 230, 138, 0.24) 0%,
+    rgba(245, 158, 11, 0.22) 22%,
+    rgba(217, 119, 6, 0.18) 38%,
+    rgba(127, 29, 29, 0.28) 58%,
+    rgba(7, 4, 3, 0) 80%
+  );
+}
+
+.volumetric-cone-left {
+  position: absolute;
+  left: -8%;
+  top: -12%;
+  width: 68%;
+  height: 118%;
+  background: radial-gradient(
+    ellipse 55% 60% at 32% 54%,
+    rgba(253, 230, 138, 0.08) 0%,
+    rgba(217, 119, 6, 0.11) 28%,
+    rgba(69, 10, 10, 0.12) 52%,
+    transparent 74%
+  );
+  transform-origin: 32% 54%;
+}
+
+.volumetric-cone-right {
+  position: absolute;
+  right: -10%;
+  top: -14%;
+  width: 66%;
+  height: 120%;
+  background: radial-gradient(
+    ellipse 54% 58% at 68% 48%,
+    rgba(153, 27, 27, 0.14) 0%,
+    rgba(217, 119, 6, 0.1) 30%,
+    rgba(253, 230, 138, 0.05) 54%,
+    transparent 74%
+  );
+  transform-origin: 68% 48%;
+}
+
+.volumetric-horizon-haze {
+  position: absolute;
+  inset: auto 0 11% 0;
+  height: 24%;
+  background: radial-gradient(
+    ellipse 64% 68% at 50% 60%,
+    rgba(217, 119, 6, 0.14) 0%,
+    rgba(69, 10, 10, 0.14) 44%,
+    transparent 76%
+  );
+}
+
+.anamorphic-vignette {
+  background: radial-gradient(
+    ellipse 78% 72% at 50% 48%,
+    transparent 42%,
+    rgba(7, 4, 3, 0.42) 78%,
+    rgba(4, 2, 1, 0.86) 100%
+  );
+}
+
+.wordmark-floor-reflection {
+  background: radial-gradient(
+    ellipse 56% 58% at 50% 24%,
+    rgba(253, 230, 138, 0.14) 0%,
+    rgba(217, 119, 6, 0.1) 38%,
+    rgba(127, 29, 29, 0.06) 64%,
+    transparent 82%
+  );
+  border-radius: 9999px;
+}
+
+@keyframes volumetric-breathe {
+  0%,
+  100% {
+    opacity: 0.82;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+@keyframes volumetric-sway {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: rotate(-2deg) scale(1);
+  }
+  50% {
+    opacity: 0.96;
+    transform: rotate(3deg) scale(1.04);
+  }
+}
+
+@keyframes volumetric-sway-rev {
+  0%,
+  100% {
+    opacity: 0.68;
+    transform: rotate(2deg) scale(1);
+  }
+  50% {
+    opacity: 0.94;
+    transform: rotate(-3deg) scale(1.05);
+  }
+}
+
+@keyframes floor-reflect-breathe {
+  0%,
+  100% {
+    opacity: 0.52;
+    transform: scaleX(0.96);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scaleX(1.04);
+  }
+}
+
+.volumetric-cone-breathe {
+  animation: volumetric-breathe 6s ease-in-out infinite;
+}
+
+.volumetric-beam-sway {
+  animation: volumetric-sway 14s ease-in-out infinite;
+}
+
+.volumetric-beam-sway-rev {
+  animation: volumetric-sway-rev 16.5s ease-in-out -3s infinite;
+}
+
+.wordmark-floor-breathe {
+  animation: floor-reflect-breathe 6s ease-in-out infinite;
+}
+
+/* Part 1 — Continuous 3D Pendulum Chain Sway (±3.5° staggered 8s / 11s / 13s) */
+@keyframes chain-pendulum-kf {
+  0%,
+  100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+.chain-pendulum-8s {
+  animation: chain-pendulum-kf 8s ease-in-out infinite;
+}
+
+.chain-pendulum-11s {
+  animation: chain-pendulum-kf 11s ease-in-out -2.4s infinite;
+}
+
+.chain-pendulum-13s {
+  animation: chain-pendulum-kf 13s ease-in-out -5.1s infinite;
+}
+
+/* Part 1 — 3D Faceted Shard Levitation + 6s Specular Sweep */
+@keyframes shard-3d-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(4deg) rotateY(-6deg) rotateZ(-10deg);
+  }
+  33% {
+    transform: translate3d(7px, -12px, 14px) rotateX(-5deg) rotateY(8deg) rotateZ(-5deg);
+  }
+  66% {
+    transform: translate3d(-5px, -6px, 6px) rotateX(6deg) rotateY(4deg) rotateZ(-13deg);
+  }
+}
+
+@keyframes shard-3d-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(-4deg) rotateY(8deg) rotateZ(8deg);
+  }
+  40% {
+    transform: translate3d(-8px, -13px, 10px) rotateX(6deg) rotateY(-9deg) rotateZ(14deg);
+  }
+  75% {
+    transform: translate3d(5px, -5px, 4px) rotateX(-3deg) rotateY(5deg) rotateZ(5deg);
+  }
+}
+
+@keyframes shard-3d-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(3deg) rotateY(5deg) rotateZ(3deg);
+  }
+  50% {
+    transform: translate3d(-5px, -10px, 8px) rotateX(-5deg) rotateY(-6deg) rotateZ(-5deg);
+  }
+}
+
+.shard-3d-float-a {
+  animation: shard-3d-a 10.5s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.shard-3d-float-b {
+  animation: shard-3d-b 12.8s ease-in-out -2.8s infinite;
+  transform-style: preserve-3d;
+}
+
+.shard-3d-float-c {
+  animation: shard-3d-c 14s ease-in-out -4.5s infinite;
+  transform-style: preserve-3d;
+}
+
+@keyframes shard-sweep-kf {
+  0%,
+  55% {
+    transform: translateX(-80px) skewX(-22deg);
+    opacity: 0;
+  }
+  65% {
+    opacity: 0.9;
+  }
+  88% {
+    transform: translateX(300px) skewX(-22deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(320px) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.shard-specular-sweep {
+  animation: shard-sweep-kf 6s ease-in-out infinite;
+}
+
+.shard-specular-sweep-delayed {
+  animation: shard-sweep-kf 6s ease-in-out 2.6s infinite;
+}
+
+/* Part 1 — Anamorphic glint gliding along P arc & pulsing inside star o */
+@keyframes p-arc-glint-kf {
+  0%,
+  42% {
+    stroke-dashoffset: 622;
+    opacity: 0;
+  }
+  52% {
+    opacity: 0.92;
+  }
+  82% {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.p-arc-glint {
+  animation: p-arc-glint-kf 7.2s ease-in-out infinite;
+}
+
+@keyframes o-star-glint-kf {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.o-star-glint {
+  animation: o-star-glint-kf 3.6s ease-in-out infinite;
+}
+
+/* GPU-composited clip-path reveal for SignatureSvg (zero stroke-dashoffset layout thrash) */
+@keyframes sig-clip-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.sig-clip-animate {
+  animation: sig-clip-reveal 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+.sig-clip-static {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Static CineStill 800T crimson-amber neon halation on the hero wordmark (NOT animated per frame) */
+.halation-hero {
+  position: relative;
+  filter:
+    drop-shadow(0 0 12px rgba(251, 191, 36, 0.48))
+    drop-shadow(0 0 32px rgba(234, 88, 12, 0.36))
+    drop-shadow(0 0 60px rgba(185, 28, 28, 0.24));
+}
+
+.neon-sig-glow {
+  filter:
+    drop-shadow(0 0 8px rgba(253, 230, 138, 0.55))
+    drop-shadow(0 0 20px rgba(245, 158, 11, 0.48));
+}
+
+.neon-shard-glow {
+  filter:
+    drop-shadow(0 14px 20px rgba(0, 0, 0, 0.8))
+    drop-shadow(0 0 14px rgba(245, 158, 11, 0.42));
+}
+
+.halation-heading {
+  text-shadow:
+    0 0 14px rgba(245, 158, 11, 0.26),
+    0 0 32px rgba(220, 38, 38, 0.16);
+}
+
+.dark .halation-heading {
+  text-shadow:
+    0 0 16px rgba(245, 158, 11, 0.35),
+    0 0 34px rgba(220, 38, 38, 0.22);
+}
+
+/* Feature 2 — Razor-thin 1px anamorphic horizontal streak on primary CTAs */
+.anamorphic-cta {
+  position: relative;
+  overflow: hidden;
+}
+
+.anamorphic-cta::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 56%;
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(253, 230, 138, 0.85), rgba(255, 255, 255, 0.95), rgba(253, 230, 138, 0.85), transparent);
+  opacity: 0.72;
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+  pointer-events: none;
+}
+
+.anamorphic-cta:hover::before {
+  width: 96%;
+  opacity: 1;
+}
+
+/* Feature 3 — Tactile amber click ripple wave */
+@keyframes amber-ripple-kf {
+  from {
+    transform: scale(0);
+    opacity: 0.75;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.amber-ripple-wave {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.32) 0%, rgba(245, 158, 11, 0.22) 55%, transparent 72%);
+  transform: scale(0);
+  pointer-events: none;
+  animation: amber-ripple-kf 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Feature 4 — Staggered Card Reveal (fade-up + scale 0.98 -> 1) */
+@keyframes card-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.stagger-card {
+  animation: card-stagger-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.portfolio-print-only {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .stamp-spin,
+  .cover-rise,
+  .tab-transition,
+  .fire-bg-breathe,
+  .fire-ember,
+  .fire-ember-bokeh,
+  .fire-spark,
+  .fire-wisp,
+  .fire-ash,
+  .cover-float,
+  .fire-wordmark-glow,
+  .shard-float-a,
+  .shard-float-b,
+  .shard-float-c,
+  .chain-sway-main,
+  .chain-sway-slow,
+  .chain-sway-right,
+  .aperture-preloader,
+  .aperture-iris,
+  .aperture-scanline,
+  .shutter-flash-overlay,
+  .lightbox-backdrop,
+  .lightbox-zoom-in,
+  .quote-fade,
+  .volumetric-cone-breathe,
+  .volumetric-beam-sway,
+  .volumetric-beam-sway-rev,
+  .wordmark-floor-breathe,
+  .chain-pendulum-8s,
+  .chain-pendulum-11s,
+  .chain-pendulum-13s,
+  .shard-3d-float-a,
+  .shard-3d-float-b,
+  .shard-3d-float-c,
+  .shard-specular-sweep,
+  .shard-specular-sweep-delayed,
+  .p-arc-glint,
+  .o-star-glint,
+  .stagger-card,
+  .amber-ripple-wave {
+    animation: none;
+  }
+  .ink-signature-path,
+  .sig-clip-animate {
+    stroke-dashoffset: 0 !important;
+    clip-path: inset(0 0 0 0) !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .cover-btn-sweep:hover::after {
+    animation: none;
+  }
+  .flip-inner {
+    transition: none;
+  }
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm 14mm;
+}
+
+@media print {
+  html,
+  body,
+  #root,
+  main {
+    background: #ffffff !important;
+    color: #1c100d !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: auto !important;
+    position: static !important;
+    transform: none !important;
+  }
+
+  html,
+  body,
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .blueprint-backdrop,
+  .dark .blueprint-backdrop,
+  .film-grain::before {
+    background: #ffffff !important;
+    background-image: none !important;
+    background-attachment: scroll !important;
+  }
+
+  .film-grain::before,
+  .fire-ember,
+  .fire-ember-bokeh,
+  .fire-spark,
+  .fire-wisp,
+  .fire-ash,
+  .aperture-preloader,
+  .shutter-flash-overlay,
+  .safe-media-scrim,
+  .dof-layer,
+  .volumetric-core,
+  .volumetric-cone-left,
+  .volumetric-cone-right,
+  .volumetric-horizon-haze,
+  .anamorphic-vignette,
+  .optics-barrel-guide-left,
+  .optics-barrel-guide-right,
+  #demo-wordmark,
+  .no-print {
+    display: none !important;
+    opacity: 0 !important;
+  }
+
+  * {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  [data-reveal],
+  .stagger-card,
+  .tab-transition,
+  .cover-rise,
+  .quote-fade,
+  .optics-split-prism-in,
+  .optics-anamorphic-modal {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    visibility: visible !important;
+  }
+
+  .ink-signature-path,
+  .sig-clip-animate {
+    stroke-dashoffset: 0 !important;
+    clip-path: inset(0 0 0 0) !important;
+    opacity: 1 !important;
+  }
+
+  .zine-paper,
+  .dark .zine-paper {
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #1c100d !important;
+    overflow: visible !important;
+    contain: none !important;
+  }
+
+  .obsidian-glass,
+  .dark .obsidian-glass {
+    background: #fffaf4 !important;
+    color: #1c100d !important;
+    contain: none !important;
+  }
+
+  /* Headings & Vietnamese diacritics must never clip */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  button,
+  span {
+    overflow: visible !important;
+  }
+
+  /* Full / Compact A4 Portfolio PDF export mode — also default for native Ctrl+P / Cmd+P */
+  html:not([data-print-mode="detail"]) #app-shell {
+    display: none !important;
+  }
+
+  html:not([data-print-mode="detail"]) #portfolio-print-doc {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    background: #ffffff !important;
+    color: #1c100d !important;
+  }
+
+  html:not([data-print-mode="detail"]) #portfolio-print-doc img {
+    display: block !important;
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  html:not([data-print-mode="detail"]) #portfolio-print-doc .print-cover-avatar {
+    width: 64px !important;
+    height: 64px !important;
+    object-fit: cover !important;
+  }
+
+  html:not([data-print-mode="detail"]) #portfolio-print-doc .print-about-portrait {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 76mm !important;
+    object-fit: cover !important;
+  }
+
+  html:not([data-print-mode="detail"]) #portfolio-print-doc .print-evidence-img {
+    max-height: 112mm !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    object-fit: contain !important;
+  }
+
+  html[data-print-mode="detail"] #portfolio-print-doc {
+    display: none !important;
+  }
+
+  html[data-print-mode="detail"] #app-shell img {
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .print-chapter {
+    display: block !important;
+    break-before: page;
+    page-break-before: always;
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .print-chapter-first {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    break-before: auto !important;
+    page-break-before: auto !important;
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .print-keep-with-next {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .print-flow {
+    display: block !important;
+  }
+
+  .print-card {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  html[data-print-edition="compact"] .print-full-only {
+    display: none !important;
+  }
+
+  html[data-print-edition="full"] .print-compact-only {
+    display: none !important;
+  }
+
+  html:not([data-print-edition="compact"]) .print-compact-only {
+    display: none !important;
+  }
+}
+
+/* =====================================================================
+   HERO WORDMARK MICRO-MOTION (transform + opacity only, 60fps GPU-safe)
+   ===================================================================== */
+@keyframes hero-aperture-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hero-rec-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.hero-aperture-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-aperture-spin 18s linear infinite;
+}
+
+.hero-rec-pulse {
+  animation: hero-rec-pulse 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-aperture-spin,
+  .hero-rec-pulse {
+    animation: none !important;
+  }
+}
+
+/* =====================================================================
+   SIGNATURE 6-STROKE PARALLEL CALLIGRAPHY (stroke-dashoffset / opacity only)
+   ===================================================================== */
+@keyframes sig-stroke-draw-kf {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.sig-stroke-waiting {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+
+.sig-stroke-static {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.sig-stroke-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  animation-name: sig-stroke-draw-kf;
+  animation-fill-mode: forwards;
+  will-change: stroke-dashoffset, opacity;
+}
+
+/* =====================================================================
+   RESTRAINED NEON UI EDGE-LIGHTS
+   ===================================================================== */
+.neon-tab-line {
+  box-shadow:
+    0 0 8px rgba(251, 191, 36, 0.85),
+    0 0 18px rgba(234, 88, 12, 0.42);
+}
+
+.neon-divider {
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.55), rgba(253, 230, 138, 0.8), rgba(245, 158, 11, 0.55), transparent);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+}
+
+.dark .neon-letter-frame {
+  box-shadow:
+    inset 0 0 0 1px rgba(251, 191, 36, 0.16),
+    inset 0 0 24px -10px rgba(245, 158, 11, 0.22),
+    0 0 26px -14px rgba(234, 88, 12, 0.32);
+}
+
+/* =====================================================================
+   #03 DoF, #06 Iris Wipe, #08 Kelvin, #09 Scroll Skew, #10 God-Rays
+   ===================================================================== */
+.dof-layer {
+  transition:
+    opacity 280ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.god-ray {
+  position: absolute;
+  top: -22%;
+  height: 150%;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(253, 230, 138, 0.13) 0%,
+    rgba(245, 158, 11, 0.065) 45%,
+    rgba(127, 29, 29, 0.025) 78%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 38%,
+    rgba(0, 0, 0, 0.85) 62%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 38%,
+    rgba(0, 0, 0, 0.85) 62%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+}
+
+@keyframes god-ray-drift-1 {
+  0%,
+  100% {
+    transform: translate3d(-4%, 0, 0) rotate(-18deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(5%, 0, 0) rotate(-16deg);
+    opacity: 0.72;
+  }
+}
+
+@keyframes god-ray-drift-2 {
+  0%,
+  100% {
+    transform: translate3d(3%, 0, 0) rotate(14deg);
+    opacity: 0.38;
+  }
+  50% {
+    transform: translate3d(-5%, 0, 0) rotate(16deg);
+    opacity: 0.62;
+  }
+}
+
+@keyframes god-ray-drift-3 {
+  0%,
+  100% {
+    transform: translate3d(-2%, 0, 0) rotate(-7deg);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(4%, 0, 0) rotate(-5deg);
+    opacity: 0.52;
+  }
+}
+
+.god-ray-1 {
+  left: 8%;
+  width: 22vw;
+  transform: translate3d(-4%, 0, 0) rotate(-18deg);
+  opacity: 0.45;
+  animation: god-ray-drift-1 14s ease-in-out infinite;
+}
+
+.god-ray-2 {
+  right: 10%;
+  width: 20vw;
+  transform: translate3d(3%, 0, 0) rotate(14deg);
+  opacity: 0.38;
+  animation: god-ray-drift-2 17s ease-in-out infinite;
+}
+
+.god-ray-3 {
+  left: 42%;
+  width: 18vw;
+  transform: translate3d(-2%, 0, 0) rotate(-7deg);
+  opacity: 0.28;
+  animation: god-ray-drift-3 19s ease-in-out infinite;
+}
+
+.kelvin-ambient-tint {
+  background: radial-gradient(
+    circle at 50% 0%,
+    var(--kelvin-tint, rgba(245, 158, 11, 0.14)) 0%,
+    transparent 62%
+  );
+}
+
+.scroll-skew-decor {
+  transform: skewX(var(--scroll-skew, 0deg));
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* =====================================================================
+   #40 Copy Pulse, #17 Dyslexia Mode, #35 Proximity Scroll-Snap, #20 Accordion
+   ===================================================================== */
+@keyframes copy-top-pulse-kf {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  40% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+.copy-top-pulse {
+  transform-origin: center;
+  background: linear-gradient(90deg, transparent, #f59e0b, #fffbeb, #f59e0b, transparent);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
+  animation: copy-top-pulse-kf 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dyslexia-mode {
+  font-family: var(--font-sans) !important;
+  line-height: 1.9 !important;
+  letter-spacing: 0.03em !important;
+  word-spacing: 0.08em !important;
+}
+
+.scroll-snap-editorial {
+  scroll-snap-type: y proximity;
+}
+
+.scroll-snap-editorial > section {
+  scroll-snap-align: start;
+}
+
+.grid-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.grid-accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.grid-accordion-inner {
+  overflow: hidden;
+}
+
+/* #46 Global Keyboard Focus Ring */
+:where(button, a, input, textarea, select, [tabindex="0"]):focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px #070403,
+    0 0 0 4px rgba(251, 191, 36, 0.82);
+}
+
+/* #01 Cross-Document / SPA View Transition styling */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* =====================================================================
+   PART 2 — 6 SILKY-WHITE SPECULAR WORDMARK GLINTS (normalized pathLength=100)
+   ===================================================================== */
+@keyframes wm-white-glint-kf {
+  0% {
+    stroke-dashoffset: 18;
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  22% {
+    stroke-dashoffset: -112;
+    opacity: 1;
+  }
+  24%,
+  100% {
+    stroke-dashoffset: -112;
+    opacity: 0;
+  }
+}
+
+@keyframes wm-tick-pulse-kf {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: scale(1);
+  }
+  6% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  16% {
+    opacity: 0.18;
+    transform: scale(1);
+  }
+}
+
+.wm-white-glint {
+  stroke-dasharray: 16 120;
+  stroke-dashoffset: 18;
+  opacity: 0;
+  animation: wm-white-glint-kf 4.6s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+  will-change: stroke-dashoffset, opacity;
+}
+
+.wm-tick-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.18;
+  animation: wm-tick-pulse-kf 5.0s ease-out infinite;
+}
+
+/* =====================================================================
+   PART 4 — CAMERA OPTICS, LIGHTING & MOTION PHYSICS (#01–#49)
+   ===================================================================== */
+/* #01 Micro Chromatic Aberration Edge Fringe (static hover only) */
+.optics-chromatic-hover:hover {
+  text-shadow:
+    -0.6px 0 0 rgba(56, 189, 248, 0.14),
+    0.6px 0 0 rgba(220, 38, 38, 0.18);
+}
+
+/* #02 Subtle Barrel/Pincushion Framing Guides (inner tabs only) */
+.optics-barrel-guide-left {
+  border-left: 1px solid rgba(253, 230, 138, 0.08);
+  border-radius: 50% 0 0 50% / 14% 0 0 14%;
+}
+
+.optics-barrel-guide-right {
+  border-right: 1px solid rgba(253, 230, 138, 0.08);
+  border-radius: 0 50% 50% 0 / 0 14% 14% 0;
+}
+
+/* #04 Specular Caustic Border Shimmer */
+@keyframes optics-caustic-kf {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.dark .optics-caustic-border {
+  background-image: linear-gradient(
+    115deg,
+    rgba(251, 191, 36, 0.02) 0%,
+    rgba(253, 230, 138, 0.07) 48%,
+    rgba(245, 158, 11, 0.02) 100%
+  );
+  background-size: 220% 220%;
+  animation: optics-caustic-kf 14s ease-in-out infinite;
+}
+
+/* #05 Optical Center Reticle Micro-Ticks */
+.optics-reticle-tick {
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.group:hover .optics-reticle-tick {
+  opacity: 0.35;
+}
+
+/* #08 Split-Prism Focusing Snap */
+@keyframes optics-split-prism-kf {
+  from {
+    opacity: 0.85;
+    transform: translate3d(-1.5px, 0, 0);
+  }
+  50% {
+    opacity: 0.96;
+    transform: translate3d(1px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.optics-split-prism-in {
+  animation: optics-split-prism-kf 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* #09 Anamorphic Vertical Un-Squeeze on Modals */
+@keyframes optics-anamorphic-modal-kf {
+  from {
+    opacity: 0;
+    transform: scaleX(1.015) scaleY(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1) scaleY(1);
+  }
+}
+
+.optics-anamorphic-modal {
+  animation: optics-anamorphic-modal-kf 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* #13 Key-to-Fill 3:1 Cinema Balance & #16 Grazing Fresnel Rim */
+.dark .optics-card {
+  box-shadow:
+    inset 1px 1px 0 rgba(251, 191, 36, 0.14),
+    inset -1px -1px 0 rgba(30, 41, 59, 0.25);
+  transition: box-shadow 260ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .optics-card[data-fresnel-edge="top"] {
+  box-shadow:
+    inset 0 1px 0 rgba(253, 230, 138, 0.32),
+    inset -1px -1px 0 rgba(30, 41, 59, 0.25);
+}
+
+.dark .optics-card[data-fresnel-edge="bottom"] {
+  box-shadow:
+    inset 0 -1px 0 rgba(251, 191, 36, 0.28),
+    inset 1px 0 0 rgba(251, 191, 36, 0.12);
+}
+
+/* #15 Synchronized Bounce-Light Pool on Hero bottom bar seam */
+@keyframes optics-bounce-seam-kf {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translate3d(-58%, 0, 0);
+  }
+  50% {
+    opacity: 0.92;
+    transform: translate3d(-42%, 0, 0);
+  }
+}
+
+.optics-bounce-seam {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 158, 11, 0.48) 38%,
+    rgba(255, 251, 235, 0.88) 50%,
+    rgba(245, 158, 11, 0.48) 62%,
+    transparent 100%
+  );
+  animation: optics-bounce-seam-kf 9s ease-in-out infinite;
+}
+
+/* #17 Convection Hearth-Light Floor Pulse (dual-sine feel, clamped 0.88-1.00) */
+@keyframes optics-hearth-pulse-kf {
+  0%,
+  100% {
+    opacity: 0.88;
+  }
+  33% {
+    opacity: 0.97;
+  }
+  58% {
+    opacity: 0.91;
+  }
+  80% {
+    opacity: 1;
+  }
+}
+
+.optics-hearth-pulse {
+  animation: optics-hearth-pulse-kf 6.8s ease-in-out infinite;
+}
+
+/* #18 Sub-Surface Scattering Warmth for Thư tri ân môn học */
+.dark .optics-sss-letter {
+  box-shadow:
+    inset 0 0 0 1px rgba(251, 191, 36, 0.18),
+    inset 0 0 36px -14px rgba(180, 48, 24, 0.34),
+    0 0 28px -16px rgba(234, 88, 12, 0.32);
+}
+
+/* #20 Static Gobo window-blind light-cutting silhouette */
+.optics-gobo-slats {
+  background: repeating-linear-gradient(
+    -28deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 56px,
+    rgba(7, 4, 3, 0.04) 72px,
+    rgba(7, 4, 3, 0.04) 84px,
+    rgba(0, 0, 0, 0) 104px
+  );
+}
+
+/* #21 Occasional film edge light-leak drift (34s cycle) */
+@keyframes optics-light-leak-kf {
+  0%,
+  82%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-120%, 0, 0);
+  }
+  89% {
+    opacity: 0.13;
+    transform: translate3d(-20%, 0, 0);
+  }
+  95% {
+    opacity: 0.08;
+    transform: translate3d(12%, 0, 0);
+  }
+}
+
+.optics-light-leak {
+  background: linear-gradient(
+    90deg,
+    rgba(220, 38, 38, 0.72) 0%,
+    rgba(245, 158, 11, 0.42) 45%,
+    transparent 100%
+  );
+  animation: optics-light-leak-kf 34s ease-in-out infinite;
+}
+
+/* #22 Dual-scale grain subtle steps(4) @ ~8fps jitter */
+@keyframes optics-grain-jitter-kf {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(2px, -1px, 0); }
+  50% { transform: translate3d(-2px, 2px, 0); }
+  75% { transform: translate3d(1px, 1px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.optics-grain-jitter {
+  animation: optics-grain-jitter-kf 0.5s steps(4) infinite;
+}
+
+/* #24 Subtle gate-weave outer border drift (never body text) */
+@keyframes optics-gate-weave-kf {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  33% { transform: translate3d(0.3px, -0.2px, 0) rotate(0.02deg); }
+  66% { transform: translate3d(-0.3px, 0.2px, 0) rotate(-0.02deg); }
+}
+
+.optics-gate-weave {
+  animation: optics-gate-weave-kf 9s ease-in-out infinite;
+}
+
+/* #26 Lightbox Gate-Edge Ambient Halo */
+.optics-gate-halo {
+  box-shadow:
+    0 0 0 1px rgba(251, 191, 36, 0.26),
+    0 0 42px -10px rgba(245, 158, 11, 0.34);
+}
+
+/* #28 Silver-Halide warm shift on archive PDF rows */
+.optics-archive-row {
+  border-left: 2px solid rgba(180, 83, 9, 0.24);
+  transition: border-color 220ms ease, background-color 220ms ease;
+}
+
+.optics-archive-row:hover {
+  border-left-color: #fbbf24;
+}
+
+/* #34 Asymmetric buoyant bobbing on Hero obsidian shards */
+@keyframes shard-buoyant-a-kf {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1deg); }
+  38% { transform: translate3d(0, -10px, 0) rotate(1.2deg); }
+  58% { transform: translate3d(0, -11px, 0) rotate(1.1deg); }
+}
+
+@keyframes shard-buoyant-b-kf {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0.8deg); }
+  42% { transform: translate3d(0, -13px, 0) rotate(-1.4deg); }
+  62% { transform: translate3d(0, -12px, 0) rotate(-1.2deg); }
+}
+
+@keyframes shard-buoyant-c-kf {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  45% { transform: translate3d(0, -7px, 0); }
+  65% { transform: translate3d(0, -7.5px, 0); }
+}
+
+.shard-buoyant-a { animation: shard-buoyant-a-kf 7.8s cubic-bezier(0.36, 0, 0.24, 1) infinite; }
+.shard-buoyant-b { animation: shard-buoyant-b-kf 9.2s cubic-bezier(0.36, 0, 0.24, 1) infinite; }
+.shard-buoyant-c { animation: shard-buoyant-c-kf 10.6s cubic-bezier(0.36, 0, 0.24, 1) infinite; }
+
+/* #35 Micro-Mass Press Physics (:active) — exclude 3D flip faces and SVG <g> nodes so translate()/rotateY() is never overwritten */
+:where(button, [role="button"]):not(.flip-face):not(g):active:not(:disabled) {
+  transform: scale(0.985) translate3d(0, 1.5px, 0);
+}
+
+/* #39 Scroll-Velocity Scrollbar Thumb Luminance */
+::-webkit-scrollbar-thumb {
+  background: rgba(245, 158, 11, calc(0.28 + var(--scroll-energy, 0) * 0.45));
+  border-radius: 9999px;
+}
+
+/* #42 Ground-plane contact shadow inverse breath */
+@keyframes optics-contact-shadow-kf {
+  0%, 100% { opacity: 0.72; transform: scaleX(1); }
+  50% { opacity: 0.56; transform: scaleX(0.96); }
+}
+
+.optics-contact-shadow {
+  animation: optics-contact-shadow-kf 6.8s ease-in-out infinite;
+}
+
+/* #48 Thermal convection mist ribbons */
+@keyframes optics-mist-kf {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(18px, -22px, 0); }
+}
+
+.optics-mist-ribbon-a {
+  background: linear-gradient(0deg, rgba(120, 53, 15, 0.55) 0%, rgba(234, 88, 12, 0.2) 48%, transparent 100%);
+  animation: optics-mist-kf 18s ease-in-out infinite;
+}
+
+.optics-mist-ribbon-b {
+  background: linear-gradient(0deg, rgba(127, 29, 29, 0.5) 0%, rgba(245, 158, 11, 0.16) 52%, transparent 100%);
+  animation: optics-mist-kf 22s ease-in-out reverse infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sig-stroke-draw,
+  .god-ray-1,
+  .god-ray-2,
+  .god-ray-3,
+  .wm-white-glint,
+  .wm-tick-pulse,
+  .optics-caustic-border,
+  .optics-bounce-seam,
+  .optics-hearth-pulse,
+  .optics-light-leak,
+  .optics-grain-jitter,
+  .optics-gate-weave,
+  .optics-contact-shadow,
+  .optics-mist-ribbon-a,
+  .optics-mist-ribbon-b,
+  .shard-buoyant-a,
+  .shard-buoyant-b,
+  .shard-buoyant-c,
+  .copy-top-pulse {
+    animation: none !important;
+  }
+  .sig-stroke-draw,
+  .sig-stroke-waiting,
+  .sig-stroke-static {
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
+  .wm-white-glint {
+    display: none !important;
+  }
+  .scroll-skew-decor {
+    transform: none !important;
+  }
+}
+
+@media print {
+  .sig-stroke-draw,
+  .sig-stroke-waiting,
+  .sig-stroke-static {
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .god-ray,
+  .kelvin-ambient-tint,
+  .wm-white-glint,
+  .wm-tick-pulse,
+  .optics-light-leak,
+  .optics-grain-jitter,
+  .optics-gobo-slats,
+  .optics-mist-ribbon-a,
+  .optics-mist-ribbon-b,
+  .copy-top-pulse {
+    display: none !important;
+  }
+  /* Guarantee print-safe ink signature stroke even if SVG gradient clips in PDF compositor */
+  .ink-signature-path {
+    stroke: #78350f !important;
+  }
+  /* #04 Guarantee zero clipped/skipped evidence pages in PDF / native print */
+  .cv-auto {
+    content-visibility: visible !important;
+    contain-intrinsic-size: auto !important;
+  }
+}
+
+/* #04 Viewport Rendering Deferral for heavy below-the-fold evidence blocks */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 520px;
+}
+
+/* #05 Strict layout containment for flat (non-preserve-3d) cards */
+.contain-card {
+  contain: layout paint style;
+}
+
+/* #34 Amber Soft low-blue night-reading mode */
+.amber-soft-reading {
+  filter: sepia(0.24) brightness(0.92) contrast(0.96);
+}
+
+/* #37 Embossed wax-seal confirmation ripple */
+@keyframes wax-ripple-kf {
+  0% { transform: scale(0.85); opacity: 0.72; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+
+.wax-ripple-ring {
+  animation: wax-ripple-kf 540ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* #44 Safe-area utilities for notched mobile displays */
+.safe-pt {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-pb {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+

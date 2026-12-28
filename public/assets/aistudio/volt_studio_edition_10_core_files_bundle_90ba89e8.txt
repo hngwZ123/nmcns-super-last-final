@@ -1,0 +1,1250 @@
+================================================================================
+VOLT STUDIO EDITION — BỘ 10 FILE CỐT LÕI (KHÔNG ẢNH TÀI LIỆU THÔ, CHUẨN 99% MẪU)
+Tác giả: Nguyễn Tuấn Hưng (MSSV: 26042489 · QH2026 · ULIS-VNU)
+Scope: src/volt-edition/ | Trigger: Alt + Shift + V hoặc #demo-volt-edition
+================================================================================
+
+=== FILE: src/volt-edition/volt-tokens.css ===
+/* Volt Studio Edition — Strictly isolated under .volt-root & html.is-volt-edition */
+html.is-volt-edition,
+html.is-volt-edition body {
+  background: #10110f;
+  color: #f4f4ee;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+.volt-root {
+  --volt-paper: #f4f4ee;
+  --volt-olive: #262b22;
+  --volt-carbon: #10110f;
+  --volt-lime: #d2ff00;
+  --volt-ink-dark: #141612;
+  --volt-ink-light: #f4f4ee;
+  --volt-muted-dark: rgba(20, 22, 18, 0.68);
+  --volt-muted-light: rgba(244, 244, 238, 0.68);
+  --volt-hairline-dark: rgba(20, 22, 18, 0.14);
+  --volt-hairline-light: rgba(244, 244, 238, 0.14);
+  --volt-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  --volt-scroll-p: 0;
+  --volt-font-display: 'Anton', 'Barlow Condensed', system-ui, sans-serif;
+  --volt-font-serif: 'Playfair Display', Georgia, serif;
+  --volt-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --volt-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  position: relative;
+  min-height: 100dvh;
+  font-family: var(--volt-font-sans);
+  background: var(--volt-paper);
+  color: var(--volt-ink-dark);
+  overflow-x: clip;
+}
+
+.volt-root ::selection {
+  background: var(--volt-lime);
+  color: var(--volt-carbon);
+}
+
+.volt-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe Vietnamese display typography — prevents clipping diacritics */
+.volt-display {
+  font-family: var(--volt-font-display);
+  text-transform: uppercase;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  padding-top: 0.08em;
+  padding-bottom: 0.08em;
+}
+
+.volt-serif {
+  font-family: var(--volt-font-serif);
+}
+
+.volt-mono {
+  font-family: var(--volt-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.volt-topo-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image:
+    radial-gradient(ellipse at 20% 30%, transparent 40%, currentColor 40.3%, transparent 40.8%),
+    radial-gradient(ellipse at 80% 70%, transparent 35%, currentColor 35.3%, transparent 35.8%),
+    repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 42px, currentColor 42.6px, transparent 43.2px);
+}
+
+.volt-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+
+html.is-volt-edition ::-webkit-scrollbar {
+  width: 6px;
+}
+html.is-volt-edition ::-webkit-scrollbar-track {
+  background: #10110f;
+}
+html.is-volt-edition ::-webkit-scrollbar-thumb {
+  background: #d2ff00;
+}
+
+.volt-focus:focus-visible {
+  outline: 2px solid var(--volt-lime);
+  outline-offset: 2px;
+}
+
+@keyframes volt-marquee-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes volt-marquee-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.volt-marquee-track-left {
+  display: flex;
+  width: max-content;
+  animation: volt-marquee-left 28s linear infinite;
+}
+
+.volt-marquee-track-right {
+  display: flex;
+  width: max-content;
+  animation: volt-marquee-right 32s linear infinite;
+}
+
+.volt-marquee-wrap:hover .volt-marquee-track-left,
+.volt-marquee-wrap:hover .volt-marquee-track-right {
+  animation-play-state: paused;
+}
+
+@keyframes volt-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+.volt-float {
+  animation: volt-float 5.5s ease-in-out infinite;
+}
+
+@keyframes volt-curtain-out {
+  0% { clip-path: inset(0% 0% 0% 0%); }
+  100% { clip-path: inset(0% 0% 100% 0%); }
+}
+
+.volt-curtain-exit {
+  animation: volt-curtain-out 0.72s var(--volt-ease) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .volt-marquee-track-left,
+  .volt-marquee-track-right,
+  .volt-float,
+  .volt-curtain-exit {
+    animation: none !important;
+  }
+  html.is-volt-edition {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  .volt-grain,
+  .volt-no-print {
+    display: none !important;
+  }
+  .volt-root {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+=== FILE: src/volt-edition/voltData.ts ===
+export type VoltLang = 'vi' | 'en';
+export type VoltBandTone = 'light' | 'olive' | 'carbon' | 'volt';
+
+export interface VoltWeekItem {
+  id: string;
+  num: string;
+  category: 'storage' | 'ai' | 'design' | 'research' | 'portfolio';
+  pdfUrl: string;
+  title: Record<VoltLang, string>;
+  subtitle: Record<VoltLang, string>;
+  summary: Record<VoltLang, string>;
+  tools: string[];
+  artVariant: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+}
+
+export const VOLT_STUDENT = {
+  name: 'Nguyễn Tuấn Hưng',
+  shortName: ['NGUYỄN', 'TUẤN HƯNG'],
+  monogram: 'NTH',
+  id: '26042489',
+  cohort: 'QH2026',
+  school: 'ULIS-VNU',
+  major: {
+    vi: 'Tâm lý học giáo dục liên văn hóa',
+    en: 'Intercultural Educational Psychology',
+  },
+  email: '26042489@vnu.edu.vn',
+  portfolioUrl: 'https://nguyentuanhung-portfolio.vercel.app/',
+};
+
+export const VOLT_TOOLS = [
+  'ULIS-VNU',
+  'Zotero',
+  'Google Drive',
+  'ChatGPT',
+  'Gemini',
+  'React + Vite',
+  'TypeScript',
+  'Vercel',
+];
+
+export const VOLT_WEEKS: VoltWeekItem[] = [
+  {
+    id: 'tuan-01',
+    num: '01',
+    category: 'storage',
+    pdfUrl: '/pdfs/Tuan-01.pdf',
+    title: { vi: 'Tổ chức dữ liệu số', en: 'Digital Data Architecture' },
+    subtitle: { vi: 'Cây thư mục phân loại & lưu trữ', en: 'Structured Folder Taxonomy' },
+    summary: {
+      vi: 'Xây dựng hệ thống lưu trữ học tập rõ ràng theo mã học phần, quy ước đặt tên tệp và sao lưu đám mây để truy xuất nhanh.',
+      en: 'Built a clean academic file hierarchy with consistent naming rules and cloud backup for rapid retrieval.',
+    },
+    tools: ['Google Drive', 'Windows Explorer'],
+    artVariant: 1,
+  },
+  {
+    id: 'tuan-02',
+    num: '02',
+    category: 'research',
+    pdfUrl: '/pdfs/Tuan-02.pdf',
+    title: { vi: 'Tìm kiếm & thẩm định nguồn', en: 'Search & Source Verification' },
+    subtitle: { vi: 'Đánh giá độ tin cậy học thuật', en: 'Academic Credibility Matrix' },
+    summary: {
+      vi: 'Thực hành truy vấn nâng cao, kiểm chứng chéo nguồn học thuật và trích dẫn chuẩn mực bằng Zotero.',
+      en: 'Practiced advanced search operators, cross-checking scholarly sources, and citation management with Zotero.',
+    },
+    tools: ['Google Scholar', 'Zotero'],
+    artVariant: 2,
+  },
+  {
+    id: 'tuan-03',
+    num: '03',
+    category: 'ai',
+    pdfUrl: '/pdfs/Tuan-03.pdf',
+    title: { vi: 'Kỹ thuật Prompt hiệu quả', en: 'Prompt Engineering' },
+    subtitle: { vi: 'Cấu trúc hóa yêu cầu cho AI', en: 'Structured AI Prompting' },
+    summary: {
+      vi: 'Thiết kế prompt theo ngữ cảnh, vai trò và tiêu chí đầu ra để biến AI thành trợ lý học tập và phản biện.',
+      en: 'Designed context-rich prompts with clear roles and output criteria to use AI as a study collaborator.',
+    },
+    tools: ['ChatGPT', 'Gemini'],
+    artVariant: 3,
+  },
+  {
+    id: 'tuan-04',
+    num: '04',
+    category: 'storage',
+    pdfUrl: '/pdfs/Tuan-04.pdf',
+    title: { vi: 'Soạn thảo & cộng tác số', en: 'Digital Collaboration' },
+    subtitle: { vi: 'Quy trình làm việc trực tuyến', en: 'Online Document Workflows' },
+    summary: {
+      vi: 'Thiết lập tài liệu cộng tác trên Google Docs, quản lý phiên bản, nhận xét và định dạng học thuật nhất quán.',
+      en: 'Set up collaborative documents with version tracking, inline feedback, and consistent academic formatting.',
+    },
+    tools: ['Google Docs', 'Google Drive'],
+    artVariant: 4,
+  },
+  {
+    id: 'tuan-05',
+    num: '05',
+    category: 'design',
+    pdfUrl: '/pdfs/Tuan-05.pdf',
+    title: { vi: 'Thiết kế thông tin trực quan', en: 'Visual Information Design' },
+    subtitle: { vi: 'Hệ thống phân cấp thị giác', en: 'Visual Hierarchy Systems' },
+    summary: {
+      vi: 'Chuyển hóa nội dung sức khỏe tinh thần và học thuật thành bố cục trực quan, dễ đọc và cân bằng nhịp điệu.',
+      en: 'Transformed mental wellness and academic insights into balanced, scannable visual compositions.',
+    },
+    tools: ['Canva', 'Typography'],
+    artVariant: 5,
+  },
+  {
+    id: 'tuan-06',
+    num: '06',
+    category: 'ai',
+    pdfUrl: '/pdfs/Tuan-06.pdf',
+    title: { vi: 'Đạo đức & trách nhiệm AI', en: 'AI Ethics & Responsibility' },
+    subtitle: { vi: 'Bộ nguyên tắc sử dụng AI an toàn', en: 'Responsible AI Principles' },
+    summary: {
+      vi: 'Xây dựng bộ nguyên tắc cá nhân về bảo mật dữ liệu, kiểm chứng thông tin và tính trung thực học thuật khi dùng AI.',
+      en: 'Formulated personal principles covering data privacy, fact-checking, and academic integrity in AI use.',
+    },
+    tools: ['Ethics Framework', 'Research'],
+    artVariant: 6,
+  },
+  {
+    id: 'tuan-07',
+    num: '07',
+    category: 'portfolio',
+    pdfUrl: '/pdfs/Tuan-07.pdf',
+    title: { vi: 'Tổng hợp Portfolio số', en: 'Digital Portfolio Synthesis' },
+    subtitle: { vi: 'Xuất bản web cá nhân đa lớp', en: 'Multi-edition Web Publishing' },
+    summary: {
+      vi: 'Đóng gói toàn bộ hành trình 7 tuần thành portfolio tương tác với React, Vite, TypeScript và deploy trên Vercel.',
+      en: 'Packaged the 7-week journey into an interactive portfolio built with React, Vite, TypeScript, and Vercel.',
+    },
+    tools: ['React + Vite', 'TypeScript', 'Vercel'],
+    artVariant: 7,
+  },
+];
+
+=== FILE: src/volt-edition/DigitalArtObject.tsx ===
+import React from 'react';
+
+interface DigitalArtObjectProps {
+  variant: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  label?: string;
+  className?: string;
+}
+
+/**
+ * Thay thế 100% ảnh minh chứng / tài liệu thô bằng object nghệ thuật số SVG
+ * Đồng bộ bảng màu Volt: #10110F (carbon), #262B22 (olive), #D2FF00 (lime), #F4F4EE (paper)
+ */
+export const DigitalArtObject: React.FC<DigitalArtObjectProps> = ({
+  variant,
+  label,
+  className = '',
+}) => {
+  const code = label ?? `0${variant}`;
+
+  return (
+    <div
+      className={`relative w-full h-full overflow-hidden bg-[#10110f] flex items-center justify-center select-none ${className}`}
+    >
+      <div
+        className="absolute inset-0 opacity-20"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 50% 45%, rgba(210,255,0,0.22), transparent 62%)',
+        }}
+      />
+
+      <svg
+        viewBox="0 0 400 300"
+        className="w-full h-full relative z-10 transition-transform duration-500 ease-out group-hover:scale-105"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={`volt-grad-${variant}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#d2ff00" stopOpacity="0.9" />
+            <stop offset="55%" stopColor="#f4f4ee" stopOpacity="0.25" />
+            <stop offset="100%" stopColor="#262b22" stopOpacity="0.9" />
+          </linearGradient>
+        </defs>
+
+        {variant === 1 && (
+          <g stroke="#d2ff00" strokeWidth="1.2" fill="none">
+            <rect x="95" y="60" width="210" height="180" strokeOpacity="0.35" />
+            <rect x="120" y="85" width="160" height="130" strokeOpacity="0.65" />
+            <rect x="145" y="110" width="110" height="80" fill={`url(#volt-grad-${variant})`} fillOpacity="0.25" />
+            <line x1="95" y1="150" x2="305" y2="150" strokeOpacity="0.25" />
+            <line x1="200" y1="60" x2="200" y2="240" strokeOpacity="0.25" />
+          </g>
+        )}
+
+        {variant === 2 && (
+          <g fill="none">
+            <polygon points="200,45 315,220 85,220" stroke="#d2ff00" strokeWidth="1.4" strokeOpacity="0.8" />
+            <polygon points="200,82 280,205 120,205" fill={`url(#volt-grad-${variant})`} fillOpacity="0.22" stroke="#f4f4ee" strokeOpacity="0.35" />
+            <line x1="200" y1="45" x2="200" y2="220" stroke="#d2ff00" strokeOpacity="0.45" />
+          </g>
+        )}
+
+        {variant === 3 && (
+          <g fill="none">
+            <circle cx="200" cy="150" r="88" stroke="#f4f4ee" strokeOpacity="0.2" strokeWidth="1" />
+            <circle cx="200" cy="150" r="62" stroke="#d2ff00" strokeOpacity="0.8" strokeWidth="1.4" />
+            <line x1="75" y1="215" x2="325" y2="85" stroke="#d2ff00" strokeWidth="2.2" />
+            <circle cx="200" cy="150" r="18" fill="#d2ff00" fillOpacity="0.85" />
+          </g>
+        )}
+
+        {variant === 4 && (
+          <g stroke="#d2ff00" fill="none">
+            <path d="M90 190 L165 110 L235 165 L310 95" strokeWidth="1.6" strokeOpacity="0.85" />
+            <path d="M90 120 L175 195 L255 115 L310 185" stroke="#f4f4ee" strokeWidth="1" strokeOpacity="0.3" />
+            {[
+              [90, 190],
+              [165, 110],
+              [235, 165],
+              [310, 95],
+            ].map(([cx, cy], idx) => (
+              <circle key={idx} cx={cx} cy={cy} r="6" fill="#d2ff00" />
+            ))}
+          </g>
+        )}
+
+        {variant === 5 && (
+          <g fill="none">
+            {[28, 52, 76, 100].map((r, idx) => (
+              <ellipse
+                key={idx}
+                cx="200"
+                cy="150"
+                rx={r * 1.25}
+                ry={r * 0.65}
+                stroke={idx === 1 ? '#d2ff00' : '#f4f4ee'}
+                strokeOpacity={idx === 1 ? 0.9 : 0.28}
+                strokeWidth={idx === 1 ? 1.8 : 1}
+              />
+            ))}
+          </g>
+        )}
+
+        {variant === 6 && (
+          <g fill="none">
+            <polygon
+              points="200,52 290,104 290,196 200,248 110,196 110,104"
+              stroke="#d2ff00"
+              strokeWidth="1.4"
+              fill={`url(#volt-grad-${variant})`}
+              fillOpacity="0.16"
+            />
+            <polygon
+              points="200,88 256,120 256,180 200,212 144,180 144,120"
+              stroke="#f4f4ee"
+              strokeOpacity="0.4"
+            />
+          </g>
+        )}
+
+        {variant === 7 && (
+          <g fill="none">
+            <rect x="115" y="75" width="170" height="150" transform="rotate(-8 200 150)" stroke="#f4f4ee" strokeOpacity="0.28" />
+            <rect x="125" y="85" width="150" height="130" transform="rotate(6 200 150)" stroke="#d2ff00" strokeOpacity="0.9" strokeWidth="1.5" />
+            <rect x="155" y="115" width="90" height="70" fill="#d2ff00" fillOpacity="0.2" stroke="#d2ff00" />
+          </g>
+        )}
+      </svg>
+
+      <span className="volt-mono volt-tabular absolute bottom-3 left-3 text-[11px] text-[#d2ff00]/90 tracking-[0.14em] z-20">
+        {code}
+      </span>
+      <span className="volt-mono absolute top-3 right-3 text-[10px] text-[#f4f4ee]/45 z-20">
+        NTH-26
+      </span>
+    </div>
+  );
+};
+
+=== FILE: src/volt-edition/VoltCurtainSplash.tsx ===
+import React, { useEffect, useState } from 'react';
+
+interface VoltCurtainSplashProps {
+  onDone: () => void;
+}
+
+export const VoltCurtainSplash: React.FC<VoltCurtainSplashProps> = ({ onDone }) => {
+  const [phase, setPhase] = useState<'enter' | 'exit'>('enter');
+  const [pct, setPct] = useState(0);
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const interval = window.setInterval(() => {
+      setPct((p) => (p >= 100 ? 100 : p + 8));
+    }, 35);
+
+    const holdTimer = window.setTimeout(() => {
+      setPct(100);
+      setPhase('exit');
+    }, 620);
+
+    const doneTimer = window.setTimeout(() => {
+      document.body.style.overflow = prevOverflow;
+      onDone();
+    }, 1350);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        document.body.style.overflow = prevOverflow;
+        onDone();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.clearInterval(interval);
+      window.clearTimeout(holdTimer);
+      window.clearTimeout(doneTimer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [onDone]);
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`fixed inset-0 z-[999] bg-[#d2ff00] text-[#10110f] flex flex-col items-center justify-center ${
+        phase === 'exit' ? 'volt-curtain-exit pointer-events-none' : ''
+      }`}
+    >
+      <div className="volt-display text-[clamp(4rem,16vw,10rem)] tracking-tight leading-none">
+        NTH
+      </div>
+      <div className="volt-mono volt-tabular absolute bottom-8 text-xs tracking-[0.2em] flex items-center gap-3">
+        <span>LOADING</span>
+        <span>{pct}%</span>
+      </div>
+    </div>
+  );
+};
+
+=== FILE: src/volt-edition/VoltHeader.tsx ===
+import React, { useState } from 'react';
+import { VOLT_LANG, VOLT_STUDENT, VoltBandTone, VoltLang } from './voltData';
+
+interface VoltHeaderProps {
+  lang: VoltLang;
+  onToggleLang: () => void;
+  tone: VoltBandTone;
+  seenCount: number;
+  totalCount: number;
+  onOpenArchive: () => void;
+  onExitVolt: () => void;
+}
+
+export const VoltHeader: React.FC<VoltHeaderProps> = ({
+  lang,
+  onToggleLang,
+  tone,
+  seenCount,
+  totalCount,
+  onOpenArchive,
+  onExitVolt,
+}) => {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const isLight = tone === 'light' || tone === 'volt';
+
+  return (
+    <>
+      <header
+        className={`volt-no-print fixed top-0 left-0 right-0 z-50 px-5 md:px-10 py-4 flex items-center justify-between transition-colors duration-300 ${
+          isLight
+            ? 'text-[#141612] bg-[#f4f4ee]/75 backdrop-blur-md border-b border-[#141612]/10'
+            : 'text-[#f4f4ee] bg-[#10110f]/75 backdrop-blur-md border-b border-[#f4f4ee]/10'
+        }`}
+      >
+        <div className="leading-[1.05] volt-display text-sm md:text-base tracking-wide">
+          <div>{VOLT_STUDENT.shortName[0]}</div>
+          <div>{VOLT_STUDENT.shortName[1]}</div>
+        </div>
+
+        <a
+          href="#volt-hero"
+          className="volt-display text-xl md:text-2xl tracking-tight transition-transform duration-300 hover:rotate-[-6deg]"
+          aria-label="NTH Home"
+        >
+          {VOLT_STUDENT.monogram}
+        </a>
+
+        <div className="flex items-center gap-2 md:gap-3">
+          <button
+            type="button"
+            onClick={onToggleLang}
+            className="volt-mono volt-focus text-[11px] px-2.5 py-1.5 rounded-full border border-current/25 hover:border-[#d2ff00]"
+          >
+            {lang === 'vi' ? 'VI | EN' : 'EN | VI'}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenArchive}
+            className="volt-mono volt-focus hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-3.5 py-1.5 rounded-full bg-[#d2ff00] text-[#10110f] hover:brightness-95 transition"
+          >
+            {lang === 'vi' ? 'HỒ SƠ PDF' : 'PDF ARCHIVE'} ↗
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen((v) => !v)}
+            aria-expanded={drawerOpen}
+            aria-label="Toggle navigation menu"
+            className="volt-focus w-9 h-9 rounded-lg border border-current/25 flex flex-col items-center justify-center gap-1.5"
+          >
+            <span
+              className={`block w-4 h-[1.5px] bg-current transition-transform ${
+                drawerOpen ? 'rotate-45 translate-y-[3.5px]' : ''
+              }`}
+            />
+            <span
+              className={`block w-4 h-[1.5px] bg-current transition-transform ${
+                drawerOpen ? '-rotate-45 -translate-y-[3.5px]' : ''
+              }`}
+            />
+          </button>
+        </div>
+      </header>
+
+      {drawerOpen && (
+        <div className="fixed inset-0 z-[60] bg-[#10110f] text-[#f4f4ee] flex flex-col justify-between p-8 md:p-14">
+          <div className="flex items-center justify-between">
+            <span className="volt-mono text-xs text-[#d2ff00]">
+              {VOLT_STUDENT.id} · {seenCount}/{totalCount}{' '}
+              {lang === 'vi' ? 'ĐÃ XEM' : 'VIEWED'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              className="volt-mono volt-focus text-xs px-3 py-1.5 border border-[#f4f4ee]/25 rounded-full"
+            >
+              ESC ✕
+            </button>
+          </div>
+
+          <nav className="flex flex-col gap-3">
+            {[
+              { href: '#volt-hero', label: lang === 'vi' ? '01 · Hero' : '01 · Hero' },
+              { href: '#volt-manifesto', label: lang === 'vi' ? '02 · Tuyên ngôn' : '02 · Manifesto' },
+              { href: '#volt-about', label: lang === 'vi' ? '03 · Giới thiệu' : '03 · About' },
+              { href: '#volt-projects', label: lang === 'vi' ? '04 · Dự án 01–07' : '04 · Projects 01–07' },
+              { href: '#volt-archive', label: lang === 'vi' ? '05 · Kho PDF' : '05 · PDF Archive' },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setDrawerOpen(false)}
+                className="volt-display text-[clamp(2rem,6vw,4.5rem)] hover:text-[#d2ff00] transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#f4f4ee]/15 pt-6">
+            <span className="volt-mono text-xs text-[#f4f4ee]/60">
+              {VOLT_STUDENT.school} · {VOLT_STUDENT.cohort}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setDrawerOpen(false);
+                onExitVolt();
+              }}
+              className="volt-mono text-xs px-4 py-2 rounded-full bg-[#d2ff00] text-[#10110f]"
+            >
+              {lang === 'vi' ? 'QUAY LẠI FIRE / 35MM ↗' : 'BACK TO FIRE / 35MM ↗'}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+=== FILE: src/volt-edition/VoltHeroVisor.tsx ===
+import React, { useRef, useState } from 'react';
+import { VOLT_STUDENT, VoltLang } from './voltData';
+
+interface VoltHeroVisorProps {
+  lang: VoltLang;
+  portraitSrc?: string;
+}
+
+export const VoltHeroVisor: React.FC<VoltHeroVisorProps> = ({
+  lang,
+  portraitSrc = '/portrait.jpg',
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ x: 50, y: 42, active: false });
+
+  const handleMove = (clientX: number, clientY: number) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = ((clientX - rect.left) / rect.width) * 100;
+    const y = ((clientY - rect.top) / rect.height) * 100;
+    setPos({ x, y, active: true });
+  };
+
+  return (
+    <section
+      id="volt-hero"
+      data-volt-tone="light"
+      ref={containerRef}
+      onMouseMove={(e) => handleMove(e.clientX, e.clientY)}
+      onMouseLeave={() => setPos((p) => ({ ...p, active: false }))}
+      onTouchMove={(e) => {
+        const t = e.touches[0];
+        if (t) handleMove(t.clientX, t.clientY);
+      }}
+      className="relative min-h-[100dvh] w-full bg-[#f4f4ee] text-[#141612] flex flex-col items-center justify-center overflow-hidden pt-20 pb-12 px-6"
+    >
+      <div className="volt-topo-bg text-[#141612]" />
+
+      <div className="relative z-10 text-center mb-6">
+        <p className="volt-mono text-[11px] text-[#141612]/65 mb-2">
+          {VOLT_STUDENT.school} · {VOLT_STUDENT.cohort} · {VOLT_STUDENT.id}
+        </p>
+        <h1 className="volt-display text-[clamp(2.8rem,9vw,6.8rem)] leading-[1.06]">
+          {lang === 'vi' ? 'HỒ SƠ NĂNG LỰC SỐ' : 'DIGITAL PORTFOLIO'}
+        </h1>
+      </div>
+
+      {/* Portrait frame with interactive radial visor reveal */}
+      <div className="relative w-full max-w-[380px] aspect-[3/4] rounded-2xl overflow-hidden border border-[#141612]/15 bg-[#10110f] shadow-2xl">
+        <img
+          src={portraitSrc}
+          alt={VOLT_STUDENT.name}
+          className="w-full h-full object-cover object-top grayscale contrast-125"
+        />
+
+        {/* Volt mask reveal layer */}
+        <div
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+          style={{
+            opacity: pos.active ? 1 : 0,
+            background:
+              'repeating-linear-gradient(-45deg, rgba(210,255,0,0.85) 0 12px, rgba(16,17,15,0.92) 12px 24px)',
+            WebkitMaskImage: `radial-gradient(circle 92px at ${pos.x}% ${pos.y}%, #000 0%, rgba(0,0,0,0.85) 55%, transparent 100%)`,
+            maskImage: `radial-gradient(circle 92px at ${pos.x}% ${pos.y}%, #000 0%, rgba(0,0,0,0.85) 55%, transparent 100%)`,
+          }}
+        />
+      </div>
+
+      <p className="volt-mono relative z-10 mt-6 text-[11px] text-[#141612]/60">
+        {lang === 'vi'
+          ? 'RÊ CHUỘT / CHẠM ĐỂ MỞ LỚP VISOR · CUỘN XUỐNG ↓'
+          : 'HOVER / TOUCH TO REVEAL VISOR · SCROLL DOWN ↓'}
+      </p>
+    </section>
+  );
+};
+
+=== FILE: src/volt-edition/VoltMarqueeStatement.tsx ===
+import React from 'react';
+import { VoltLang } from './voltData';
+
+interface VoltMarqueeStatementProps {
+  lang: VoltLang;
+}
+
+export const VoltMarqueeStatement: React.FC<VoltMarqueeStatementProps> = ({ lang }) => {
+  const row1 =
+    lang === 'vi'
+      ? 'TƯ DUY HỆ THỐNG • TRÍ TUỆ NHÂN TẠO • TÂM LÝ HỌC • ULIS-VNU • '
+      : 'SYSTEMS THINKING • ARTIFICIAL INTELLIGENCE • PSYCHOLOGY • ULIS-VNU • ';
+  const row2 =
+    lang === 'vi'
+      ? 'THIẾT KẾ THÔNG TIN • ĐẠO ĐỨC AI • QUẢN LÝ TRI THỨC • QH2026 • '
+      : 'INFORMATION DESIGN • AI ETHICS • KNOWLEDGE MANAGEMENT • QH2026 • ';
+
+  return (
+    <section
+      id="volt-manifesto"
+      data-volt-tone="olive"
+      className="relative bg-[#262b22] text-[#f4f4ee] py-20 md:py-28 overflow-hidden"
+    >
+      <div className="volt-topo-bg text-[#f4f4ee]" />
+
+      <div className="volt-marquee-wrap relative z-10 flex flex-col gap-3 mb-14 select-none">
+        <div className="volt-marquee-track-left volt-display text-[clamp(2.4rem,7vw,5.5rem)] text-[#f4f4ee]/90 whitespace-nowrap">
+          <span className="pr-8">{row1}</span>
+          <span className="pr-8">{row1}</span>
+        </div>
+        <div className="volt-marquee-track-right volt-display text-[clamp(2.4rem,7vw,5.5rem)] text-[#d2ff00] whitespace-nowrap">
+          <span className="pr-8">{row2}</span>
+          <span className="pr-8">{row2}</span>
+        </div>
+      </div>
+
+      <div className="relative z-10 max-w-4xl mx-auto px-6 md:px-10 text-center">
+        <p className="volt-display text-[clamp(1.7rem,4.4vw,3.4rem)] leading-[1.18]">
+          {lang === 'vi' ? (
+            <>
+              BIẾN CÔNG NGHỆ SỐ VÀ{' '}
+              <span className="bg-[#d2ff00] text-[#10110f] px-2.5 inline-block">
+                TRÍ TUỆ NHÂN TẠO
+              </span>{' '}
+              THÀNH CÔNG CỤ HỌC TẬP CÓ TRÁCH NHIỆM.
+            </>
+          ) : (
+            <>
+              TURNING DIGITAL TOOLS AND{' '}
+              <span className="bg-[#d2ff00] text-[#10110f] px-2.5 inline-block">
+                ARTIFICIAL INTELLIGENCE
+              </span>{' '}
+              INTO RESPONSIBLE LEARNING.
+            </>
+          )}
+        </p>
+      </div>
+    </section>
+  );
+};
+
+=== FILE: src/volt-edition/VoltScrapbookAbout.tsx ===
+import React from 'react';
+import { VOLT_STUDENT, VoltLang } from './voltData';
+
+interface VoltScrapbookAboutProps {
+  lang: VoltLang;
+}
+
+/**
+ * Hợp nhất hoàn toàn section "Giới thiệu" — không còn hiện tượng 2 layout lệch nhau
+ */
+export const VoltScrapbookAbout: React.FC<VoltScrapbookAboutProps> = ({ lang }) => {
+  return (
+    <section
+      id="volt-about"
+      data-volt-tone="light"
+      className="relative bg-[#f4f4ee] text-[#141612] py-20 md:py-28 px-6 md:px-12 overflow-hidden border-y border-[#141612]/10"
+    >
+      <div className="volt-topo-bg text-[#141612]" />
+
+      <div className="relative z-10 max-w-6xl mx-auto">
+        <div className="mb-12 text-center">
+          <span className="volt-mono text-[11px] text-[#141612]/60 block mb-2">
+            01 / {lang === 'vi' ? 'ĐÔI DÒNG VỀ MÌNH' : 'ABOUT ME'}
+          </span>
+          <h2 className="volt-display text-[clamp(2.6rem,7vw,5rem)]">
+            {lang === 'vi' ? 'GIỚI THIỆU' : 'ABOUT'}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+          <article className="md:col-span-7 space-y-5">
+            <p className="volt-serif italic text-[clamp(1.35rem,2.6vw,2rem)] leading-relaxed text-[#141612]">
+              {lang === 'vi'
+                ? '“Quan sát chậm một chút. Hiểu sâu thêm một tầng.”'
+                : '“Observe a little slower. Understand one layer deeper.”'}
+            </p>
+            <p className="text-base md:text-lg leading-relaxed text-[#141612]/80">
+              {lang === 'vi'
+                ? `Mình là ${VOLT_STUDENT.name}, sinh viên ngành ${VOLT_STUDENT.major.vi} tại ${VOLT_STUDENT.school}. Xuyên suốt 7 tuần học phần Nhập môn công nghệ số & AI, mình tập trung vào việc tổ chức tri thức hệ thống, kiểm chứng nguồn và ứng dụng công nghệ có trách nhiệm.`
+                : `I am ${VOLT_STUDENT.name}, studying ${VOLT_STUDENT.major.en} at ${VOLT_STUDENT.school}. Across 7 weeks of Digital Technology & AI, I focus on structured knowledge management, source verification, and responsible AI workflows.`}
+            </p>
+          </article>
+
+          <aside className="md:col-span-5 grid grid-cols-1 gap-4 border-t md:border-t-0 md:border-l border-[#141612]/15 pt-6 md:pt-0 md:pl-8">
+            <div>
+              <div className="volt-mono text-[10px] text-[#141612]/55 mb-1">
+                {lang === 'vi' ? 'MÃ SỐ SINH VIÊN' : 'STUDENT ID'}
+              </div>
+              <div className="volt-tabular font-semibold text-lg">{VOLT_STUDENT.id}</div>
+            </div>
+            <div>
+              <div className="volt-mono text-[10px] text-[#141612]/55 mb-1">
+                {lang === 'vi' ? 'CHUYÊN NGÀNH' : 'MAJOR'}
+              </div>
+              <div className="font-medium">{VOLT_STUDENT.major[lang]}</div>
+            </div>
+            <div>
+              <div className="volt-mono text-[10px] text-[#141612]/55 mb-1">
+                {lang === 'vi' ? 'ĐƠN VỊ' : 'INSTITUTION'}
+              </div>
+              <div className="font-medium">
+                {VOLT_STUDENT.school} · {VOLT_STUDENT.cohort}
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+=== FILE: src/volt-edition/VoltProjectsGrid.tsx ===
+import React, { useMemo, useState } from 'react';
+import { DigitalArtObject } from './DigitalArtObject';
+import { VOLT_WEEKS, VoltLang, VoltWeekItem } from './voltData';
+
+interface VoltProjectsGridProps {
+  lang: VoltLang;
+  seenIds: string[];
+  onMarkSeen: (id: string) => void;
+}
+
+export const VoltProjectsGrid: React.FC<VoltProjectsGridProps> = ({
+  lang,
+  seenIds,
+  onMarkSeen,
+}) => {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<string>('all');
+  const [activeWeek, setActiveWeek] = useState<VoltWeekItem | null>(null);
+  const [readerDark, setReaderDark] = useState(true);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return VOLT_WEEKS.filter((w) => {
+      const matchCat = filter === 'all' || w.category === filter;
+      const matchQ =
+        !q ||
+        w.title[lang].toLowerCase().includes(q) ||
+        w.summary[lang].toLowerCase().includes(q) ||
+        w.num.includes(q);
+      return matchCat && matchQ;
+    });
+  }, [query, filter, lang]);
+
+  const openWeek = (w: VoltWeekItem) => {
+    setActiveWeek(w);
+    onMarkSeen(w.id);
+  };
+
+  return (
+    <section
+      id="volt-projects"
+      data-volt-tone="carbon"
+      className="bg-[#10110f] text-[#f4f4ee] py-20 md:py-28 px-6 md:px-12"
+    >
+      <div className="max-w-6xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <span className="volt-mono text-[11px] text-[#d2ff00] block mb-2">
+              {lang === 'vi' ? 'TUẦN 01 — TUẦN 07' : 'WEEK 01 — WEEK 07'}
+            </span>
+            <h2 className="volt-display text-[clamp(2.4rem,6vw,4.6rem)]">
+              {lang === 'vi' ? 'DỰ ÁN HỌC PHẦN' : 'COURSE PROJECTS'}
+            </h2>
+          </div>
+
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={lang === 'vi' ? 'Tìm kiếm tuần...' : 'Search weeks...'}
+            className="volt-focus bg-[#1a1c18] border border-[#f4f4ee]/15 rounded-full px-4 py-2 text-sm text-[#f4f4ee] placeholder:text-[#f4f4ee]/40 w-full md:w-64"
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-2 mb-10">
+          {[
+            ['all', lang === 'vi' ? 'Tất cả' : 'All'],
+            ['storage', lang === 'vi' ? 'Lưu trữ' : 'Storage'],
+            ['research', lang === 'vi' ? 'Nghiên cứu' : 'Research'],
+            ['ai', 'AI'],
+            ['design', lang === 'vi' ? 'Thiết kế' : 'Design'],
+            ['portfolio', 'Portfolio'],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={filter === key}
+              onClick={() => setFilter(key)}
+              className={`volt-mono volt-focus text-[11px] px-3.5 py-1.5 rounded-full border transition ${
+                filter === key
+                  ? 'bg-[#d2ff00] text-[#10110f] border-[#d2ff00]'
+                  : 'border-[#f4f4ee]/20 text-[#f4f4ee]/75 hover:border-[#d2ff00]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filtered.map((w) => {
+            const seen = seenIds.includes(w.id);
+            return (
+              <button
+                key={w.id}
+                type="button"
+                onClick={() => openWeek(w)}
+                className="group volt-focus text-left rounded-2xl overflow-hidden border border-[#f4f4ee]/12 hover:border-[#d2ff00] bg-[#161814] transition-all duration-300"
+              >
+                <div className="aspect-[4/3] w-full">
+                  <DigitalArtObject variant={w.artVariant} label={w.num} />
+                </div>
+                <div className="p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="volt-mono text-[10px] text-[#d2ff00] mb-1">
+                      {lang === 'vi' ? `TUẦN ${w.num}` : `WEEK ${w.num}`}
+                    </div>
+                    <div className="font-semibold text-base">{w.title[lang]}</div>
+                  </div>
+                  {seen && (
+                    <span
+                      title={lang === 'vi' ? 'Đã xem' : 'Viewed'}
+                      className="w-2.5 h-2.5 rounded-full bg-[#d2ff00] shrink-0"
+                    />
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {activeWeek && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setActiveWeek(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-2xl rounded-2xl overflow-hidden border transition-colors ${
+              readerDark
+                ? 'bg-[#141612] text-[#f4f4ee] border-[#f4f4ee]/15'
+                : 'bg-[#f4f4ee] text-[#141612] border-[#141612]/15'
+            }`}
+          >
+            <div className="h-52 w-full">
+              <DigitalArtObject variant={activeWeek.artVariant} label={activeWeek.num} />
+            </div>
+            <div className="p-6 md:p-8 space-y-4">
+              <div className="flex items-center justify-between gap-4">
+                <span className="volt-mono text-xs text-[#d2ff00]">
+                  {lang === 'vi' ? `TUẦN ${activeWeek.num}` : `WEEK ${activeWeek.num}`}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setReaderDark((v) => !v)}
+                    className="volt-mono text-[10px] px-2.5 py-1 rounded-full border border-current/25"
+                  >
+                    {readerDark ? 'PAPER' : 'CARBON'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveWeek(null)}
+                    className="volt-mono text-[10px] px-2.5 py-1 rounded-full border border-current/25"
+                  >
+                    ESC ✕
+                  </button>
+                </div>
+              </div>
+
+              <h3 className="volt-display text-3xl">{activeWeek.title[lang]}</h3>
+              <p className="text-sm md:text-base opacity-80 leading-relaxed">
+                {activeWeek.summary[lang]}
+              </p>
+
+              <div className="flex flex-wrap gap-2 pt-2">
+                {activeWeek.tools.map((t) => (
+                  <span
+                    key={t}
+                    className="volt-mono text-[10px] px-2.5 py-1 rounded-full border border-current/20"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+
+              <div className="pt-4 flex items-center justify-between border-t border-current/15">
+                <a
+                  href={activeWeek.pdfUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="volt-mono text-xs font-semibold px-4 py-2 rounded-full bg-[#d2ff00] text-[#10110f]"
+                >
+                  {lang === 'vi' ? 'MỞ PDF GỐC ↗' : 'OPEN PDF ↗'}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+
+=== FILE: src/volt-edition/VoltFinaleFooter.tsx ===
+import React, { useState } from 'react';
+import { DigitalArtObject } from './DigitalArtObject';
+import { VOLT_STUDENT, VOLT_TOOLS, VOLT_WEEKS, VoltLang } from './voltData';
+
+interface VoltFinaleFooterProps {
+  lang: VoltLang;
+  onExitVolt: () => void;
+}
+
+export const VoltFinaleFooter: React.FC<VoltFinaleFooterProps> = ({
+  lang,
+  onExitVolt,
+}) => {
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(VOLT_STUDENT.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <footer
+      id="volt-archive"
+      data-volt-tone="carbon"
+      className="bg-[#10110f] text-[#f4f4ee] border-t border-[#f4f4ee]/10"
+    >
+      {/* Fan deck using Digital Art Objects (no raw evidence screenshots) */}
+      <div className="py-16 md:py-24 px-6 text-center overflow-hidden border-b border-[#f4f4ee]/10">
+        <h3 className="volt-display text-[clamp(2rem,5vw,3.6rem)] mb-12">
+          {lang === 'vi' ? 'HỆ THỐNG ĐỐI TƯỢNG SỐ' : 'DIGITAL OBJECT ARCHIVE'}
+        </h3>
+        <div className="flex items-center justify-center -space-x-6 md:-space-x-10">
+          {[1, 2, 3, 4, 5].map((v, i) => {
+            const rot = (i - 2) * 8;
+            return (
+              <div
+                key={v}
+                style={{ transform: `rotate(${rot}deg)` }}
+                className="w-28 h-36 md:w-44 md:h-56 rounded-xl overflow-hidden border border-[#f4f4ee]/20 shadow-2xl transition-transform duration-300 hover:scale-110 hover:z-20"
+              >
+                <DigitalArtObject variant={v as 1 | 2 | 3 | 4 | 5} label={`0${v}`} />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* PDF index */}
+      <div className="max-w-6xl mx-auto px-6 md:px-12 py-16 grid grid-cols-1 md:grid-cols-12 gap-10">
+        <div className="md:col-span-5">
+          <span className="volt-mono text-[11px] text-[#d2ff00] block mb-2">
+            07 / 07 PDF
+          </span>
+          <h3 className="volt-display text-4xl mb-4">
+            {lang === 'vi' ? 'KHO HỒ SƠ GỐC' : 'ORIGINAL PDF ARCHIVE'}
+          </h3>
+          <p className="text-sm text-[#f4f4ee]/65 leading-relaxed mb-6">
+            {lang === 'vi'
+              ? 'Toàn bộ 7 báo cáo PDF học phần được lưu giữ nguyên bản tại thư mục công khai.'
+              : 'All 7 original course PDF reports are preserved cleanly in the public archive.'}
+          </p>
+          <button
+            type="button"
+            onClick={onExitVolt}
+            className="volt-mono volt-focus text-xs font-semibold px-5 py-2.5 rounded-full bg-[#d2ff00] text-[#10110f]"
+          >
+            {lang === 'vi' ? 'QUAY LẠI FIRE / 35MM ↗' : 'BACK TO FIRE / 35MM ↗'}
+          </button>
+        </div>
+
+        <ul className="md:col-span-7 divide-y divide-[#f4f4ee]/12 border-y border-[#f4f4ee]/12">
+          {VOLT_WEEKS.map((w) => (
+            <li key={w.id}>
+              <a
+                href={w.pdfUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-between py-3.5 hover:text-[#d2ff00] transition-colors"
+              >
+                <span className="volt-tabular text-sm">
+                  <span className="volt-mono text-[#d2ff00] mr-3">{w.num}</span>
+                  {w.title[lang]}
+                </span>
+                <span className="volt-mono text-[11px] opacity-60">PDF ↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Tools marquee */}
+      <div className="volt-marquee-wrap py-5 border-y border-[#f4f4ee]/10 overflow-hidden">
+        <div className="volt-marquee-track-left volt-mono text-xs text-[#f4f4ee]/50 gap-10">
+          {[...VOLT_TOOLS, ...VOLT_TOOLS].map((t, idx) => (
+            <span key={idx} className="px-6">
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-6 md:px-12 py-8 flex flex-wrap items-center justify-between gap-4 text-xs">
+        <span className="volt-mono text-[#f4f4ee]/55">
+          © 2026 {VOLT_STUDENT.name} · {VOLT_STUDENT.id}
+        </span>
+        <button
+          type="button"
+          onClick={copyEmail}
+          className="volt-mono volt-focus text-[#d2ff00] hover:underline"
+        >
+          {copied
+            ? lang === 'vi'
+              ? 'ĐÃ COPY EMAIL ✓'
+              : 'EMAIL COPIED ✓'
+            : VOLT_STUDENT.email}
+        </button>
+      </div>
+    </footer>
+  );
+};
+
+=== FILE: src/volt-edition/VoltEasterEggHint.tsx ===
+import React, { useState } from 'react';
+
+interface VoltEasterEggHintProps {
+  onEnterVolt: () => void;
+}
+
+/**
+ * Gắn kín đáo ở footer bản chính (Fire / 35mm) để dẫn người dùng tới Volt Studio Edition
+ */
+export const VoltEasterEggHint: React.FC<VoltEasterEggHintProps> = ({ onEnterVolt }) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="relative inline-block">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="text-[11px] uppercase tracking-[0.14em] opacity-65 hover:opacity-100 transition border-b border-dashed border-current pb-0.5"
+      >
+        REEL B · VOLT CUT
+      </button>
+
+      {open && (
+        <div
+          role="dialog"
+          className="absolute bottom-full right-0 mb-2 w-64 rounded-xl bg-[#10110f] text-[#f4f4ee] border border-[#d2ff00]/40 p-3.5 shadow-2xl z-50 text-left"
+        >
+          <p className="text-xs leading-relaxed mb-3 opacity-85">
+            Nhấn <kbd className="px-1.5 py-0.5 rounded bg-white/10">Alt + Shift + V</kbd> hoặc mở
+            bản phụ <strong>Volt Studio Edition</strong>.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              onEnterVolt();
+            }}
+            className="w-full text-[11px] font-semibold uppercase tracking-wider py-2 rounded-lg bg-[#d2ff00] text-[#10110f] hover:brightness-95"
+          >
+            Mở Volt Edition ↗
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,0 +1,87 @@
+.folio3d-root {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #1c0d08;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  color: #fff7ed;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.folio3d-root *,
+.folio3d-root *::before,
+.folio3d-root *::after {
+  box-sizing: border-box;
+}
+
+.folio3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+}
+
+.folio3d-canvas.has-cursor-grab {
+  cursor: grab;
+}
+
+.folio3d-canvas.has-cursor-grabbing {
+  cursor: grabbing;
+}
+
+.folio3d-canvas.has-cursor-pointer {
+  cursor: pointer;
+}
+
+.folio3d-root button:focus-visible,
+.folio3d-root a:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+.folio3d-modal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 158, 11, 0.55) rgba(255, 247, 237, 0.06);
+}
+
+.folio3d-modal-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.folio3d-modal-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 247, 237, 0.05);
+  border-radius: 999px;
+}
+
+.folio3d-modal-scroll::-webkit-scrollbar-thumb {
+  background: rgba(245, 158, 11, 0.55);
+  border-radius: 999px;
+}
+
+@keyframes folio3dFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.folio3d-enter {
+  animation: folio3dFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folio3d-enter {
+    animation: none;
+  }
+}
