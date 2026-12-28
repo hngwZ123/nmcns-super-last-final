@@ -62,6 +62,15 @@ export default class Application {
         this.renderer.setSize(this.sizes.viewport.width, this.sizes.viewport.height)
         this.renderer.autoClear = false
 
+        this.$canvas.addEventListener(
+            'webglcontextlost',
+            (e) => {
+                e.preventDefault()
+                console.warn('[Folio3D] WebGL context lost')
+            },
+            { signal: this.abortController.signal },
+        )
+
         this.sizes.on('resize', () => {
             this.renderer.setSize(this.sizes.viewport.width, this.sizes.viewport.height)
         })
@@ -89,73 +98,93 @@ export default class Application {
     setPasses() {
         this.passes = {}
 
+        const renderDirect = () => {
+            this.renderer.clear()
+            this.renderer.render(this.scene, this.camera.instance)
+        }
+
         // On software WebGL (SwiftShader/llvmpipe), render directly for snappy interactive performance
         if (this.isSoftwareGl) {
-            this.time.on('tick', () => {
-                this.renderer.clear()
-                this.renderer.render(this.scene, this.camera.instance)
-            })
+            this.time.on('tick', renderDirect)
             return
         }
 
-        this.passes.composer = new EffectComposer(this.renderer)
-        this.passes.renderPass = new RenderPass(this.scene, this.camera.instance)
+        try {
+            this.passes.composer = new EffectComposer(this.renderer)
+            this.passes.renderPass = new RenderPass(this.scene, this.camera.instance)
 
-        this.passes.horizontalBlurPass = new ShaderPass(BlurPass)
-        this.passes.horizontalBlurPass.strength = this.config.touch ? 0 : 0.75
-        this.passes.horizontalBlurPass.material.uniforms.uResolution.value = new THREE.Vector2(
-            this.sizes.viewport.width,
-            this.sizes.viewport.height,
-        )
-        this.passes.horizontalBlurPass.material.uniforms.uStrength.value = new THREE.Vector2(
-            this.passes.horizontalBlurPass.strength,
-            0,
-        )
-
-        this.passes.verticalBlurPass = new ShaderPass(BlurPass)
-        this.passes.verticalBlurPass.strength = this.config.touch ? 0 : 0.75
-        this.passes.verticalBlurPass.material.uniforms.uResolution.value = new THREE.Vector2(
-            this.sizes.viewport.width,
-            this.sizes.viewport.height,
-        )
-        this.passes.verticalBlurPass.material.uniforms.uStrength.value = new THREE.Vector2(
-            0,
-            this.passes.verticalBlurPass.strength,
-        )
-
-        // Warm amber-gold glow pass harmonizing with Fire / 35mm concept
-        this.passes.glowsPass = new ShaderPass(GlowsPass)
-        this.passes.glowsPass.color = '#ffbe82'
-        this.passes.glowsPass.material.uniforms.uPosition.value = new THREE.Vector2(0, 0.25)
-        this.passes.glowsPass.material.uniforms.uRadius.value = 0.72
-        this.passes.glowsPass.material.uniforms.uColor.value = new THREE.Color(this.passes.glowsPass.color)
-        this.passes.glowsPass.material.uniforms.uColor.value.convertLinearToSRGB()
-        this.passes.glowsPass.material.uniforms.uAlpha.value = 0.35
-
-        this.passes.composer.addPass(this.passes.renderPass)
-        this.passes.composer.addPass(this.passes.horizontalBlurPass)
-        this.passes.composer.addPass(this.passes.verticalBlurPass)
-        this.passes.composer.addPass(this.passes.glowsPass)
-
-        this.time.on('tick', () => {
-            this.passes.horizontalBlurPass.enabled =
-                this.passes.horizontalBlurPass.material.uniforms.uStrength.value.x > 0
-            this.passes.verticalBlurPass.enabled =
-                this.passes.verticalBlurPass.material.uniforms.uStrength.value.y > 0
-            this.passes.composer.render()
-        })
-
-        this.sizes.on('resize', () => {
-            this.passes.composer.setSize(this.sizes.viewport.width, this.sizes.viewport.height)
-            this.passes.horizontalBlurPass.material.uniforms.uResolution.value.set(
+            this.passes.horizontalBlurPass = new ShaderPass(BlurPass)
+            this.passes.horizontalBlurPass.strength = this.config.touch ? 0 : 0.65
+            this.passes.horizontalBlurPass.material.uniforms.uResolution.value = new THREE.Vector2(
                 this.sizes.viewport.width,
                 this.sizes.viewport.height,
             )
-            this.passes.verticalBlurPass.material.uniforms.uResolution.value.set(
+            this.passes.horizontalBlurPass.material.uniforms.uStrength.value = new THREE.Vector2(
+                this.passes.horizontalBlurPass.strength,
+                0,
+            )
+
+            this.passes.verticalBlurPass = new ShaderPass(BlurPass)
+            this.passes.verticalBlurPass.strength = this.config.touch ? 0 : 0.65
+            this.passes.verticalBlurPass.material.uniforms.uResolution.value = new THREE.Vector2(
                 this.sizes.viewport.width,
                 this.sizes.viewport.height,
             )
-        })
+            this.passes.verticalBlurPass.material.uniforms.uStrength.value = new THREE.Vector2(
+                0,
+                this.passes.verticalBlurPass.strength,
+            )
+
+            // Warm amber-gold glow pass harmonizing with Fire / 35mm concept
+            this.passes.glowsPass = new ShaderPass(GlowsPass)
+            this.passes.glowsPass.color = '#ffbe82'
+            this.passes.glowsPass.material.uniforms.uPosition.value = new THREE.Vector2(0, 0.25)
+            this.passes.glowsPass.material.uniforms.uRadius.value = 0.72
+            this.passes.glowsPass.material.uniforms.uColor.value = new THREE.Color(this.passes.glowsPass.color)
+            this.passes.glowsPass.material.uniforms.uColor.value.convertLinearToSRGB()
+            this.passes.glowsPass.material.uniforms.uAlpha.value = 0.35
+
+            this.passes.composer.addPass(this.passes.renderPass)
+            this.passes.composer.addPass(this.passes.horizontalBlurPass)
+            this.passes.composer.addPass(this.passes.verticalBlurPass)
+            this.passes.composer.addPass(this.passes.glowsPass)
+
+            let composerFailed = false
+            this.time.on('tick', () => {
+                if (composerFailed) {
+                    renderDirect()
+                    return
+                }
+                try {
+                    this.passes.horizontalBlurPass.enabled =
+                        this.passes.horizontalBlurPass.material.uniforms.uStrength.value.x > 0
+                    this.passes.verticalBlurPass.enabled =
+                        this.passes.verticalBlurPass.material.uniforms.uStrength.value.y > 0
+                    this.passes.composer.render()
+                } catch (err) {
+                    composerFailed = true
+                    console.warn('[Folio3D] Post-processing failed, falling back to direct render:', err)
+                    renderDirect()
+                }
+            })
+
+            this.sizes.on('resize', () => {
+                if (composerFailed) return
+                this.passes.composer.setSize(this.sizes.viewport.width, this.sizes.viewport.height)
+                this.passes.horizontalBlurPass.material.uniforms.uResolution.value.set(
+                    this.sizes.viewport.width,
+                    this.sizes.viewport.height,
+                )
+                this.passes.verticalBlurPass.material.uniforms.uResolution.value.set(
+                    this.sizes.viewport.width,
+                    this.sizes.viewport.height,
+                )
+            })
+        } catch (err) {
+            console.warn('[Folio3D] EffectComposer init failed, using direct render:', err)
+            this.passes = {}
+            this.time.on('tick', renderDirect)
+        }
     }
 
     setWorld() {

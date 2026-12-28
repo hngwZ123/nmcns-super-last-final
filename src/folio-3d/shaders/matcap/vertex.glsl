@@ -59,17 +59,8 @@ void main() {
 
     vec4 worldPosition = modelMatrix * vec4(transformed, 1.0);
 
-    // Reveal
-    float distanceToCenter = length(worldPosition);
-    float zAmplitude = 3.2;
-    float revealProgress = (uRevealProgress - distanceToCenter / 30.0) * 5.0;
-    revealProgress = 1.0 - clamp(revealProgress, - 0.1, 1.0);
-    revealProgress = pow(revealProgress, 2.0);
-    if(uRevealProgress > 0.9)
-    {
-        revealProgress = 0.0;
-    }
-    worldPosition.z -= revealProgress * zAmplitude;
+    // Keep matcap geometry aligned with MeshBasicMaterial lights on frame 0
+    // (avoids underground discard and floating car headlights on variable-FPS GPUs)
 
     // Update varying
     vWorldPosition = worldPosition.xyz;

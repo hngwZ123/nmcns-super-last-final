@@ -945,11 +945,25 @@ function AppShell() {
         {!showCover && !isZenActive && <ScrollProgressBar />}
         <SprocketMargins visible={!showCover && !isDemoRoute && !isZenActive} />
         <SakuraAuroraCursor
-          enabled={cursorEnabled && effectsEnabled && perfTier === 'full'}
+          enabled={
+            cursorEnabled &&
+            effectsEnabled &&
+            perfTier === 'full' &&
+            !folio3dOpen &&
+            !folio3dNoticeOpen &&
+            !liveReelActive
+          }
           themeMode={themeMode}
         />
         <EditorialCursorRing
-          enabled={cursorEnabled && effectsEnabled && perfTier === 'full'}
+          enabled={
+            cursorEnabled &&
+            effectsEnabled &&
+            perfTier === 'full' &&
+            !folio3dOpen &&
+            !folio3dNoticeOpen &&
+            !liveReelActive
+          }
           lang={lang}
         />
 
@@ -963,6 +977,7 @@ function AppShell() {
               isSoundEnabled={isSoundEnabled}
               lang={lang}
               isExiting={coverExiting}
+              isPaused={liveReelActive}
               perfTier={perfTier}
               onToggleTheme={() => setThemeMode((prev) => toggleThemeMode(prev))}
               onToggleCursor={() => setCursorEnabled((prev) => !prev)}

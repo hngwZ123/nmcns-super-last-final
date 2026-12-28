@@ -44,7 +44,8 @@ export default class Loader extends EventEmitter {
                         if (!this.disposed) this.fileLoadEnd(_resource, _data)
                     },
                     undefined,
-                    () => {
+                    (_err) => {
+                        console.warn(`[Folio3D] Failed to load DRC ${_resource.source}:`, _err)
                         if (!this.disposed) this.fileLoadEnd(_resource, null)
                     },
                 )
@@ -63,7 +64,8 @@ export default class Loader extends EventEmitter {
                         if (!this.disposed) this.fileLoadEnd(_resource, _data)
                     },
                     undefined,
-                    () => {
+                    (_err) => {
+                        console.warn(`[Folio3D] Failed to load GLB ${_resource.source}:`, _err)
                         if (!this.disposed) this.fileLoadEnd(_resource, null)
                     },
                 )

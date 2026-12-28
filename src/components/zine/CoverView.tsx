@@ -31,6 +31,7 @@ interface CoverViewProps {
   isSoundEnabled: boolean;
   lang: Lang;
   isExiting: boolean;
+  isPaused?: boolean;
   perfTier?: 'full' | 'eco';
   onToggleTheme: () => void;
   onToggleCursor: () => void;
@@ -126,6 +127,7 @@ export function CoverView({
   isSoundEnabled,
   lang,
   isExiting,
+  isPaused = false,
   perfTier = 'full',
   onToggleTheme,
   onToggleCursor,
@@ -162,6 +164,7 @@ export function CoverView({
   }, []);
 
   const isDark = themeMode === 'dark';
+  const liveEffects = effectsEnabled && !isExiting && !isPaused;
   const t = UI_TEXT[lang];
   const greeting = isReturning
     ? lang === 'vi'
@@ -195,7 +198,7 @@ export function CoverView({
   }, []);
 
   const scheduleParallaxTick = () => {
-    if (rafRef.current !== null || !effectsEnabled) return;
+    if (rafRef.current !== null || !liveEffects) return;
     const tick = () => {
       const el = sectionRef.current;
       const cx = currentRef.current.x;
@@ -223,7 +226,7 @@ export function CoverView({
 
   useEffect(() => {
     const el = sectionRef.current;
-    if (!effectsEnabled) {
+    if (!liveEffects) {
       targetRef.current = { x: 0, y: 0 };
       currentRef.current = { x: 0, y: 0 };
       el?.style.setProperty('--px', '0');
@@ -239,10 +242,10 @@ export function CoverView({
         rafRef.current = null;
       }
     };
-  }, [effectsEnabled]);
+  }, [liveEffects]);
 
   const handlePointerMove = (e: PointerEvent<HTMLElement>) => {
-    if (!effectsEnabled) return;
+    if (!liveEffects) return;
     const b = boundsRef.current;
     const nx = ((e.clientX - b.left) / b.width - 0.5) * 2;
     const ny = ((e.clientY - b.top) / b.height - 0.5) * 2;
@@ -251,6 +254,7 @@ export function CoverView({
   };
 
   const handlePointerLeave = () => {
+    if (!liveEffects) return;
     targetRef.current = { x: 0, y: 0 };
     scheduleParallaxTick();
   };
@@ -265,7 +269,12 @@ export function CoverView({
       className={`no-print fixed inset-0 z-50 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#060302] text-[#FFF7ED] transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] ${
         isExiting ? '-translate-y-full' : 'translate-y-0'
       }`}
-      style={{ '--px': '0', '--py': '0', contain: 'layout paint' } as CSSProperties}
+      style={{
+        '--px': '0',
+        '--py': '0',
+        contain: 'layout paint',
+        visibility: isPaused ? 'hidden' : 'visible',
+      } as CSSProperties}
     >
       {/* Background: Deep smoky obsidian-black illuminated by rich crimson-amber fiery haze */}
       <div
@@ -280,7 +289,7 @@ export function CoverView({
           alt=""
           decoding="async"
           fetchPriority="high"
-          className={`${effectsEnabled ? 'fire-bg-breathe' : ''} h-full w-full object-cover object-center opacity-90`}
+          className={`${liveEffects ? 'fire-bg-breathe' : ''} h-full w-full object-cover object-center opacity-90`}
         />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_24%_52%,rgba(234,88,12,0.26)_0%,rgba(153,27,27,0.18)_34%,rgba(8,4,3,0.72)_72%,rgba(5,2,2,0.92)_100%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_38%,rgba(245,158,11,0.2)_0%,rgba(185,28,28,0.14)_36%,transparent_66%)]" />
@@ -297,11 +306,11 @@ export function CoverView({
           opacity: dofFocus === 'cta' ? 0.78 : dofFocus === 'wordmark' ? 0.88 : 1,
         }}
       >
-        <div className={`${effectsEnabled ? 'volumetric-cone-breathe' : ''} volumetric-core`} />
-        <div className={`${effectsEnabled ? 'volumetric-beam-sway' : ''} volumetric-cone-left`} />
-        <div className={`${effectsEnabled ? 'volumetric-beam-sway-rev' : ''} volumetric-cone-right`} />
+        <div className={`${liveEffects ? 'volumetric-cone-breathe' : ''} volumetric-core`} />
+        <div className={`${liveEffects ? 'volumetric-beam-sway' : ''} volumetric-cone-left`} />
+        <div className={`${liveEffects ? 'volumetric-beam-sway-rev' : ''} volumetric-cone-right`} />
         <div className="volumetric-horizon-haze" />
-        {effectsEnabled && (
+        {liveEffects && (
           <>
             <div className="god-ray god-ray-1" />
             <div className="god-ray god-ray-2" />
@@ -314,7 +323,7 @@ export function CoverView({
       <div aria-hidden="true" className="anamorphic-vignette pointer-events-none absolute inset-0 z-[28]" />
 
       {/* Background Depth Layer: Rich fiery glowing wisps (pure radial gradients — lush neon atmosphere, zero CSS blur thrash) */}
-      {effectsEnabled && (
+      {liveEffects && (
         <div
           aria-hidden="true"
           data-dof-layer="far"
@@ -346,13 +355,13 @@ export function CoverView({
 
       {/* 60fps OffscreenCanvas Worker: rising flickering ember sparks + foreground bokeh dust motes */}
       <HeroAtmosphereCanvas
-        active={effectsEnabled && !isExiting}
+        active={liveEffects}
         perfTier={perfTier}
-        seasonalTint={effectsEnabled && seasonal ? seasonal.tint : null}
+        seasonalTint={liveEffects && seasonal ? seasonal.tint : null}
       />
 
       {/* 3D forged-steel/oxidized-copper interlocked chains & faceted obsidian/bronze shards */}
-      <CoverMetallicAccents effectsEnabled={effectsEnabled} perfTier={perfTier} />
+      <CoverMetallicAccents effectsEnabled={liveEffects} perfTier={perfTier} />
 
       {/* Top Header */}
       <header className="relative z-30 flex items-center justify-between gap-2 px-4 py-5 font-mono-tabular text-[10px] font-medium uppercase tracking-[0.18em] text-[#FFF7ED]/88 sm:px-10 sm:py-6 sm:text-[11px] sm:tracking-[0.22em]" style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top))' }}>
@@ -471,7 +480,7 @@ export function CoverView({
           {/* Breathing ambient neon halo behind wordmark (#17 convection hearth-light pulse 0.88-1.00) */}
           <div
             aria-hidden="true"
-            className={`${effectsEnabled ? 'optics-hearth-pulse' : ''} pointer-events-none absolute -inset-x-[4%] -inset-y-[6%] rounded-full bg-[radial-gradient(ellipse_56%_50%_at_44%_50%,rgba(251,191,36,0.32)_0%,rgba(234,88,12,0.24)_36%,rgba(153,27,27,0.16)_58%,transparent_78%)]`}
+            className={`${liveEffects ? 'optics-hearth-pulse' : ''} pointer-events-none absolute -inset-x-[4%] -inset-y-[6%] rounded-full bg-[radial-gradient(ellipse_56%_50%_at_44%_50%,rgba(251,191,36,0.32)_0%,rgba(234,88,12,0.24)_36%,rgba(153,27,27,0.16)_58%,transparent_78%)]`}
           />
 
           <div className="portfolio-wordmark-shimmer cover-rise relative mx-auto w-full will-change-[transform,opacity]">
@@ -687,7 +696,7 @@ export function CoverView({
                     strokeWidth="1.35"
                   />
                 </g>
-                <HeroRefractionStarburst animate={effectsEnabled} />
+                <HeroRefractionStarburst animate={liveEffects} />
               </g>
 
               {/* 3. "r" → "t" FLUID LIGATURE + 4. ELEVATED "t" WITH ANAMORPHIC LIGHT-SLASH */}
@@ -845,7 +854,7 @@ export function CoverView({
                 </g>
                 <g transform="translate(0, -92)">
                   <circle cx="0" cy="0" r="18" fill="rgba(220,38,38,0.42)" filter="url(#recNeonBloom)" />
-                  <g className={effectsEnabled ? 'hero-rec-pulse' : ''}>
+                  <g className={liveEffects ? 'hero-rec-pulse' : ''}>
                     <circle cx="0" cy="0" r="22" fill="rgba(220,38,38,0.2)" />
                     <circle cx="0" cy="0" r="13" fill="rgba(220,38,38,0.48)" />
                     <circle cx="0" cy="0" r="8" fill="#ef4444" />
@@ -913,8 +922,8 @@ export function CoverView({
               {/* #10 Isolated GPU-friendly compositor layer for all 6 silky-white traveling glints */}
               <g className="wm-glints-layer" data-layer="isolated-glints">
                 <g transform="translate(285, 220) skewX(-10) translate(-285, -220)">
-                  <SweepPBowlInner active={effectsEnabled} />
-                  {effectsEnabled && (
+                  <SweepPBowlInner active={liveEffects} />
+                  {liveEffects && (
                     <path
                       d="M 134 188 C 178 106, 308 66, 464 88 C 538 100, 566 146, 508 196"
                       fill="none"
@@ -927,17 +936,17 @@ export function CoverView({
                   )}
                 </g>
                 <g transform="translate(362, 314) skewX(-10)">
-                  <SweepFirstORim active={effectsEnabled} />
+                  <SweepFirstORim active={liveEffects} />
                 </g>
                 <g transform="translate(508, 290) skewX(-10) translate(-508, -290)">
-                  <SweepTCrossbarSlash active={effectsEnabled} />
+                  <SweepTCrossbarSlash active={liveEffects} />
                 </g>
-                <SweepLowerLeadArc active={effectsEnabled} />
+                <SweepLowerLeadArc active={liveEffects} />
                 <g transform="translate(730, 232) skewX(-10)">
-                  <SweepSecondORim active={effectsEnabled} />
+                  <SweepSecondORim active={liveEffects} />
                 </g>
                 <g transform="translate(1042, 186) skewX(-10)">
-                  <SweepFinalODiagonal active={effectsEnabled} />
+                  <SweepFinalODiagonal active={liveEffects} />
                 </g>
               </g>
             </svg>
@@ -945,11 +954,11 @@ export function CoverView({
             {/* #42 Ground-plane wordmark contact shadow + ambient floor reflection */}
             <div
               aria-hidden="true"
-              className={`${effectsEnabled ? 'optics-contact-shadow' : ''} mx-auto -mt-2 h-6 w-[62%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.62)_0%,rgba(69,10,10,0.22)_45%,transparent_75%)]`}
+              className={`${liveEffects ? 'optics-contact-shadow' : ''} mx-auto -mt-2 h-6 w-[62%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.62)_0%,rgba(69,10,10,0.22)_45%,transparent_75%)]`}
             />
             <div
               aria-hidden="true"
-              className={`${effectsEnabled ? 'optics-hearth-pulse' : ''} wordmark-floor-reflection mx-auto -mt-5 h-10 w-[78%] sm:-mt-6 sm:h-14`}
+              className={`${liveEffects ? 'optics-hearth-pulse' : ''} wordmark-floor-reflection mx-auto -mt-5 h-10 w-[78%] sm:-mt-6 sm:h-14`}
             />
 
             {/* Restored original cursive "Nguyễn Tuấn Hưng" neon signature & subtitle */}
@@ -977,10 +986,10 @@ export function CoverView({
       </div>
 
       {/* #03 Ghost Flare Aperture Chain & #48 Thermal Convection Mist Ribbons */}
-      <HeroOpticsOverlays effectsEnabled={effectsEnabled} perfTier={perfTier} />
+      <HeroOpticsOverlays effectsEnabled={liveEffects} perfTier={perfTier} />
 
       {/* Cover-only Dynamic Ember Mouse Trail (fine pointer only) */}
-      <EmberMouseTrail active={effectsEnabled && !isExiting && perfTier === 'full'} />
+      <EmberMouseTrail active={liveEffects && perfTier === 'full'} />
 
       {/* Solid translucent dark glass footer bar (zero stacked backdrop-blur overdraw) */}
       <footer
@@ -993,7 +1002,7 @@ export function CoverView({
         style={{ contain: 'layout paint', paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
       >
         {/* #15 Synchronized Bounce-Light Pool gliding softly along the Hero bottom bar seam */}
-        {effectsEnabled && (
+        {liveEffects && (
           <div
             aria-hidden="true"
             className="optics-bounce-seam pointer-events-none absolute -top-px left-1/2 h-[2px] w-[52%] -translate-x-1/2"

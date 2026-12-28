@@ -40,7 +40,7 @@ varying vec3 vWorldPosition;
 
 void main() {
 
-    if(vWorldPosition.z < 0.0)
+    if(vWorldPosition.z < -0.5)
     {
         discard;
     }

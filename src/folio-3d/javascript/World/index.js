@@ -65,25 +65,35 @@ export default class World {
             }
         }, 1800)
 
-        this.setReveal()
-        this.setMaterials()
-        this.setShadows()
-        this.setPhysics()
-        this.setZones()
-        this.setObjects()
-        this.setCar()
-        this.areas.car = this.car
-        this.setTiles()
-        this.setWalls()
-        this.setSections()
-        this.setEasterEggs()
+        const safeRun = (label, fn) => {
+            try {
+                fn()
+            } catch (err) {
+                console.warn(`[Folio3D] ${label} failed:`, err)
+            }
+        }
+
+        safeRun('setReveal', () => this.setReveal())
+        safeRun('setMaterials', () => this.setMaterials())
+        safeRun('setShadows', () => this.setShadows())
+        safeRun('setPhysics', () => this.setPhysics())
+        safeRun('setZones', () => this.setZones())
+        safeRun('setObjects', () => this.setObjects())
+        safeRun('setCar', () => {
+            this.setCar()
+            if (this.areas) this.areas.car = this.car
+        })
+        safeRun('setTiles', () => this.setTiles())
+        safeRun('setWalls', () => this.setWalls())
+        safeRun('setSections', () => this.setSections())
+        safeRun('setEasterEggs', () => this.setEasterEggs())
 
         this.callbacks.onStarted?.()
         window.setTimeout(() => {
             if (!this.signal?.aborted) {
-                this.reveal.go()
+                safeRun('reveal.go', () => this.reveal?.go?.())
             }
-        }, 180)
+        }, 60)
     }
 
     teleportTo(zoneName) {
@@ -115,45 +125,49 @@ export default class World {
 
     setReveal() {
         this.reveal = {}
-        this.reveal.matcapsProgress = 0
-        this.reveal.floorShadowsProgress = 0
+        this.reveal.matcapsProgress = 1
+        this.reveal.floorShadowsProgress = 1
         this.reveal.previousMatcapsProgress = null
         this.reveal.previousFloorShadowsProgress = null
 
         this.reveal.go = () => {
-            gsap.fromTo(this.reveal, { matcapsProgress: 0 }, { matcapsProgress: 1, duration: 2.2 })
-            gsap.fromTo(this.reveal, { floorShadowsProgress: 0 }, { floorShadowsProgress: 1, duration: 2.2, delay: 0.35 })
-            gsap.fromTo(this.shadows, { alpha: 0 }, { alpha: 0.5, duration: 2.2, delay: 0.35 })
+            this.reveal.matcapsProgress = 1
+            this.reveal.floorShadowsProgress = 1
+            if (this.shadows) {
+                gsap.to(this.shadows, { alpha: 0.5, duration: 0.8 })
+            }
 
-            // Drop car cleanly onto the spawn pad
-            this.physics.car.chassis.body.sleep()
-            this.physics.car.chassis.body.position.set(0, -1.2, 4.2)
-            window.setTimeout(() => {
-                if (!this.signal?.aborted) {
-                    this.physics.car.chassis.body.wakeUp()
-                }
-            }, 180)
+            // Drop car cleanly onto the spawn pad with headlights already aligned
+            if (this.physics?.car?.chassis?.body) {
+                this.physics.car.chassis.body.sleep()
+                this.physics.car.chassis.body.position.set(0, -1.2, 1.6)
+                window.setTimeout(() => {
+                    if (!this.signal?.aborted && this.physics?.car?.chassis?.body) {
+                        this.physics.car.chassis.body.wakeUp()
+                    }
+                }, 80)
+            }
 
             // Sound fade-in
             if (this.sounds?.engine?.volume) {
-                gsap.fromTo(this.sounds.engine.volume, { master: 0 }, { master: 0.65, duration: 0.6, delay: 0.3, ease: 'power2.in' })
+                gsap.fromTo(this.sounds.engine.volume, { master: 0 }, { master: 0.65, duration: 0.6, delay: 0.2, ease: 'power2.in' })
             }
             window.setTimeout(() => {
                 if (!this.signal?.aborted) {
                     this.sounds?.play('reveal')
                 }
-            }, 350)
+            }, 250)
         }
 
         this.time.on('tick', () => {
-            if (this.reveal.matcapsProgress !== this.reveal.previousMatcapsProgress) {
+            if (this.reveal.matcapsProgress !== this.reveal.previousMatcapsProgress && this.materials?.shades?.items) {
                 for (const _materialKey in this.materials.shades.items) {
                     const material = this.materials.shades.items[_materialKey]
                     material.uniforms.uRevealProgress.value = this.reveal.matcapsProgress
                 }
                 this.reveal.previousMatcapsProgress = this.reveal.matcapsProgress
             }
-            if (this.reveal.floorShadowsProgress !== this.reveal.previousFloorShadowsProgress) {
+            if (this.reveal.floorShadowsProgress !== this.reveal.previousFloorShadowsProgress && this.objects?.floorShadows) {
                 for (const _mesh of this.objects.floorShadows) {
                     _mesh.material.uniforms.uAlpha.value = this.reveal.floorShadowsProgress
                 }
@@ -310,25 +324,30 @@ export default class World {
             callbacks: this.callbacks,
         }
 
+        const safeSection = (key, createFn) => {
+            try {
+                const sec = createFn()
+                this.sections[key] = sec
+                this.container.add(sec.container)
+            } catch (err) {
+                console.warn(`[Folio3D] Section "${key}" failed to initialize:`, err)
+            }
+        }
+
         // Intro (TUẤN HƯNG / ULIS-VNU crashable blocks)
-        this.sections.intro = new IntroSection({ ...options, x: 0, y: 0 })
-        this.container.add(this.sections.intro.container)
+        safeSection('intro', () => new IntroSection({ ...options, x: 0, y: 0 }))
 
         // Crossroads
-        this.sections.crossroads = new CrossroadsSection({ ...options, x: 0, y: -30 })
-        this.container.add(this.sections.crossroads.container)
+        safeSection('crossroads', () => new CrossroadsSection({ ...options, x: 0, y: -30 }))
 
         // Projects (7 real weekly assignments from SEED_ZINE)
-        this.sections.projects = new ProjectsSection({ ...options, x: 30, y: -30 })
-        this.container.add(this.sections.projects.container)
+        safeSection('projects', () => new ProjectsSection({ ...options, x: 30, y: -30 }))
 
         // Information (Giới thiệu + Portrait + Tổng kết + Email + Exit pad)
-        this.sections.information = new InformationSection({ ...options, x: 1.2, y: -55 })
-        this.container.add(this.sections.information.container)
+        safeSection('information', () => new InformationSection({ ...options, x: 1.2, y: -55 }))
 
         // Playground (Brick walls + Bowling alley)
-        this.sections.playground = new PlaygroundSection({ ...options, x: -38, y: -34 })
-        this.container.add(this.sections.playground.container)
+        safeSection('playground', () => new PlaygroundSection({ ...options, x: -38, y: -34 }))
     }
 
     setEasterEggs() {

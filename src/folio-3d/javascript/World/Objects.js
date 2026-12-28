@@ -162,8 +162,8 @@ export default class Objects
 
             // Apply the object transform to the geometry and save it for later merge
             const geometry = _mesh.geometry
-            _mesh.updateMatrixWorld() // Maybe not
-            geometry.applyMatrix(_mesh.matrixWorld)
+            _mesh.updateMatrixWorld()
+            geometry.applyMatrix4(_mesh.matrixWorld)
 
             mergeItem.geometriesToMerge.push(geometry)
         }
@@ -264,6 +264,11 @@ export default class Objects
 
     add(_options)
     {
+        if(!_options?.base?.children || !_options?.collision?.children)
+        {
+            return null
+        }
+
         const object = {}
 
         object.merged = false

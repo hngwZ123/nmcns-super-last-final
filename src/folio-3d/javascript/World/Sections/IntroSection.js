@@ -60,9 +60,13 @@ export default class IntroSection {
         this.container.add(mesh)
 
         // Tactile physics arrow keycaps from open-source GLB
+        const arrowBase = this.resources.items.introArrowKeyBase?.scene
+        const arrowCol = this.resources.items.introArrowKeyCollision?.scene
+        if (!arrowBase || !arrowCol) return
+
         this.instructions.arrows.up = this.objects.add({
-            base: this.resources.items.introArrowKeyBase.scene,
-            collision: this.resources.items.introArrowKeyCollision.scene,
+            base: arrowBase,
+            collision: arrowCol,
             offset: new THREE.Vector3(this.x + 0, this.y - 1.2, 0),
             rotation: new THREE.Euler(0, 0, 0),
             duplicated: true,
@@ -71,8 +75,8 @@ export default class IntroSection {
             soundName: 'brick',
         })
         this.instructions.arrows.down = this.objects.add({
-            base: this.resources.items.introArrowKeyBase.scene,
-            collision: this.resources.items.introArrowKeyCollision.scene,
+            base: arrowBase,
+            collision: arrowCol,
             offset: new THREE.Vector3(this.x + 0, this.y - 2.0, 0),
             rotation: new THREE.Euler(0, 0, Math.PI),
             duplicated: true,
@@ -81,8 +85,8 @@ export default class IntroSection {
             soundName: 'brick',
         })
         this.instructions.arrows.left = this.objects.add({
-            base: this.resources.items.introArrowKeyBase.scene,
-            collision: this.resources.items.introArrowKeyCollision.scene,
+            base: arrowBase,
+            collision: arrowCol,
             offset: new THREE.Vector3(this.x - 0.8, this.y - 2.0, 0),
             rotation: new THREE.Euler(0, 0, Math.PI * 0.5),
             duplicated: true,
@@ -91,8 +95,8 @@ export default class IntroSection {
             soundName: 'brick',
         })
         this.instructions.arrows.right = this.objects.add({
-            base: this.resources.items.introArrowKeyBase.scene,
-            collision: this.resources.items.introArrowKeyCollision.scene,
+            base: arrowBase,
+            collision: arrowCol,
             offset: new THREE.Vector3(this.x + 0.8, this.y - 2.0, 0),
             rotation: new THREE.Euler(0, 0, -Math.PI * 0.5),
             duplicated: true,
@@ -272,10 +276,14 @@ export default class IntroSection {
     }
 
     setDikes() {
+        const brickBase = this.resources.items.brickBase?.scene
+        const brickCol = this.resources.items.brickCollision?.scene
+        if (!brickBase || !brickCol) return
+
         this.dikes = {}
         this.dikes.brickOptions = {
-            base: this.resources.items.brickBase.scene,
-            collision: this.resources.items.brickCollision.scene,
+            base: brickBase,
+            collision: brickCol,
             offset: new THREE.Vector3(0, 0, 0.1),
             rotation: new THREE.Euler(0, 0, 0),
             duplicated: true,

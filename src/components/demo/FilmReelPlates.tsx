@@ -330,7 +330,7 @@ export const FilmReelCoverPlate = memo(function FilmReelCoverPlate({
           ].map((e, i) => (
             <span
               key={i}
-              className="absolute rounded-full opacity-75 animate-pulse"
+              className="absolute rounded-full opacity-75"
               style={{
                 left: e.left,
                 bottom: e.bottom,
@@ -404,46 +404,26 @@ export const FilmReelCoverPlate = memo(function FilmReelCoverPlate({
                 <stop offset="76%" stopColor="#FFF7ED" stopOpacity="0.82" />
                 <stop offset="100%" stopColor="#DC2626" stopOpacity="0" />
               </linearGradient>
-              <filter id="fr-amberBloom" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="b1" />
+              <filter id="fr-amberBloom" x="-20%" y="-20%" width="140%" height="140%">
                 <feColorMatrix
-                  in="b1"
+                  in="SourceGraphic"
                   type="matrix"
-                  values="1 0 0 0 0.98  0 0.72 0 0 0.36  0 0 0.28 0 0.08  0 0 0 0.88 0"
-                  result="ag"
+                  values="1 0 0 0 0.04  0 0.98 0 0 0.02  0 0 0.95 0 0  0 0 0 1 0"
                 />
-                <feMerge>
-                  <feMergeNode in="ag" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
               </filter>
-              <filter id="fr-wireNeonBloom" x="-34%" y="-34%" width="168%" height="168%">
-                <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="wt" />
+              <filter id="fr-wireNeonBloom" x="-20%" y="-20%" width="140%" height="140%">
                 <feColorMatrix
-                  in="wt"
+                  in="SourceGraphic"
                   type="matrix"
-                  values="1 0 0 0 1  0 0.7 0 0 0.3  0 0 0.2 0 0.05  0 0 0 0.92 0"
-                  result="wa"
+                  values="1 0 0 0 0.04  0 0.98 0 0 0.02  0 0 0.96 0 0  0 0 0 1 0"
                 />
-                <feMerge>
-                  <feMergeNode in="wa" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
               </filter>
-              <filter id="fr-recNeonBloom" x="-110%" y="-110%" width="320%" height="320%">
-                <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="rc" />
-                <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="rw" />
+              <filter id="fr-recNeonBloom" x="-20%" y="-20%" width="140%" height="140%">
                 <feColorMatrix
-                  in="rw"
+                  in="SourceGraphic"
                   type="matrix"
-                  values="1 0 0 0 0.95  0 0.14 0 0 0.06  0 0 0.14 0 0.06  0 0 0 0.95 0"
-                  result="rCr"
+                  values="1 0 0 0 0.08  0 0.9 0 0 0  0 0 0.9 0 0  0 0 0 1 0"
                 />
-                <feMerge>
-                  <feMergeNode in="rCr" />
-                  <feMergeNode in="rc" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
               </filter>
               <radialGradient id="fr-firePoolP" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stopColor="#EA580C" stopOpacity="0.46" />
@@ -704,7 +684,7 @@ export const FilmReelAboutPlate = memo(function FilmReelAboutPlate({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-screen"
+        className="pointer-events-none absolute inset-0 opacity-[0.04]"
         style={{ backgroundImage: "url('/assets/film-grain-128.png')", backgroundRepeat: 'repeat' }}
       />
 

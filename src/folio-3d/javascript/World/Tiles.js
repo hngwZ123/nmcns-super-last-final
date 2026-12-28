@@ -25,33 +25,33 @@ export default class Tiles
 
         this.models.items = [
             {
-                base: this.resources.items.tilesABase.scene,
-                collision: this.resources.items.tilesACollision.scene,
+                base: this.resources.items.tilesABase?.scene,
+                collision: this.resources.items.tilesACollision?.scene,
                 chances: 8
             },
             {
-                base: this.resources.items.tilesBBase.scene,
-                collision: this.resources.items.tilesBCollision.scene,
+                base: this.resources.items.tilesBBase?.scene,
+                collision: this.resources.items.tilesBCollision?.scene,
                 chances: 1
             },
             {
-                base: this.resources.items.tilesCBase.scene,
-                collision: this.resources.items.tilesCCollision.scene,
+                base: this.resources.items.tilesCBase?.scene,
+                collision: this.resources.items.tilesCCollision?.scene,
                 chances: 2
             },
             {
-                base: this.resources.items.tilesDBase.scene,
-                collision: this.resources.items.tilesDCollision.scene,
+                base: this.resources.items.tilesDBase?.scene,
+                collision: this.resources.items.tilesDCollision?.scene,
                 chances: 4
             },
             {
-                base: this.resources.items.tilesEBase.scene,
-                collision: this.resources.items.tilesECollision.scene,
+                base: this.resources.items.tilesEBase?.scene,
+                collision: this.resources.items.tilesECollision?.scene,
                 chances: 2
             }
-        ]
+        ].filter((_item) => _item.base && _item.collision)
 
-        const totalChances = this.models.items.reduce((_totalChances, _item) => _totalChances + _item.chances, 0)
+        const totalChances = this.models.items.reduce((_totalChances, _item) => _totalChances + _item.chances, 0) || 1
         let chances = 0
         this.models.items = this.models.items.map((_item) =>
         {
@@ -69,8 +69,11 @@ export default class Tiles
 
         this.models.pick = () =>
         {
+            if (this.models.items.length === 0) return null
             const random = Math.random()
-            const model =  this.models.items.find((_item) => random >= _item.minChances && random <= _item.maxChances)
+            const model =
+                this.models.items.find((_item) => random >= _item.minChances && random <= _item.maxChances) ||
+                this.models.items[this.models.items.length - 1]
             model.rotationIndex++
 
             if(model.rotationIndex > 3)
@@ -84,6 +87,7 @@ export default class Tiles
 
     add(_options)
     {
+        if (!this.models.items.length) return
         const tilePath = {}
         tilePath.start = _options.start
         tilePath.delta = _options.delta

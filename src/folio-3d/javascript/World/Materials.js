@@ -46,7 +46,7 @@ export default class Materials
         this.shades.indirectColor = '#d04500'
 
         this.shades.uniforms = {
-            uRevealProgress: 0,
+            uRevealProgress: 1,
             uIndirectDistanceAmplitude: 1.75,
             uIndirectDistanceStrength: 0.5,
             uIndirectDistancePower: 2.0,
