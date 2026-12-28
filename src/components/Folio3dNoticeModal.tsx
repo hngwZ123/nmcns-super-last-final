@@ -64,8 +64,8 @@ export const Folio3dNoticeModal: React.FC<Folio3dNoticeModalProps> = ({
               className="mt-1 text-lg font-bold leading-snug text-[#FFF7ED] sm:text-xl"
             >
               {isEn
-                ? 'A thank-you note to the lecturers'
-                : 'Lời nhắn gửi tới quý thầy cô'}
+                ? 'About this 3D experience'
+                : 'Giới thiệu về bản đồ 3D'}
             </h2>
           </div>
           <button
@@ -83,47 +83,51 @@ export const Folio3dNoticeModal: React.FC<Folio3dNoticeModalProps> = ({
           {isEn ? (
             <>
               <p>
-                First of all, thank you sincerely for taking the time to review my portfolio.
+                Thank you for taking the time to explore this portfolio.
               </p>
               <p>
-                The 3D interactive version you are about to open is an{' '}
+                The 3D interactive map you are about to open is a{' '}
                 <span className="font-semibold text-[#FDE68A]">
-                  experimental side portfolio
+                  supplementary side portfolio
                 </span>{' '}
-                and is{' '}
+                created to offer a{' '}
                 <span className="font-semibold text-[#FDE68A]">
-                  not part of the main graded submission
-                </span>
-                .
+                  multi-sensory, interactive experience
+                </span>{' '}
+                alongside the main site.
               </p>
               <p>
-                I kindly hope you enjoy it purely for entertainment rather than using it to
-                evaluate the overall assignment. All official work is presented in full in
-                the primary portfolio.
+                Please note that the information shown inside{' '}
+                <span className="font-semibold text-[#FDE68A]">
+                  does not cover all content from the primary portfolio
+                </span>
+                . For complete details, written reflections, and full evidence files, please
+                refer back to the main portfolio.
               </p>
             </>
           ) : (
             <>
               <p>
-                Trước hết, em xin gửi lời cảm ơn chân thành đến quý thầy cô đã dành thời gian
-                xem qua portfolio của em.
+                Cảm ơn bạn và quý thầy cô đã dành thời gian khám phá portfolio này.
               </p>
               <p>
                 Phần bản đồ 3D sắp mở là một{' '}
                 <span className="font-semibold text-[#FDE68A]">
-                  portfolio phụ mang tính thử nghiệm
-                </span>
-                ,{' '}
-                <span className="font-semibold text-[#FDE68A]">
-                  không tính vào phần nội dung chấm bài chính
+                  portfolio phụ
                 </span>{' '}
-                của học phần.
+                được xây dựng với mục tiêu{' '}
+                <span className="font-semibold text-[#FDE68A]">
+                  tạo ra đa trải nghiệm tương tác
+                </span>{' '}
+                mới mẻ và trực quan hơn cho người sử dụng.
               </p>
               <p>
-                Em rất mong quý thầy cô xem phần này với mục đích{' '}
-                <span className="font-semibold text-[#FDE68A]">giải trí, thư giãn</span>{' '}
-                thay vì nhìn vào đó để đánh giá tổng thể cả bài nộp. Toàn bộ nội dung chính
-                thức đều đã được trình bày đầy đủ ở portfolio chính ạ.
+                Những thông tin hiển thị trong không gian 3D này{' '}
+                <span className="font-semibold text-[#FDE68A]">
+                  không bao gồm toàn bộ nội dung của portfolio chính
+                </span>
+                . Để xem đầy đủ chi tiết, bài viết và toàn bộ minh chứng hoàn chỉnh, vui lòng
+                quay lại xem tại portfolio chính.
               </p>
             </>
           )}
