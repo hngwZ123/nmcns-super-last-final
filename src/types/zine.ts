@@ -1,4 +1,4 @@
-export type ZinePage = 'about' | 'projects' | 'conclusion' | 'files';
+export type ZinePage = 'about' | 'projects' | 'conclusion' | 'files' | 'mystery';
 
 export type ProjectArtId = 'archive' | 'sources' | 'prompt' | 'together' | 'create' | 'ethics' | 'learn';
 

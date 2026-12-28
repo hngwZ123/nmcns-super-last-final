@@ -321,6 +321,7 @@ export const UI_TEXT = {
       projects: 'Dự Án',
       conclusion: 'Kết Luận',
       files: 'Tệp bài tập',
+      mystery: 'Mystery Box',
     },
     controls: {
       downloadPdf: 'Tải PDF Portfolio',
@@ -483,6 +484,7 @@ export const UI_TEXT = {
       projects: 'Projects',
       conclusion: 'Conclusion',
       files: 'Assignment Files',
+      mystery: 'Mystery Box',
     },
     controls: {
       downloadPdf: 'Download PDF Portfolio',

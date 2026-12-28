@@ -37,10 +37,12 @@ export default class Floor {
                 Math.round(topRight.r * 255), Math.round(topRight.g * 255), Math.round(topRight.b * 255), 255,
             ])
 
+            const prev = this.backgroundTexture
             this.backgroundTexture = new THREE.DataTexture(data, 2, 2)
             this.backgroundTexture.magFilter = THREE.LinearFilter
             this.backgroundTexture.needsUpdate = true
             this.material.uniforms.tBackground.value = this.backgroundTexture
+            prev?.dispose?.()
         }
 
         this.updateMaterial()

@@ -108,6 +108,7 @@ export function CanvasContextMenu({
           ['projects', t.nav.projects],
           ['conclusion', t.nav.conclusion],
           ['files', t.nav.files],
+          ['mystery', t.nav.mystery],
         ] as const
       ).map(([page, label]) => (
         <button

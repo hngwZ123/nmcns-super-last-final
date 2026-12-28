@@ -1,5 +1,6 @@
 import CANNON from 'cannon'
 import * as THREE from 'three'
+import { webAudioSynth } from '../../utils/webAudioSynth'
 
 export default class Physics
 {
@@ -190,9 +191,13 @@ export default class Physics
              */
             this.car.chassis.body.addEventListener('collide', (_event) =>
             {
+                const relativeVelocity = _event.contact.getImpactVelocityAlongNormal()
+                if(Math.abs(relativeVelocity) > 2.2)
+                {
+                    webAudioSynth.playImpact(relativeVelocity)
+                }
                 if(_event.body.mass === 0)
                 {
-                    const relativeVelocity = _event.contact.getImpactVelocityAlongNormal()
                     this.sounds.play('carHit', relativeVelocity)
                 }
             })
@@ -306,6 +311,30 @@ export default class Physics
             this.car.destroy()
             this.car.create()
             this.car.chassis.body.wakeUp()
+        }
+
+        /**
+         * Reset upright at current XY (or back to spawn if fallen below world)
+         */
+        this.car.resetInPlace = () =>
+        {
+            const body = this.car.chassis?.body
+            if (!body) return
+            const fallen = body.position.z < -4 || !Number.isFinite(body.position.x)
+            if (fallen) {
+                body.position.set(0, -1.2, 2.2)
+                body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -Math.PI * 0.5)
+            } else {
+                const fwd = new CANNON.Vec3(1, 0, 0)
+                const worldFwd = new CANNON.Vec3()
+                body.vectorToWorldFrame(fwd, worldFwd)
+                const yaw = Math.atan2(worldFwd.y, worldFwd.x)
+                body.position.set(body.position.x, body.position.y, 1.8)
+                body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), yaw)
+            }
+            body.velocity.set(0, 0, 0)
+            body.angularVelocity.set(0, 0, 0)
+            body.wakeUp()
         }
 
         /**

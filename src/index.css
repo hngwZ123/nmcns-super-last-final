@@ -2117,3 +2117,114 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* Full-Screen Mystery Box: Glass Shatter & Gold Dust (GPU compositor-only) */
+@keyframes mystery-seal-breathe {
+  0%, 100% {
+    transform: translate3d(-50%, -50%, 0) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(-50%, -50%, 0) scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes mystery-lock-shake-kf {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  20%  { transform: translate3d(-4px, 2px, 0) scale(1.06); }
+  40%  { transform: translate3d(5px, -2px, 0) scale(1.1); }
+  60%  { transform: translate3d(-4px, -2px, 0) scale(1.12); }
+  80%  { transform: translate3d(4px, 2px, 0) scale(1.15); }
+  100% { transform: translate3d(0, 0, 0) scale(1.22); }
+}
+
+@keyframes mystery-crack-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes mystery-shard-burst {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  20% {
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(var(--tx, 0vw), var(--ty, 0vh), 0) rotate(var(--rot, 10deg)) scale(var(--s, 0.88));
+    opacity: 0;
+  }
+}
+
+@keyframes mystery-bloom-kf {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+
+.mystery-seal-breathe {
+  animation: mystery-seal-breathe 3.2s ease-in-out infinite;
+}
+
+.mystery-lock-shake {
+  animation: mystery-lock-shake-kf 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mystery-crack-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: mystery-crack-draw 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--crack-delay, 0ms);
+}
+
+.mystery-shard-fly {
+  will-change: transform, opacity;
+  animation: mystery-shard-burst 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+.mystery-bloom-open {
+  animation: mystery-bloom-kf 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mystery-reveal-item {
+  transition:
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mystery-seal-breathe,
+  .mystery-lock-shake,
+  .mystery-crack-line,
+  .mystery-shard-fly,
+  .mystery-bloom-open {
+    animation: none !important;
+  }
+  .mystery-reveal-item {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+

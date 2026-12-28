@@ -12,6 +12,7 @@ import World from './World/index.js'
 import BlurPass from './Passes/Blur.js'
 import GlowsPass from './Passes/Glows.js'
 import { detectSoftwareWebGL } from '../utils/dataBridge'
+import { webAudioSynth } from '../utils/webAudioSynth'
 
 export default class Application {
     constructor(_options) {
@@ -105,33 +106,33 @@ export default class Application {
 
         // Studio lights harmonized with the warm orange/terracotta world
         // Ensures PBR MeshStandardMaterial sculptures stay bright on mobile/Vercel
-        const ambientLight = new THREE.AmbientLight(0xfff1dc, 0.72)
-        this.scene.add(ambientLight)
+        this.ambientLight = new THREE.AmbientLight(0xfff1dc, 0.72)
+        this.scene.add(this.ambientLight)
 
-        const hemiLight = new THREE.HemisphereLight(0xffe7c2, 0xb85224, 1.15)
-        this.scene.add(hemiLight)
+        this.hemiLight = new THREE.HemisphereLight(0xffe7c2, 0xb85224, 1.15)
+        this.scene.add(this.hemiLight)
 
-        const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.85)
-        keyLight.position.set(24, -48, 36)
-        keyLight.target.position.set(0, -30, 0)
-        keyLight.castShadow = !this.isSoftwareGl
-        if (keyLight.castShadow) {
-            keyLight.shadow.mapSize.set(1024, 1024)
-            keyLight.shadow.camera.left = -22
-            keyLight.shadow.camera.right = 22
-            keyLight.shadow.camera.top = 22
-            keyLight.shadow.camera.bottom = -22
-            keyLight.shadow.camera.near = 5
-            keyLight.shadow.camera.far = 90
-            keyLight.shadow.bias = -0.0005
-            keyLight.shadow.normalBias = 0.03
+        this.keyLight = new THREE.DirectionalLight(0xfff5e4, 1.85)
+        this.keyLight.position.set(24, -48, 36)
+        this.keyLight.target.position.set(0, -30, 0)
+        this.keyLight.castShadow = !this.isSoftwareGl
+        if (this.keyLight.castShadow) {
+            this.keyLight.shadow.mapSize.set(1024, 1024)
+            this.keyLight.shadow.camera.left = -40
+            this.keyLight.shadow.camera.right = 40
+            this.keyLight.shadow.camera.top = 40
+            this.keyLight.shadow.camera.bottom = -40
+            this.keyLight.shadow.camera.near = 5
+            this.keyLight.shadow.camera.far = 120
+            this.keyLight.shadow.bias = -0.0005
+            this.keyLight.shadow.normalBias = 0.03
         }
-        this.scene.add(keyLight)
-        this.scene.add(keyLight.target)
+        this.scene.add(this.keyLight)
+        this.scene.add(this.keyLight.target)
 
-        const rimLight = new THREE.DirectionalLight(0xffb36b, 0.75)
-        rimLight.position.set(-22, -16, 20)
-        this.scene.add(rimLight)
+        this.rimLight = new THREE.DirectionalLight(0xffb36b, 0.75)
+        this.rimLight.position.set(-22, -16, 20)
+        this.scene.add(this.rimLight)
     }
 
     setCamera() {
@@ -273,7 +274,11 @@ export default class Application {
     }
 
     resetCar() {
-        this.world?.physics?.car?.recreate?.()
+        this.world?.physics?.car?.resetInPlace?.() ?? this.world?.physics?.car?.recreate?.()
+    }
+
+    triggerHorn() {
+        this.world?.triggerHorn?.()
     }
 
     setPaused(paused) {
@@ -281,7 +286,9 @@ export default class Application {
     }
 
     toggleMute() {
-        return this.world?.sounds?.toggleMute?.() ?? false
+        const nextMuted = this.world?.sounds?.toggleMute?.() ?? false
+        webAudioSynth.setMuted(nextMuted)
+        return nextMuted
     }
 
     setTouchControl(key, active) {

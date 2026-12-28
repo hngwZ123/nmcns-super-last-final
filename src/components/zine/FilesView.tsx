@@ -730,8 +730,8 @@ export function FilesView({
       <ZineFooter
         studioName={profile.studioName}
         volumeIndex="04"
-        nextLabel={UI_TEXT[lang].nav.about}
-        nextPage="about"
+        nextLabel={UI_TEXT[lang].nav.mystery}
+        nextPage="mystery"
         accentHex={accentHex}
         onAccentTextHex={onAccentTextHex}
         lang={lang}

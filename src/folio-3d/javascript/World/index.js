@@ -18,6 +18,7 @@ import Controls from './Controls.js'
 import Sounds from './Sounds.js'
 import gsap from 'gsap'
 import EasterEggs from './EasterEggs.js'
+import { webAudioSynth } from '../../utils/webAudioSynth'
 
 export default class World {
     constructor(_options) {
@@ -87,6 +88,7 @@ export default class World {
         safeRun('setWalls', () => this.setWalls())
         safeRun('setSections', () => this.setSections())
         safeRun('setEasterEggs', () => this.setEasterEggs())
+        safeRun('setMinimapTelemetry', () => this.setMinimapTelemetry())
 
         this.callbacks.onStarted?.()
         window.setTimeout(() => {
@@ -364,9 +366,29 @@ export default class World {
         this.container.add(this.easterEggs.container)
     }
 
+    setMinimapTelemetry() {
+        this.lastHudPush = 0
+        this.time.on('tick', () => {
+            const nowMs = performance.now()
+            if (nowMs - this.lastHudPush < 50) return
+            this.lastHudPush = nowMs
+            const carBody = this.physics?.car?.chassis?.body
+            this.callbacks.onHudUpdate?.({
+                carX: carBody?.position?.x ?? 0,
+                carY: carBody?.position?.y ?? 0,
+                carAngle: this.physics?.car?.angle ?? -Math.PI * 0.5,
+            })
+        })
+    }
+
+    triggerHorn() {
+        this.car?.klaxon?.trigger?.()
+    }
+
     destroy() {
         this.sections?.crossroads?.destroy?.()
         this.sections?.playground?.destroy?.()
+        webAudioSynth.dispose()
         this.sounds?.destroy()
         this.controls?.destroy()
     }

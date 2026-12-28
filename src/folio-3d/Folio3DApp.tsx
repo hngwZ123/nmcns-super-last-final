@@ -9,6 +9,7 @@ import {
   Download,
   FileText,
   Mail,
+  Megaphone,
   RotateCcw,
   Volume2,
   VolumeX,
@@ -25,6 +26,26 @@ const EMAIL = 'kayash0904@gmail.com';
 
 type ZoneKey = 'intro' | 'crossroads' | 'projects' | 'information' | 'playground';
 
+interface HudTelemetry {
+  carX: number;
+  carY: number;
+  carAngle: number;
+}
+
+interface MinimapMarker {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  color: string;
+}
+
+const CORE_MINIMAP_MARKERS: MinimapMarker[] = [
+  { id: 'ulis-shield', label: 'Khiên ULIS', x: 0, y: -30, color: '#3b82f6' },
+  { id: 'i-love-ulis', label: 'I ❤️ ULIS', x: -9, y: -39, color: '#f43f5e' },
+  { id: 'bowling', label: 'Bowling', x: -42, y: -30, color: '#fb923c' },
+];
+
 const ZONE_LABELS: Record<ZoneKey, string> = {
   intro: 'Khởi đầu · TUẤN HƯNG',
   crossroads: 'Ngã tư trung tâm',
@@ -32,6 +53,24 @@ const ZONE_LABELS: Record<ZoneKey, string> = {
   information: 'Giới thiệu & Tổng kết',
   playground: 'Sân chơi gạch & Bowling',
 };
+
+const MINIMAP_BOUNDS = {
+  minX: -58,
+  maxX: 26,
+  minY: -60,
+  maxY: 6,
+};
+
+function projectToMinimap(x: number, y: number, size: number): { mx: number; my: number } {
+  const pad = 10;
+  const inner = size - pad * 2;
+  const nx = (x - MINIMAP_BOUNDS.minX) / (MINIMAP_BOUNDS.maxX - MINIMAP_BOUNDS.minX);
+  const ny = 1 - (y - MINIMAP_BOUNDS.minY) / (MINIMAP_BOUNDS.maxY - MINIMAP_BOUNDS.minY);
+  return {
+    mx: pad + Math.min(1, Math.max(0, nx)) * inner,
+    my: pad + Math.min(1, Math.max(0, ny)) * inner,
+  };
+}
 
 interface Folio3DAppProps {
   profile: ZineProfile;
@@ -70,6 +109,11 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
   const [evidenceIndex, setEvidenceIndex] = useState(0);
   const [showPdfPreview, setShowPdfPreview] = useState(false);
   const [activeModal, setActiveModal] = useState<'about' | 'conclusion' | null>(null);
+  const [hud, setHud] = useState<HudTelemetry>({
+    carX: 0,
+    carY: -1.5,
+    carAngle: -Math.PI * 0.5,
+  });
 
   const callbacksRef = useRef({
     onMarkViewed,
@@ -208,6 +252,9 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
           onExit: () => {
             if (!cancelled) callbacksRef.current.onExit();
           },
+          onHudUpdate: (nextHud: HudTelemetry) => {
+            if (!cancelled) setHud(nextHud);
+          },
         },
       });
 
@@ -242,6 +289,10 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
     appRef.current?.resetCar();
   }, []);
 
+  const handleHorn = useCallback(() => {
+    appRef.current?.triggerHorn();
+  }, []);
+
   const handleTeleport = useCallback((target: ZoneKey) => {
     setZone(target);
     appRef.current?.teleportTo(target);
@@ -258,6 +309,9 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
   });
 
   const percent = Math.round(progress * 100);
+  const minimapSize = isTouchViewport ? 104 : 128;
+  const carMapPos = projectToMinimap(hud.carX, hud.carY, minimapSize);
+  const carMapDeg = (-hud.carAngle * 180) / Math.PI + 90;
 
   return (
     <div
@@ -271,7 +325,7 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
       <canvas ref={canvasRef} className="folio3d-canvas" />
 
       {/* Top HUD Bar */}
-      <header className="pointer-events-none absolute top-0 right-0 left-0 z-20 flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
+      <header className="pointer-events-none absolute top-0 right-0 left-0 z-20 flex items-start justify-between gap-2 px-3 py-3 sm:px-6 sm:py-4">
         <div className="pointer-events-auto flex items-center gap-2.5">
           <button
             type="button"
@@ -293,26 +347,108 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
           )}
         </div>
 
+        {/* Top-Right Utilities + Compact Mini-map */}
         {started && (
-          <div className="pointer-events-auto flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleReset}
-              aria-label="Đặt lại vị trí xe (R)"
-              title="Đặt lại xe (R)"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FFF7ED]/20 bg-[#140906]/90 text-[#FFF7ED] transition-colors hover:border-[#F59E0B] hover:text-[#FBBF24] cursor-pointer"
-            >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={handleToggleMute}
-              aria-label={muted ? 'Bật âm thanh (M)' : 'Tắt âm thanh (M)'}
-              title={muted ? 'Bật âm thanh (M)' : 'Tắt âm thanh (M)'}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FFF7ED]/20 bg-[#140906]/90 text-[#FFF7ED] transition-colors hover:border-[#F59E0B] hover:text-[#FBBF24] cursor-pointer"
-            >
-              {muted ? <VolumeX className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}
-            </button>
+          <div className="pointer-events-auto flex flex-col items-end gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={handleHorn}
+                aria-label="Bấm còi xe (H)"
+                title="Còi xe (H)"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FFF7ED]/20 bg-[#140906]/90 text-[#FFF7ED] transition-colors hover:border-[#F59E0B] hover:text-[#FBBF24] cursor-pointer"
+              >
+                <Megaphone className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                aria-label="Đặt lại xe tại chỗ (R)"
+                title="Reset xe tại chỗ (R)"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FFF7ED]/20 bg-[#140906]/90 text-[#FFF7ED] transition-colors hover:border-[#F59E0B] hover:text-[#FBBF24] cursor-pointer"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleMute}
+                aria-label={muted ? 'Bật âm thanh (M)' : 'Tắt âm thanh (M)'}
+                title={muted ? 'Bật âm thanh (M)' : 'Tắt âm thanh (M)'}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FFF7ED]/20 bg-[#140906]/90 text-[#FFF7ED] transition-colors hover:border-[#F59E0B] hover:text-[#FBBF24] cursor-pointer"
+              >
+                {muted ? (
+                  <VolumeX className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Volume2 className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+
+            {!hasOverlayOpen && (
+              <div
+                className="overflow-hidden rounded-2xl border border-[#F59E0B]/35 bg-[#140906]/78 p-1 shadow-xl backdrop-blur-md"
+                aria-label="Bản đồ thu nhỏ"
+              >
+                <svg
+                  width={minimapSize}
+                  height={minimapSize}
+                  viewBox={`0 0 ${minimapSize} ${minimapSize}`}
+                  className="block"
+                >
+                  <line
+                    x1={minimapSize * 0.5}
+                    y1={4}
+                    x2={minimapSize * 0.5}
+                    y2={minimapSize - 4}
+                    stroke="rgba(255,247,237,0.1)"
+                    strokeWidth="1"
+                  />
+                  <line
+                    x1={4}
+                    y1={minimapSize * 0.5}
+                    x2={minimapSize - 4}
+                    y2={minimapSize * 0.5}
+                    stroke="rgba(255,247,237,0.1)"
+                    strokeWidth="1"
+                  />
+                  {CORE_MINIMAP_MARKERS.map((m) => {
+                    const pt = projectToMinimap(m.x, m.y, minimapSize);
+                    return (
+                      <g key={m.id}>
+                        <title>{m.label}</title>
+                        <circle
+                          cx={pt.mx}
+                          cy={pt.my}
+                          r={3.5}
+                          fill={m.color}
+                          stroke="rgba(18,9,7,0.85)"
+                          strokeWidth="1"
+                        />
+                      </g>
+                    );
+                  })}
+                  <g transform={`translate(${carMapPos.mx}, ${carMapPos.my}) rotate(${carMapDeg})`}>
+                    <polygon
+                      points="0,-6 4.5,4.5 0,2 -4.5,4.5"
+                      fill="#FFFFFF"
+                      stroke="#140906"
+                      strokeWidth="1.2"
+                    />
+                  </g>
+                </svg>
+                <div className="flex items-center justify-between px-1.5 pt-0.5 pb-0.5 text-[8.5px] font-semibold text-[#FFF7ED]/70">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#3b82f6]" /> ULIS
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#f43f5e]" /> I♥U
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#fb923c]" /> Bowl
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </header>
@@ -371,7 +507,7 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
           </div>
 
           <p className="mt-6 text-[11px] text-[#FFF7ED]/55">
-            Phím điều khiển: WASD / Mũi tên · Space: Phanh · Shift: Tăng tốc · H: Còi · Enter: Mở khu vực · Esc: Thoát
+            Phím điều khiển: WASD / Mũi tên · Space: Phanh · Shift: Tăng tốc · H: Còi · R: Reset xe · M: Tắt tiếng · Esc: Thoát
           </p>
         </div>
       )}
@@ -421,14 +557,24 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
                 </button>
               </div>
 
-              <button
-                type="button"
-                aria-label="Phanh"
-                {...touchBind('brake')}
-                className="pointer-events-auto touch-manipulation select-none rounded-xl border border-[#F59E0B]/65 bg-[#140906]/94 px-4 py-3 text-xs font-extrabold tracking-wide text-[#FDE68A] shadow-lg active:bg-[#F59E0B] active:text-[#120907]"
-              >
-                PHANH
-              </button>
+              <div className="pointer-events-auto flex items-end gap-2">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  aria-label="Reset xe tại chỗ"
+                  className="touch-manipulation select-none rounded-xl border border-[#FFF7ED]/25 bg-[#140906]/92 px-3 py-3 text-[11px] font-bold text-[#FFF7ED] shadow-lg active:bg-[#F59E0B] active:text-[#120907]"
+                >
+                  Reset xe
+                </button>
+                <button
+                  type="button"
+                  aria-label="Phanh"
+                  {...touchBind('brake')}
+                  className="touch-manipulation select-none rounded-xl border border-[#F59E0B]/65 bg-[#140906]/94 px-4 py-3 text-xs font-extrabold tracking-wide text-[#FDE68A] shadow-lg active:bg-[#F59E0B] active:text-[#120907]"
+                >
+                  PHANH
+                </button>
+              </div>
             </div>
           )}
 

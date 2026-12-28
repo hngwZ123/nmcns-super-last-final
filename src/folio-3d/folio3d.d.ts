@@ -9,6 +9,7 @@ declare module './javascript/Application.js' {
     startExperience(): void;
     teleportTo(zoneName: string): void;
     resetCar(): void;
+    triggerHorn(): void;
     setPaused(paused: boolean): void;
     toggleMute(): boolean;
     setTouchControl(key: 'up' | 'down' | 'left' | 'right' | 'brake' | 'boost', active: boolean): void;

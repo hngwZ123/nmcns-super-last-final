@@ -274,7 +274,7 @@ export function ConclusionView({
       </section>
 
       {/* Quick Contact & Shareable QR Code */}
-      <section className="px-6 pb-6 sm:px-10">
+      <section className="px-6 pb-8 sm:px-10">
         <ContactQrCard
           lang={lang}
           accentHex={accentHex}
@@ -282,28 +282,6 @@ export function ConclusionView({
           onNotify={onNotify}
         />
       </section>
-
-      {/* Subtle Easter Egg trigger to launch the 3D driving portfolio */}
-      {onOpenFolio3d && (
-        <div className="no-print flex justify-center px-6 pt-1 pb-7 sm:px-10">
-          <button
-            type="button"
-            onClick={onOpenFolio3d}
-            data-testid="easter-egg-folio3d-btn"
-            className="group inline-flex items-center gap-2 rounded-full border border-[#B45309]/22 bg-transparent px-4 py-1.5 text-[11.5px] font-medium text-[#1C100D]/60 transition-[border-color,color,box-shadow,background-color] duration-250 hover:border-[#F59E0B]/70 hover:bg-[#F59E0B]/10 hover:text-[#B45309] hover:shadow-[0_0_22px_rgba(245,158,11,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] dark:border-[#F59E0B]/20 dark:text-[#FDE68A]/58 dark:hover:border-[#FBBF24]/75 dark:hover:bg-[#F59E0B]/12 dark:hover:text-[#FDE68A] cursor-pointer"
-          >
-            <span aria-hidden="true" className="text-[12px] opacity-70 transition-opacity duration-200 group-hover:opacity-100">
-              ✦
-            </span>
-            <span>
-              {lang === 'vi' ? 'Bản đồ 3D ẩn · Lái xe khám phá' : 'Hidden 3D Map · Drive to explore'}
-            </span>
-            <kbd className="rounded border border-current/25 px-1.5 py-0.5 font-mono text-[9.5px] opacity-75 transition-opacity group-hover:opacity-100">
-              Alt + P
-            </kbd>
-          </button>
-        </div>
-      )}
 
       <ZineFooter
         lang={lang}

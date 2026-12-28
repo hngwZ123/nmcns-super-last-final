@@ -146,6 +146,15 @@ export function CommandPalette({
         icon: 'tab',
         run: () => onNavigate('files'),
       },
+      {
+        id: 'tab-mystery',
+        group: 'tabs',
+        label: t.nav.mystery,
+        subtitle: lang === 'vi' ? 'Bản đồ 3D ẩn · Mở niêm phong' : 'Hidden 3D Map · Unseal',
+        keywords: normalizeVi('mystery box 3d map ban do an niem phong easter egg'),
+        icon: 'tab',
+        run: () => onNavigate('mystery'),
+      },
     ];
 
     const actionItems: CommandItem[] = [

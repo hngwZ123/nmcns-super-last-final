@@ -99,6 +99,7 @@ export function ZineHeader({
     { id: 'projects', label: t.nav.projects },
     { id: 'conclusion', label: t.nav.conclusion },
     { id: 'files', label: t.nav.files },
+    { id: 'mystery', label: t.nav.mystery },
   ];
 
   return (

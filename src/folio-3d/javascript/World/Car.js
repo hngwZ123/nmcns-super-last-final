@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import CANNON from 'cannon'
+import { webAudioSynth } from '../../utils/webAudioSynth'
 
 export default class Car
 {
@@ -304,18 +305,23 @@ export default class Car
         this.klaxon = {}
         this.klaxon.lastTime = this.time.elapsed
 
+        this.klaxon.trigger = () =>
+        {
+            if(this.time.elapsed - this.klaxon.lastTime > 400)
+            {
+                this.physics.car.jump(false, 150)
+                this.klaxon.lastTime = this.time.elapsed
+            }
+            webAudioSynth.playHorn()
+            this.sounds.play(Math.random() < 0.002 ? 'carHorn2' : 'carHorn1')
+        }
+
         window.addEventListener('keydown', (_event) =>
         {
             // Play horn sound
             if(!this.controls.paused && _event.code === 'KeyH')
             {
-                if(this.time.elapsed - this.klaxon.lastTime > 400)
-                {
-                    this.physics.car.jump(false, 150)
-                    this.klaxon.lastTime = this.time.elapsed
-                }
-
-                this.sounds.play(Math.random() < 0.002 ? 'carHorn2' : 'carHorn1')
+                this.klaxon.trigger()
             }
 
             // Rain horns

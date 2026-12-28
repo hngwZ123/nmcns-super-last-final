@@ -1,4 +1,5 @@
 import { Howl, Howler } from 'howler'
+import { webAudioSynth } from '../../utils/webAudioSynth'
 
 export default class Sounds
 {
@@ -184,11 +185,13 @@ export default class Sounds
         this.toggleMute = () => {
             this.muted = !this.muted
             Howler.mute(this.muted)
+            webAudioSynth.setMuted(this.muted)
             return this.muted
         }
         this.setMuted = (_muted) => {
             this.muted = Boolean(_muted)
             Howler.mute(this.muted)
+            webAudioSynth.setMuted(this.muted)
         }
         const opts = this.signal ? { signal: this.signal } : undefined
         window.addEventListener('keydown', (_event) => {

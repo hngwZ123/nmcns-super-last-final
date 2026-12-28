@@ -46,6 +46,7 @@ const FilmReelTransitionDemo = lazy(() =>
 import { Folio3dNoticeModal } from './components/Folio3dNoticeModal';
 
 const Folio3DApp = lazy(() => import('./folio-3d/Folio3DApp'));
+const MysteryBoxView = lazy(() => import('./components/zine/MysteryBoxView'));
 
 import { SEED_ZINE } from './data/seedZine';
 import { useAmbientSound } from './hooks/useAmbientSound';
@@ -164,6 +165,7 @@ const PAGE_TO_HASH: Record<ZinePage, string> = {
   projects: '#du-an',
   conclusion: '#ket-luan',
   files: '#tep-bai-tap',
+  mystery: '#mystery-box',
 };
 
 function parseRouteFromHash(projects: ZineState['projects']): RouteSnapshot | null {
@@ -193,6 +195,9 @@ function parseRouteFromHash(projects: ZineState['projects']): RouteSnapshot | nu
   }
   if (rawHash === '#tep-bai-tap' || rawHash === '#files') {
     return { showCover: false, page: 'files', projectId: null, demoWordmark: false };
+  }
+  if (rawHash === '#mystery-box' || rawHash === '#mystery') {
+    return { showCover: false, page: 'mystery', projectId: null, demoWordmark: false };
   }
   const detailMatch = rawHash.match(/^#du-an-0?([1-9]\d*)$/);
   if (detailMatch) {
@@ -1018,6 +1023,21 @@ function AppShell() {
               />
             )}
 
+            {activePage === 'mystery' ? (
+              <main className="relative z-10 w-full">
+                <div key={viewKey} className="tab-transition">
+                  <Suspense fallback={null}>
+                    <ErrorBoundary sectionName="MysteryBoxView">
+                      <MysteryBoxView
+                        lang={lang}
+                        accentHex={accent.hex}
+                        onOpenFolio3d={handleOpenFolio3d}
+                      />
+                    </ErrorBoundary>
+                  </Suspense>
+                </div>
+              </main>
+            ) : (
             <main className="relative z-10 mx-auto max-w-[1180px] px-3 py-5 sm:px-6 sm:py-8">
               <div className="zine-paper sheet-shadow overflow-hidden rounded-2xl border border-[#B45309]/25 transition-colors duration-200 dark:border-[#F59E0B]/20">
                 <div key={viewKey} className="tab-transition">
@@ -1137,6 +1157,7 @@ function AppShell() {
                 </div>
               </div>
             </main>
+            )}
           </div>
         )}
 
