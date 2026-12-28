@@ -67,14 +67,15 @@ export function PrintEditionPopover({
           data-testid="pdf-export-trigger"
           title={label}
           aria-label={label}
-          className="anamorphic-cta cover-btn-sweep inline-flex h-8 items-center gap-1.5 rounded-full border border-[#FDE68A]/45 bg-gradient-to-r from-[#991B1B] to-[#D97706] px-2.5 text-[11px] font-semibold text-[#FFF7ED] shadow-[0_0_14px_-4px_rgba(234,88,12,0.5)] transition-[transform,opacity,filter] hover:brightness-110 disabled:opacity-85 disabled:cursor-wait cursor-pointer whitespace-nowrap sm:px-3"
+          className="anamorphic-cta cover-btn-sweep inline-flex h-7 items-center gap-1 rounded-full border border-[#FDE68A]/45 bg-gradient-to-r from-[#991B1B] to-[#D97706] px-2 text-[10.5px] font-semibold text-[#FFF7ED] shadow-[0_0_14px_-4px_rgba(234,88,12,0.5)] transition-[transform,opacity,filter] hover:brightness-110 disabled:opacity-85 disabled:cursor-wait cursor-pointer whitespace-nowrap xl:h-8 xl:gap-1.5 xl:px-2.5 xl:text-[11px]"
         >
           {preparing ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           ) : (
             <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
           )}
-          <span className="hidden xl:inline">{label}</span>
+          <span className="hidden xl:inline 2xl:hidden">PDF</span>
+          <span className="hidden 2xl:inline">{label}</span>
         </button>
       </MagneticButton>
 
