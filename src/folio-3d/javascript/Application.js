@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 import Sizes from './Utils/Sizes.js'
 import Time from './Utils/Time.js'
@@ -62,6 +63,10 @@ export default class Application {
         )
         this.renderer.setSize(this.sizes.viewport.width, this.sizes.viewport.height)
         this.renderer.autoClear = false
+        this.renderer.shadowMap.enabled = !this.isSoftwareGl
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
+
+        this.setLighting()
 
         this.$canvas.addEventListener(
             'webglcontextlost',
@@ -83,6 +88,50 @@ export default class Application {
         this.sizes.on('resize', () => {
             this.renderer.setSize(this.sizes.viewport.width, this.sizes.viewport.height)
         })
+    }
+
+    setLighting() {
+        // Procedural RoomEnvironment IBL (no external .hdr/.exr required)
+        try {
+            const pmremGenerator = new THREE.PMREMGenerator(this.renderer)
+            const roomEnv = new RoomEnvironment()
+            this.envRenderTarget = pmremGenerator.fromScene(roomEnv, 0.04)
+            this.scene.environment = this.envRenderTarget.texture
+            roomEnv.dispose()
+            pmremGenerator.dispose()
+        } catch (err) {
+            console.warn('[Folio3D] RoomEnvironment init skipped, using direct lights:', err)
+        }
+
+        // Studio lights harmonized with the warm orange/terracotta world
+        // Ensures PBR MeshStandardMaterial sculptures stay bright on mobile/Vercel
+        const ambientLight = new THREE.AmbientLight(0xfff1dc, 0.72)
+        this.scene.add(ambientLight)
+
+        const hemiLight = new THREE.HemisphereLight(0xffe7c2, 0xb85224, 1.15)
+        this.scene.add(hemiLight)
+
+        const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.85)
+        keyLight.position.set(24, -48, 36)
+        keyLight.target.position.set(0, -30, 0)
+        keyLight.castShadow = !this.isSoftwareGl
+        if (keyLight.castShadow) {
+            keyLight.shadow.mapSize.set(1024, 1024)
+            keyLight.shadow.camera.left = -22
+            keyLight.shadow.camera.right = 22
+            keyLight.shadow.camera.top = 22
+            keyLight.shadow.camera.bottom = -22
+            keyLight.shadow.camera.near = 5
+            keyLight.shadow.camera.far = 90
+            keyLight.shadow.bias = -0.0005
+            keyLight.shadow.normalBias = 0.03
+        }
+        this.scene.add(keyLight)
+        this.scene.add(keyLight.target)
+
+        const rimLight = new THREE.DirectionalLight(0xffb36b, 0.75)
+        rimLight.position.set(-22, -16, 20)
+        this.scene.add(rimLight)
     }
 
     setCamera() {
@@ -253,6 +302,9 @@ export default class Application {
         } catch {}
         try {
             this.passes?.composer?.dispose?.()
+        } catch {}
+        try {
+            this.envRenderTarget?.dispose()
         } catch {}
         try {
             this.renderer?.dispose()

@@ -29,16 +29,23 @@ export default class PlaygroundSection
         this.resources.items.areaResetTexture.magFilter = THREE.NearestFilter
         this.resources.items.areaResetTexture.minFilter = THREE.LinearFilter
 
+        this.bowlingBarriers = null
+        this.hasStaticGlb = false
+
         this.setStatic()
         this.setBricksWalls()
         this.setBowling()
+        if (!this.hasStaticGlb) {
+            this.setBowlingLaneBarriers()
+        }
     }
 
     setStatic()
     {
         const base = this.resources.items.playgroundStaticBase?.scene
         const collision = this.resources.items.playgroundStaticCollision?.scene
-        if (!base || !collision) return
+        this.hasStaticGlb = Boolean(base?.children?.length && collision?.children?.length)
+        if (!this.hasStaticGlb) return
 
         this.objects.add({
             base,
@@ -47,6 +54,236 @@ export default class PlaygroundSection
             offset: new THREE.Vector3(this.x, this.y, 0),
             mass: 0
         })
+    }
+
+    setBowlingLaneBarriers()
+    {
+        // Local coordinates relative to PlaygroundSection origin (this.x, this.y, 0)
+        // Pins sit at x = -10..-8.05, y = 2.5..5.5; ball sits at x = 10, y = 4; reset pad at x = 15, y = 4.
+        const laneCenterY = 4
+        const laneStartX = 11.2
+        const laneEndX = -12.6
+        const laneLength = laneStartX - laneEndX // 23.8
+        const laneCenterX = (laneStartX + laneEndX) * 0.5 // -0.7
+        const innerHalfWidth = 2.55 // Total inner lane width = 5.10 (car width = 1.02)
+        const railThickness = 0.42
+        const railHeight = 0.86
+        const backstopThickness = 0.48
+        const backstopHeight = 1.18
+        const southRailY = laneCenterY - innerHalfWidth - railThickness * 0.5
+        const northRailY = laneCenterY + innerHalfWidth + railThickness * 0.5
+        const backstopX = laneEndX - backstopThickness * 0.5
+        const backstopLength = (innerHalfWidth + railThickness) * 2
+
+        // 1. Register exact static Cannon-es collision boxes via Objects/Physics
+        const makeColBox = (name, x, y, z, sx, sy, sz) => {
+            const box = new THREE.Object3D()
+            box.name = name
+            box.position.set(x, y, z)
+            box.scale.set(sx, sy, sz)
+            return box
+        }
+
+        const collisionChildren = [
+            makeColBox('Cube', laneCenterX, southRailY, railHeight * 0.5, laneLength, railThickness, railHeight),
+            makeColBox('Cube.001', laneCenterX, northRailY, railHeight * 0.5, laneLength, railThickness, railHeight),
+            makeColBox('Cube.002', backstopX, laneCenterY, backstopHeight * 0.5, backstopThickness, backstopLength, backstopHeight),
+        ]
+
+        this.objects.add({
+            base: { children: [] },
+            collision: { children: collisionChildren },
+            offset: new THREE.Vector3(this.x, this.y, 0),
+            mass: 0
+        })
+
+        // 2. Build crisp procedural low-poly bowling lane guardrails & lane markings
+        const group = new THREE.Group()
+        group.name = 'procedural_bowling_barriers'
+        group.position.set(this.x, this.y, 0)
+
+        const creamMat = new THREE.MeshStandardMaterial({
+            color: 0xfff4e2,
+            roughness: 0.72,
+            metalness: 0.05,
+            flatShading: true,
+        })
+        const orangeMat = new THREE.MeshStandardMaterial({
+            color: 0xe6652c,
+            roughness: 0.74,
+            metalness: 0.06,
+            flatShading: true,
+        })
+        const amberMat = new THREE.MeshStandardMaterial({
+            color: 0xf4a942,
+            roughness: 0.68,
+            metalness: 0.08,
+            flatShading: true,
+        })
+        const ulisBlueMat = new THREE.MeshStandardMaterial({
+            color: 0x1f56b5,
+            roughness: 0.68,
+            metalness: 0.08,
+            flatShading: true,
+        })
+
+        // Subtle painted lane guide surface (visual only, flush above floor without z-fighting)
+        const laneCanvas = document.createElement('canvas')
+        laneCanvas.width = 1024
+        laneCanvas.height = 256
+        const ctx = laneCanvas.getContext('2d')
+        if (ctx) {
+            ctx.fillStyle = '#f8e6c8'
+            ctx.fillRect(0, 0, 1024, 256)
+            // Soft bowling wood planks
+            for (let row = 0; row < 12; row++) {
+                ctx.fillStyle = row % 2 === 0 ? 'rgba(217, 130, 56, 0.14)' : 'rgba(255, 255, 255, 0.18)'
+                ctx.fillRect(0, row * (256 / 12), 1024, 256 / 12)
+            }
+            // Gutter border strips
+            ctx.fillStyle = 'rgba(217, 104, 50, 0.38)'
+            ctx.fillRect(0, 0, 1024, 22)
+            ctx.fillRect(0, 234, 1024, 22)
+            // Foul line near ball entrance (right side)
+            ctx.fillStyle = '#1f56b5'
+            ctx.fillRect(885, 22, 10, 212)
+            // Center aiming chevrons pointing toward pins (left side)
+            ctx.fillStyle = '#d95326'
+            for (const ay of [72, 100, 128, 156, 184]) {
+                ctx.beginPath()
+                ctx.moveTo(640, ay)
+                ctx.lineTo(682, ay - 9)
+                ctx.lineTo(682, ay + 9)
+                ctx.closePath()
+                ctx.fill()
+            }
+            // Subtle pin spot dots (left side)
+            ctx.fillStyle = 'rgba(31, 86, 181, 0.45)'
+            const spotX = 112
+            for (let i = 0; i < 4; i++) {
+                const count = 4 - i
+                const sx = spotX + i * 28
+                for (let j = 0; j < count; j++) {
+                    const sy = 128 + (j - (count - 1) * 0.5) * 42
+                    ctx.beginPath()
+                    ctx.arc(sx, sy, 6, 0, Math.PI * 2)
+                    ctx.fill()
+                }
+            }
+        }
+        const laneTexture = new THREE.CanvasTexture(laneCanvas)
+        laneTexture.colorSpace = THREE.SRGBColorSpace
+        laneTexture.anisotropy = 4
+        const laneMat = new THREE.MeshBasicMaterial({
+            map: laneTexture,
+            transparent: true,
+            opacity: 0.9,
+            depthWrite: false,
+            polygonOffset: true,
+            polygonOffsetFactor: -1,
+            polygonOffsetUnits: -1,
+        })
+        const laneFloor = new THREE.Mesh(new THREE.PlaneGeometry(laneLength, innerHalfWidth * 2), laneMat)
+        laneFloor.position.set(laneCenterX, laneCenterY, 0.025)
+        group.add(laneFloor)
+
+        // Side guardrails with alternating cream & orange bumper segments and blue end posts
+        const buildSideRail = (railY) => {
+            const railGroup = new THREE.Group()
+            const mainBeam = new THREE.Mesh(
+                new THREE.BoxGeometry(laneLength, railThickness * 0.86, railHeight * 0.62),
+                creamMat,
+            )
+            mainBeam.position.set(laneCenterX, railY, railHeight * 0.34)
+            railGroup.add(mainBeam)
+
+            const topCap = new THREE.Mesh(
+                new THREE.BoxGeometry(laneLength, railThickness, railHeight * 0.28),
+                orangeMat,
+            )
+            topCap.position.set(laneCenterX, railY, railHeight * 0.8)
+            railGroup.add(topCap)
+
+            // Support posts with alternating warning bands along the rail length
+            const postCount = 6
+            for (let i = 0; i < postCount; i++) {
+                const t = i / (postCount - 1)
+                const px = laneEndX + t * laneLength
+                const isEntrance = i === postCount - 1
+                const postMat = isEntrance ? ulisBlueMat : amberMat
+                const post = new THREE.Mesh(
+                    new THREE.BoxGeometry(railThickness * 1.15, railThickness * 1.24, railHeight * 1.08),
+                    postMat,
+                )
+                post.position.set(px, railY, railHeight * 0.54)
+                railGroup.add(post)
+
+                const cap = new THREE.Mesh(
+                    new THREE.BoxGeometry(railThickness * 0.9, railThickness * 1.0, 0.12),
+                    creamMat,
+                )
+                cap.position.set(px, railY, railHeight * 1.12)
+                railGroup.add(cap)
+            }
+            return railGroup
+        }
+        group.add(buildSideRail(southRailY), buildSideRail(northRailY))
+
+        // Rear backstop wall behind pins with bold striped bumper bar
+        const backWall = new THREE.Mesh(
+            new THREE.BoxGeometry(backstopThickness, backstopLength, backstopHeight),
+            creamMat,
+        )
+        backWall.position.set(backstopX, laneCenterY, backstopHeight * 0.5)
+        group.add(backWall)
+
+        const backCap = new THREE.Mesh(
+            new THREE.BoxGeometry(backstopThickness * 1.12, backstopLength + 0.16, 0.2),
+            ulisBlueMat,
+        )
+        backCap.position.set(backstopX, laneCenterY, backstopHeight + 0.08)
+        group.add(backCap)
+
+        const stripeCount = 5
+        const stripeStep = (backstopLength - 0.8) / stripeCount
+        for (let s = 0; s < stripeCount; s++) {
+            const sy = laneCenterY - (backstopLength - 0.8) * 0.5 + stripeStep * (s + 0.5)
+            const stripe = new THREE.Mesh(
+                new THREE.BoxGeometry(0.1, stripeStep * 0.58, 0.54),
+                s % 2 === 0 ? orangeMat : amberMat,
+            )
+            stripe.position.set(backstopX + backstopThickness * 0.5 + 0.02, sy, backstopHeight * 0.48)
+            group.add(stripe)
+        }
+
+        group.traverse((obj) => {
+            if (obj.isMesh) {
+                obj.castShadow = true
+                obj.receiveShadow = true
+            }
+        })
+
+        this.container.add(group)
+        this.bowlingBarriers = {
+            group,
+            materials: [creamMat, orangeMat, amberMat, ulisBlueMat, laneMat],
+            textures: [laneTexture],
+        }
+    }
+
+    destroy()
+    {
+        if (!this.bowlingBarriers) return
+        const geometries = new Set()
+        this.bowlingBarriers.group.traverse((obj) => {
+            if (obj.isMesh && obj.geometry) {
+                geometries.add(obj.geometry)
+            }
+        })
+        geometries.forEach((geo) => geo.dispose())
+        this.bowlingBarriers.textures.forEach((tex) => tex.dispose())
+        this.bowlingBarriers.materials.forEach((mat) => mat.dispose())
+        this.bowlingBarriers = null
     }
 
     setBricksWalls()

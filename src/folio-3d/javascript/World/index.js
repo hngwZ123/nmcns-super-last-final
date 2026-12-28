@@ -365,6 +365,8 @@ export default class World {
     }
 
     destroy() {
+        this.sections?.crossroads?.destroy?.()
+        this.sections?.playground?.destroy?.()
         this.sounds?.destroy()
         this.controls?.destroy()
     }
