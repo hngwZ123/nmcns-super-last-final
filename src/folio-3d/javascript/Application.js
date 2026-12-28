@@ -55,6 +55,7 @@ export default class Application {
             antialias: !this.isSoftwareGl,
             powerPreference: 'high-performance',
         })
+        this.renderer.outputColorSpace = THREE.SRGBColorSpace
         this.renderer.setClearColor('#1c0d08', 1)
         this.renderer.setPixelRatio(
             this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2),
@@ -67,6 +68,14 @@ export default class Application {
             (e) => {
                 e.preventDefault()
                 console.warn('[Folio3D] WebGL context lost')
+            },
+            { signal: this.abortController.signal },
+        )
+        this.$canvas.addEventListener(
+            'webglcontextrestored',
+            () => {
+                console.info('[Folio3D] WebGL context restored')
+                this.renderer?.setSize(this.sizes.viewport.width, this.sizes.viewport.height)
             },
             { signal: this.abortController.signal },
         )

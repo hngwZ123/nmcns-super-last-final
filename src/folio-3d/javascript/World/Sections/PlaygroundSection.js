@@ -36,9 +36,13 @@ export default class PlaygroundSection
 
     setStatic()
     {
+        const base = this.resources.items.playgroundStaticBase?.scene
+        const collision = this.resources.items.playgroundStaticCollision?.scene
+        if (!base || !collision) return
+
         this.objects.add({
-            base: this.resources.items.playgroundStaticBase.scene,
-            collision: this.resources.items.playgroundStaticCollision.scene,
+            base,
+            collision,
             floorShadowTexture: this.resources.items.playgroundStaticFloorShadowTexture,
             offset: new THREE.Vector3(this.x, this.y, 0),
             mass: 0
@@ -54,9 +58,13 @@ export default class PlaygroundSection
         this.brickWalls.items = []
 
         // Brick options
+        const brickBase = this.resources.items.brickBase?.scene
+        const brickCol = this.resources.items.brickCollision?.scene
+        if (!brickBase || !brickCol) return
+
         this.brickWalls.brickOptions = {
-            base: this.resources.items.brickBase.scene,
-            collision: this.resources.items.brickCollision.scene,
+            base: brickBase,
+            collision: brickCol,
             offset: new THREE.Vector3(0, 0, 0.1),
             rotation: new THREE.Euler(0, 0, 0),
             duplicated: true,
@@ -116,7 +124,7 @@ export default class PlaygroundSection
             {
                 for(const _brick of _wall.items)
                 {
-                    _brick.collision.reset()
+                    _brick?.collision?.reset?.()
                 }
             }
         }
@@ -152,11 +160,17 @@ export default class PlaygroundSection
         this.bowling.x = this.x + 15
         this.bowling.y = this.y + 4
 
+        const pinBase = this.resources.items.bowlingPinBase?.scene
+        const pinCol = this.resources.items.bowlingPinCollision?.scene
+        const ballBase = this.resources.items.bowlingBallBase?.scene
+        const ballCol = this.resources.items.bowlingBallCollision?.scene
+        if (!pinBase || !pinCol || !ballBase || !ballCol) return
+
         this.bowling.pins = this.walls.add({
             object:
             {
-                base: this.resources.items.bowlingPinBase.scene,
-                collision: this.resources.items.bowlingPinCollision.scene,
+                base: pinBase,
+                collision: pinCol,
                 offset: new THREE.Vector3(0, 0, 0.1),
                 rotation: new THREE.Euler(0, 0, 0),
                 duplicated: true,
@@ -178,8 +192,8 @@ export default class PlaygroundSection
         })
 
         this.bowling.ball = this.objects.add({
-            base: this.resources.items.bowlingBallBase.scene,
-            collision: this.resources.items.bowlingBallCollision.scene,
+            base: ballBase,
+            collision: ballCol,
             offset: new THREE.Vector3(this.bowling.x - 5, this.bowling.y, 0),
             rotation: new THREE.Euler(Math.PI * 0.5, 0, 0),
             duplicated: true,
@@ -195,11 +209,11 @@ export default class PlaygroundSection
             // Reset pins
             for(const _pin of this.bowling.pins.items)
             {
-                _pin.collision.reset()
+                _pin?.collision?.reset?.()
             }
 
             // Reset ball
-            this.bowling.ball.collision.reset()
+            this.bowling.ball?.collision?.reset?.()
         }
 
         // Reset area

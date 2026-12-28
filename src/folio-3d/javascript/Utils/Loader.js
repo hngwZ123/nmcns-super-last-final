@@ -21,10 +21,17 @@ export default class Loader extends EventEmitter {
             action: (_resource) => {
                 const image = new Image()
                 image.addEventListener('load', () => {
-                    if (!this.disposed) this.fileLoadEnd(_resource, image)
+                    if (this.disposed) return
+                    if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+                        this.fileLoadEnd(_resource, image)
+                    } else {
+                        console.warn(`[Folio3D] Decoded empty image ${_resource.source}`)
+                        this.fileLoadEnd(_resource, null)
+                    }
                 })
                 image.addEventListener('error', () => {
-                    if (!this.disposed) this.fileLoadEnd(_resource, image)
+                    console.warn(`[Folio3D] Failed to load image ${_resource.source}`)
+                    if (!this.disposed) this.fileLoadEnd(_resource, null)
                 })
                 image.src = _resource.source
             },

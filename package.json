@@ -16,7 +16,6 @@
     "@types/cannon": "^0.1.13",
     "@types/howler": "^2.2.13",
     "@types/three": "^0.188.0",
-    "@vercel/speed-insights": "^2.1.1",
     "@vitejs/plugin-react": "^6.1.1",
     "cannon": "^0.6.2",
     "dotenv": "^17.2.3",

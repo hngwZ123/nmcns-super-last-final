@@ -10,25 +10,20 @@ export default function () {
         ...THREE.UniformsLib.displacementmap,
         ...THREE.UniformsLib.fog,
         matcap: { value: null },
-        uRevealProgress: { value: null },
-        uIndirectDistanceAmplitude: { value: null },
-        uIndirectDistanceStrength: { value: null },
-        uIndirectDistancePower: { value: null },
-        uIndirectAngleStrength: { value: null },
-        uIndirectAngleOffset: { value: null },
-        uIndirectAnglePower: { value: null },
-        uIndirectColor: { value: null },
-    }
-
-    const defines = {
-        MATCAP: '',
+        uRevealProgress: { value: 1.0 },
+        uIndirectDistanceAmplitude: { value: 1.75 },
+        uIndirectDistanceStrength: { value: 0.5 },
+        uIndirectDistancePower: { value: 2.0 },
+        uIndirectAngleStrength: { value: 1.5 },
+        uIndirectAngleOffset: { value: 0.6 },
+        uIndirectAnglePower: { value: 1.0 },
+        uIndirectColor: { value: new THREE.Color('#d04500') },
     }
 
     const material = new THREE.ShaderMaterial({
         wireframe: false,
         transparent: false,
         uniforms,
-        defines,
         lights: false,
         vertexShader: shaderVertex,
         fragmentShader: shaderFragment,

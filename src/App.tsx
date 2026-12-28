@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
 import { BatteryLow, X } from 'lucide-react';
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { CanvasContextMenu } from './components/common/CanvasContextMenu';
@@ -1293,9 +1292,6 @@ function AppShell() {
 
       {/* #42 Non-Blocking PWA Update Notification Pill */}
       <PwaUpdatePrompt lang={lang} />
-
-      {/* #49 Vercel Speed Insights (zero UI footprint) */}
-      <SpeedInsights />
 
       {/* Live PDF Capture Progress Overlay */}
       {captureProgress && (

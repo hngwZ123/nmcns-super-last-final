@@ -1,0 +1,37 @@
+{
+  "headers": [
+    {
+      "source": "/folio-3d/draco/(.*)\\.wasm",
+      "headers": [
+        { "key": "Content-Type", "value": "application/wasm" },
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/folio-3d/models/(.*)\\.glb",
+      "headers": [
+        { "key": "Content-Type", "value": "model/gltf-binary" },
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/folio-3d/models/matcaps/(.*)\\.png",
+      "headers": [
+        { "key": "Content-Type", "value": "image/png" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json" }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!assets/|folio-3d/|pwa-|apple-touch-icon\\.png|manifest\\.webmanifest|.*\\.(?:glb|gltf|drc|hdr|exr|wasm|png|jpe?g|webp|gif|svg|pdf|mp3|wav|woff2?|ico|js|css|json|txt)$).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

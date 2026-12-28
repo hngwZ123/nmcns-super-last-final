@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import ProjectBoardMaterial from '../../Materials/ProjectBoard.js'
 import gsap from 'gsap'
+import { createFallbackBoardFrame } from '../../../utils/proceduralFallbacks'
 
 export default class Project {
     constructor(_options) {
@@ -43,18 +44,41 @@ export default class Project {
             board.x = this.x + this.boards.xStart + i * this.boards.xInter
             board.y = this.y + this.boards.y
 
-            this.objects.add({
-                base: this.resources.items.projectsBoardStructure.scene,
-                collision: this.resources.items.projectsBoardCollision.scene,
-                floorShadowTexture: this.resources.items.projectsBoardStructureFloorShadowTexture,
-                offset: new THREE.Vector3(board.x, board.y, 0),
-                rotation: new THREE.Euler(0, 0, 0),
-                duplicated: true,
-                mass: 0,
-            })
+            const boardStructureScene = this.resources.items.projectsBoardStructure?.scene
+            const boardCollisionScene = this.resources.items.projectsBoardCollision?.scene
+            if (boardStructureScene && boardCollisionScene) {
+                this.objects.add({
+                    base: boardStructureScene,
+                    collision: boardCollisionScene,
+                    floorShadowTexture: this.resources.items.projectsBoardStructureFloorShadowTexture,
+                    offset: new THREE.Vector3(board.x, board.y, 0),
+                    rotation: new THREE.Euler(0, 0, 0),
+                    duplicated: true,
+                    mass: 0,
+                })
+            } else {
+                // Procedural wooden/amber framed display board fallback when GLB is missing/0-byte
+                const frameGroup = createFallbackBoardFrame(board.x, board.y)
+                this.container.add(frameGroup)
+            }
+
+            board.planeMesh = this.meshes.boardPlane.clone()
+            board.planeMesh.position.x = board.x
+            board.planeMesh.position.y = board.y
+            if (this.meshes.boardPlaneIsFallback) {
+                board.planeMesh.position.z = 2.15
+                board.planeMesh.rotation.x = Math.PI * 0.42
+            }
+            board.planeMesh.matrixAutoUpdate = false
+            board.planeMesh.updateMatrix()
+            board.planeMesh.material = new ProjectBoardMaterial()
+            board.planeMesh.material.uniforms.uColor.value = this.boards.threeColor
+            board.planeMesh.material.uniforms.uTextureAlpha.value = 0
+            this.container.add(board.planeMesh)
 
             const image = new Image()
             image.addEventListener('load', () => {
+                if (image.naturalWidth <= 0 || image.naturalHeight <= 0) return
                 board.texture = new THREE.Texture(image)
                 board.texture.anisotropy = 4
                 board.texture.colorSpace = THREE.SRGBColorSpace
@@ -66,17 +90,10 @@ export default class Project {
                     ease: 'power4.inOut',
                 })
             })
+            image.addEventListener('error', () => {
+                console.warn(`[Folio3D] Failed to load project board image: ${_imageSource}`)
+            })
             image.src = _imageSource
-
-            board.planeMesh = this.meshes.boardPlane.clone()
-            board.planeMesh.position.x = board.x
-            board.planeMesh.position.y = board.y
-            board.planeMesh.matrixAutoUpdate = false
-            board.planeMesh.updateMatrix()
-            board.planeMesh.material = new ProjectBoardMaterial()
-            board.planeMesh.material.uniforms.uColor.value = this.boards.threeColor
-            board.planeMesh.material.uniforms.uTextureAlpha.value = 0
-            this.container.add(board.planeMesh)
 
             this.boards.items.push(board)
             i++

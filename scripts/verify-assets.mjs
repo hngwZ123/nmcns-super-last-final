@@ -4,13 +4,13 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const SCAN_TARGETS = [path.join(ROOT, 'src'), path.join(ROOT, 'index.html')];
-const EXT_RE = /\.(png|jpe?g|webp|gif|svg|pdf|mp3|wav|woff2?|webmanifest|ico)$/i;
-const PATH_RE = /['"`](\/(?:assets|evidence|downloads|pdfs|fonts|icons)\/[^'"`?#\s)]+)['"`]/g;
+const EXT_RE = /\.(png|jpe?g|webp|gif|svg|pdf|mp3|wav|woff2?|webmanifest|ico|glb|gltf|drc|hdr|exr|wasm)$/i;
+const PATH_RE = /['"`](\/(?:assets|folio-3d|evidence|downloads|pdfs|fonts|icons)\/[^'"`?#\s)]+)['"`]/g;
 const SRC_EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.css', '.html', '.json']);
 
-/** Collect exact-case relative paths of every file inside public/. */
+/** Collect exact-case relative paths and byte sizes of every file inside public/. */
 function indexPublicFiles(dir, base = '') {
-  const exact = new Set();
+  const exact = new Map();
   const lower = new Map();
   if (!fs.existsSync(dir)) return { exact, lower };
 
@@ -24,7 +24,8 @@ function indexPublicFiles(dir, base = '') {
         stack.push({ abs: nextAbs, rel: nextRel });
       } else if (entry.isFile()) {
         const key = `/${nextRel}`;
-        exact.add(key);
+        const stat = fs.statSync(nextAbs);
+        exact.set(key, stat.size);
         lower.set(key.toLowerCase(), key);
       }
     }
@@ -56,6 +57,7 @@ function collectSourceFiles(target) {
 const { exact, lower } = indexPublicFiles(PUBLIC_DIR);
 const missing = [];
 const miscased = [];
+const empty = [];
 const checked = new Set();
 
 for (const target of SCAN_TARGETS) {
@@ -78,7 +80,12 @@ for (const target of SCAN_TARGETS) {
       if (checked.has(`${relSource}::${decoded}`)) continue;
       checked.add(`${relSource}::${decoded}`);
 
-      if (exact.has(decoded)) continue;
+      if (exact.has(decoded)) {
+        if (exact.get(decoded) === 0) {
+          empty.push({ source: relSource, ref: decoded });
+        }
+        continue;
+      }
 
       const foundLower = lower.get(decoded.toLowerCase());
       if (foundLower) {
@@ -102,4 +109,12 @@ if (miscased.length > 0 || missing.length > 0) {
   process.exit(1);
 }
 
-console.log(`[verify-assets] OK — verified ${checked.size} asset reference(s) against ${exact.size} file(s) in public/ (case-sensitive).`);
+if (empty.length > 0) {
+  console.warn(`\n[verify-assets] WARNING — ${empty.length} empty (0-byte) asset file(s) referenced:\n`);
+  for (const e of empty) {
+    console.warn(`  EMPTY (0B):    "${e.ref}" referenced in ${e.source}`);
+  }
+  console.warn('');
+}
+
+console.log(`[verify-assets] OK — verified ${checked.size} asset reference(s) against ${exact.size} file(s) in public/ (case-sensitive). Empty warnings: ${empty.length}.`);

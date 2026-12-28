@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
+import { createWhite1x1Texture } from '../../utils/proceduralFallbacks'
 
 
 export default class Objects
@@ -99,7 +100,7 @@ export default class Objects
                     const geometry = new THREE.PlaneGeometry(_mesh.scale.x, _mesh.scale.y, 10, 10)
                     const material = this.materials.items.floorShadow.clone()
 
-                    material.uniforms.tShadow.value = _options.floorShadowTexture
+                    material.uniforms.tShadow.value = _options.floorShadowTexture ?? createWhite1x1Texture()
                     material.uniforms.uShadowColor.value = new THREE.Color(this.materials.items.floorShadow.shadowColor)
                     material.uniforms.uAlpha.value = 0
 
@@ -188,8 +189,8 @@ export default class Objects
                     const children = [..._object.container.children]
                     for(const _child of children)
                     {
-                        const materialName = _child.material.name
-                        if(materialName !== '')
+                        const materialName = _child.material?.name
+                        if(materialName)
                         {
                             this.merge.add(materialName, _child)
 

@@ -1,6 +1,10 @@
 import * as THREE from 'three'
 import FloorShadowMaterial from '../Materials/FloorShadow.js'
 import MatcapMaterial from '../Materials/Matcap.js'
+import {
+    createProceduralMatcapTexture,
+    createWhite1x1Texture,
+} from '../../utils/proceduralFallbacks'
 
 export default class Materials
 {
@@ -56,89 +60,39 @@ export default class Materials
             uIndirectColor: null
         }
 
-        // White
-        this.shades.items.white = new MatcapMaterial()
-        this.shades.items.white.name = 'shadeWhite'
-        this.shades.items.white.uniforms.matcap.value = this.resources.items.matcapWhiteTexture
-        this.items.white = this.shades.items.white
+        const getMatcap = (resourceKey, fallbackKey) => {
+            const tex = this.resources.items[resourceKey]
+            if (tex && tex.isTexture) {
+                return tex
+            }
+            const generated = createProceduralMatcapTexture(fallbackKey)
+            this.resources.items[resourceKey] = generated
+            return generated
+        }
 
-        // Orange
-        this.shades.items.orange = new MatcapMaterial()
-        this.shades.items.orange.name = 'shadeOrange'
-        this.shades.items.orange.uniforms.matcap.value = this.resources.items.matcapOrangeTexture
-        this.items.orange = this.shades.items.orange
+        const keys = [
+            ['white', 'matcapWhiteTexture'],
+            ['orange', 'matcapOrangeTexture'],
+            ['green', 'matcapGreenTexture'],
+            ['brown', 'matcapBrownTexture'],
+            ['gray', 'matcapGrayTexture'],
+            ['beige', 'matcapBeigeTexture'],
+            ['red', 'matcapRedTexture'],
+            ['black', 'matcapBlackTexture'],
+            ['emeraldGreen', 'matcapEmeraldGreenTexture'],
+            ['purple', 'matcapPurpleTexture'],
+            ['blue', 'matcapBlueTexture'],
+            ['yellow', 'matcapYellowTexture'],
+            ['metal', 'matcapMetalTexture'],
+        ]
 
-        // Green
-        this.shades.items.green = new MatcapMaterial()
-        this.shades.items.green.name = 'shadeGreen'
-        this.shades.items.green.uniforms.matcap.value = this.resources.items.matcapGreenTexture
-        this.items.green = this.shades.items.green
-
-        // Brown
-        this.shades.items.brown = new MatcapMaterial()
-        this.shades.items.brown.name = 'shadeBrown'
-        this.shades.items.brown.uniforms.matcap.value = this.resources.items.matcapBrownTexture
-        this.items.brown = this.shades.items.brown
-
-        // Gray
-        this.shades.items.gray = new MatcapMaterial()
-        this.shades.items.gray.name = 'shadeGray'
-        this.shades.items.gray.uniforms.matcap.value = this.resources.items.matcapGrayTexture
-        this.items.gray = this.shades.items.gray
-
-        // Beige
-        this.shades.items.beige = new MatcapMaterial()
-        this.shades.items.beige.name = 'shadeBeige'
-        this.shades.items.beige.uniforms.matcap.value = this.resources.items.matcapBeigeTexture
-        this.items.beige = this.shades.items.beige
-
-        // Red
-        this.shades.items.red = new MatcapMaterial()
-        this.shades.items.red.name = 'shadeRed'
-        this.shades.items.red.uniforms.matcap.value = this.resources.items.matcapRedTexture
-        this.items.red = this.shades.items.red
-
-        // Black
-        this.shades.items.black = new MatcapMaterial()
-        this.shades.items.black.name = 'shadeBlack'
-        this.shades.items.black.uniforms.matcap.value = this.resources.items.matcapBlackTexture
-        this.items.black = this.shades.items.black
-
-        // Green emerald
-        this.shades.items.emeraldGreen = new MatcapMaterial()
-        this.shades.items.emeraldGreen.name = 'shadeEmeraldGreen'
-        this.shades.items.emeraldGreen.uniforms.matcap.value = this.resources.items.matcapEmeraldGreenTexture
-        this.items.emeraldGreen = this.shades.items.emeraldGreen
-
-        // Purple
-        this.shades.items.purple = new MatcapMaterial()
-        this.shades.items.purple.name = 'shadePurple'
-        this.shades.items.purple.uniforms.matcap.value = this.resources.items.matcapPurpleTexture
-        this.items.purple = this.shades.items.purple
-
-        // Blue
-        this.shades.items.blue = new MatcapMaterial()
-        this.shades.items.blue.name = 'shadeBlue'
-        this.shades.items.blue.uniforms.matcap.value = this.resources.items.matcapBlueTexture
-        this.items.blue = this.shades.items.blue
-
-        // Yellow
-        this.shades.items.yellow = new MatcapMaterial()
-        this.shades.items.yellow.name = 'shadeYellow'
-        this.shades.items.yellow.uniforms.matcap.value = this.resources.items.matcapYellowTexture
-        this.items.yellow = this.shades.items.yellow
-
-        // Metal
-        this.shades.items.metal = new MatcapMaterial()
-        this.shades.items.metal.name = 'shadeMetal'
-        this.shades.items.metal.uniforms.matcap.value = this.resources.items.matcapMetalTexture
-        this.items.metal = this.shades.items.metal
-
-        // // Gold
-        // this.shades.items.gold = new MatcapMaterial()
-        // this.shades.items.gold.name = 'shadeGold'
-        // this.shades.items.gold.uniforms.matcap.value = this.resources.items.matcapGoldTexture
-        // this.items.gold = this.shades.items.gold
+        for (const [matKey, resKey] of keys) {
+            const material = new MatcapMaterial()
+            material.name = `shade${matKey.charAt(0).toUpperCase()}${matKey.slice(1)}`
+            material.uniforms.matcap.value = getMatcap(resKey, matKey)
+            this.shades.items[matKey] = material
+            this.items[matKey] = material
+        }
 
         // Update materials uniforms
         this.shades.updateMaterials = () =>
@@ -182,6 +136,7 @@ export default class Materials
         this.items.floorShadow = new FloorShadowMaterial()
         this.items.floorShadow.depthWrite = false
         this.items.floorShadow.shadowColor = '#d04500'
+        this.items.floorShadow.uniforms.tShadow.value = createWhite1x1Texture()
         this.items.floorShadow.uniforms.uShadowColor.value = new THREE.Color(this.items.floorShadow.shadowColor)
         this.items.floorShadow.uniforms.uAlpha.value = 0
 

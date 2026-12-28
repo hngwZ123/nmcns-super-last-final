@@ -6,6 +6,10 @@ import {
     makeKeyHintTexture,
     makeKeyIconTexture,
 } from '../utils/canvasLabels'
+import {
+    createProceduralMatcapTexture,
+    isValidLoadedImage,
+} from '../utils/proceduralFallbacks'
 
 export default class Resources extends EventEmitter {
     constructor() {
@@ -110,10 +114,23 @@ export default class Resources extends EventEmitter {
             if (_data !== null) {
                 this.items[_resource.name] = _data
                 if (_resource.type === 'texture') {
-                    const texture = new THREE.Texture(_data)
-                    texture.needsUpdate = true
-                    this.items[`${_resource.name}Texture`] = texture
+                    if (isValidLoadedImage(_data)) {
+                        const texture = new THREE.Texture(_data)
+                        if (_resource.name.startsWith('matcap')) {
+                            texture.colorSpace = THREE.SRGBColorSpace
+                        }
+                        texture.needsUpdate = true
+                        this.items[`${_resource.name}Texture`] = texture
+                    } else if (_resource.name.startsWith('matcap')) {
+                        const key = _resource.name.replace(/^matcap/, '')
+                        const matcapKey = `${key.charAt(0).toLowerCase()}${key.slice(1)}`
+                        this.items[`${_resource.name}Texture`] = createProceduralMatcapTexture(matcapKey)
+                    }
                 }
+            } else if (_resource.type === 'texture' && _resource.name.startsWith('matcap')) {
+                const key = _resource.name.replace(/^matcap/, '')
+                const matcapKey = `${key.charAt(0).toLowerCase()}${key.slice(1)}`
+                this.items[`${_resource.name}Texture`] = createProceduralMatcapTexture(matcapKey)
             }
             this.trigger('progress', [this.loader.loaded / this.loader.toLoad])
         })

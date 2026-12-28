@@ -9,7 +9,6 @@ uniform sampler2D matcap;
 varying vec3 vViewPosition;
 
 // Custom start
-uniform mat3 normalMatrix;
 uniform float uIndirectDistanceAmplitude;
 uniform float uIndirectDistanceStrength;
 uniform float uIndirectDistancePower;
@@ -57,14 +56,15 @@ void main() {
     #include <normal_fragment_maps>
 
     vec3 viewDir = normalize( vViewPosition );
-    vec3 x = normalize( vec3( viewDir.z, 0.0, - viewDir.x ) );
+    vec3 x = vec3( viewDir.z, 0.0, - viewDir.x );
+    float xLen = length( x );
+    x = xLen > 1e-4 ? x / xLen : vec3( 1.0, 0.0, 0.0 );
     vec3 y = cross( viewDir, x );
     vec2 uv = vec2( dot( x, normal ), dot( y, normal ) ) * 0.495 + 0.5; // 0.495 to remove artifacts caused by undersized matcap disks
 
     #ifdef USE_MATCAP
 
         vec4 matcapColor = texture2D( matcap, uv );
-        // matcapColor = matcapTexelToLinear( matcapColor );
 
     #else
 
@@ -74,24 +74,22 @@ void main() {
 
     vec3 outgoingLight = diffuseColor.rgb * matcapColor.rgb;
 
-    // Custom start
-    float indirectDistanceStrength = clamp(1.0 - vWorldPosition.z / uIndirectDistanceAmplitude, 0.0, 1.0) * uIndirectDistanceStrength;
-    indirectDistanceStrength = pow(indirectDistanceStrength, uIndirectDistancePower);
+    // Custom start (guard pow() base & normalize() against NaN/black pixels on mobile GPUs)
+    float safeAmp = max(uIndirectDistanceAmplitude, 0.001);
+    float indirectDistanceStrength = clamp(1.0 - vWorldPosition.z / safeAmp, 0.0, 1.0) * uIndirectDistanceStrength;
+    indirectDistanceStrength = pow(max(indirectDistanceStrength, 0.0001), max(uIndirectDistancePower, 0.0001));
     indirectDistanceStrength = clamp(indirectDistanceStrength, 0.0, 1.0);
 
     vec3 worldNormal = inverseTransformDirection(vNormal, viewMatrix);
+    float wnLen = length(worldNormal);
+    worldNormal = wnLen > 1e-4 ? worldNormal / wnLen : vec3(0.0, 0.0, 1.0);
 
-    float indirectAngleStrength = dot(normalize(worldNormal), vec3(0.0, 0.0, - 1.0)) + uIndirectAngleOffset;
+    float indirectAngleStrength = dot(worldNormal, vec3(0.0, 0.0, - 1.0)) + uIndirectAngleOffset;
     indirectAngleStrength = clamp(indirectAngleStrength * uIndirectAngleStrength, 0.0, 1.0);
-    indirectAngleStrength = pow(indirectAngleStrength, uIndirectAnglePower);
+    indirectAngleStrength = pow(max(indirectAngleStrength, 0.0001), max(uIndirectAnglePower, 0.0001));
 
-    // vec3 uIndirectColor = vec3(208.0 / 255.0, 69.0 / 255.0, 0.0 / 255.0);
     float indirectStrength = indirectDistanceStrength * indirectAngleStrength;
-    // float indirectStrength = indirectAngleStrength;
 
-    // gl_FragColor = vec4(vec3(worldNormal), 1.0);
-    // gl_FragColor = vec4(outgoingLight, diffuseColor.a);
-    // gl_FragColor = vec4(vec3(indirectStrength), diffuseColor.a);
     gl_FragColor = vec4(mix(outgoingLight, uIndirectColor, indirectStrength), diffuseColor.a);
     // Custom end
 

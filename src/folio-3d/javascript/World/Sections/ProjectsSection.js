@@ -3,6 +3,7 @@ import Project from './Project.js'
 import gsap from 'gsap'
 import { makeProjectFloorTexture } from '../../../utils/canvasLabels'
 import { getProjectBoardImages } from '../../../utils/dataBridge'
+import { createFallbackBoardPlaneMesh } from '../../../utils/proceduralFallbacks'
 
 export default class ProjectsSection {
     constructor(_options) {
@@ -47,8 +48,15 @@ export default class ProjectsSection {
     setMeshes() {
         this.meshes = {}
 
-        this.meshes.boardPlane = this.resources.items.projectsBoardPlane.scene.children[0]
-        this.meshes.boardPlane.matrixAutoUpdate = false
+        const loadedPlane = this.resources.items.projectsBoardPlane?.scene?.children?.[0]
+        if (loadedPlane) {
+            this.meshes.boardPlane = loadedPlane
+            this.meshes.boardPlane.matrixAutoUpdate = false
+            this.meshes.boardPlaneIsFallback = false
+        } else {
+            this.meshes.boardPlane = createFallbackBoardPlaneMesh()
+            this.meshes.boardPlaneIsFallback = true
+        }
 
         const areaLabelTex = this.resources.items.areaOpenTexture
         this.meshes.areaLabel = new THREE.Mesh(

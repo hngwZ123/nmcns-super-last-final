@@ -376,16 +376,66 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
         </div>
       )}
 
-      {/* Collapsible Unified Bottom Control Dock */}
+      {/* Collapsible Unified Bottom Control Dock + Non-Overlapping Mobile Touch Controls */}
       {started && !hasOverlayOpen && (
         <div
-          className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 flex flex-col items-center px-3"
-          style={{ paddingBottom: 'max(0.85rem, env(safe-area-inset-bottom))' }}
+          className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 flex flex-col items-center gap-2 px-2.5 sm:px-3"
+          style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
         >
+          {isTouchViewport && (
+            <div className="flex w-full max-w-[820px] items-end justify-between px-1 sm:px-2">
+              <div className="pointer-events-auto grid grid-cols-3 gap-1.5">
+                <div />
+                <button
+                  type="button"
+                  aria-label="Tiến"
+                  {...touchBind('up')}
+                  className="flex h-11 w-11 touch-manipulation select-none items-center justify-center rounded-xl border border-[#F59E0B]/55 bg-[#140906]/92 text-[#FFF7ED] shadow-lg active:bg-[#F59E0B] active:text-[#120907]"
+                >
+                  <ChevronUp className="h-5 w-5" />
+                </button>
+                <div />
+                <button
+                  type="button"
+                  aria-label="Rẽ trái"
+                  {...touchBind('left')}
+                  className="flex h-11 w-11 touch-manipulation select-none items-center justify-center rounded-xl border border-[#F59E0B]/55 bg-[#140906]/92 text-[#FFF7ED] shadow-lg active:bg-[#F59E0B] active:text-[#120907]"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Lùi"
+                  {...touchBind('down')}
+                  className="flex h-11 w-11 touch-manipulation select-none items-center justify-center rounded-xl border border-[#F59E0B]/55 bg-[#140906]/92 text-[#FFF7ED] shadow-lg active:bg-[#F59E0B] active:text-[#120907]"
+                >
+                  <ChevronDown className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Rẽ phải"
+                  {...touchBind('right')}
+                  className="flex h-11 w-11 touch-manipulation select-none items-center justify-center rounded-xl border border-[#F59E0B]/55 bg-[#140906]/92 text-[#FFF7ED] shadow-lg active:bg-[#F59E0B] active:text-[#120907]"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Phanh"
+                {...touchBind('brake')}
+                className="pointer-events-auto touch-manipulation select-none rounded-xl border border-[#F59E0B]/65 bg-[#140906]/94 px-4 py-3 text-xs font-extrabold tracking-wide text-[#FDE68A] shadow-lg active:bg-[#F59E0B] active:text-[#120907]"
+              >
+                PHANH
+              </button>
+            </div>
+          )}
+
           <button
             type="button"
             onClick={() => setDockOpen((v) => !v)}
-            className="pointer-events-auto mb-1.5 inline-flex items-center gap-1 rounded-full border border-[#FFF7ED]/18 bg-[#140906]/90 px-3 py-1 text-[10.5px] font-semibold text-[#FDE68A] transition-colors hover:border-[#F59E0B] cursor-pointer"
+            className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-[#FFF7ED]/20 bg-[#140906]/92 px-3 py-1 text-[10.5px] font-semibold text-[#FDE68A] shadow-md transition-colors hover:border-[#F59E0B] cursor-pointer"
           >
             {dockOpen ? (
               <>
@@ -401,7 +451,10 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
           </button>
 
           {dockOpen && (
-            <div className="folio3d-enter pointer-events-auto flex w-full max-w-[820px] flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-[#F59E0B]/30 bg-[#140906]/92 px-3 py-2.5 shadow-2xl sm:gap-2 sm:px-4">
+            <nav
+              aria-label="Điều hướng khu vực 3D"
+              className="folio3d-enter pointer-events-auto flex w-full max-w-[820px] flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-[#F59E0B]/35 bg-[#140906]/94 px-2.5 py-2 shadow-2xl sm:gap-2 sm:px-4 sm:py-2.5"
+            >
               {(
                 [
                   { id: 'intro', label: 'Khởi đầu' },
@@ -414,10 +467,10 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => handleTeleport(item.id)}
-                  className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                  className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer sm:px-3 ${
                     zone === item.id
                       ? 'bg-[#F59E0B] text-[#120907]'
-                      : 'border border-[#FFF7ED]/15 bg-[#FFF7ED]/5 text-[#FFF7ED]/85 hover:border-[#F59E0B]/60 hover:text-[#FDE68A]'
+                      : 'border border-[#FFF7ED]/18 bg-[#FFF7ED]/5 text-[#FFF7ED]/90 hover:border-[#F59E0B]/60 hover:text-[#FDE68A]'
                   }`}
                 >
                   {item.label}
@@ -429,74 +482,19 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveModal('about')}
-                className="rounded-full border border-[#F59E0B]/35 bg-[#2A140C] px-3 py-1.5 text-[11px] font-semibold text-[#FDE68A] transition-colors hover:bg-[#3A1B10] cursor-pointer"
+                className="shrink-0 whitespace-nowrap rounded-full border border-[#F59E0B]/40 bg-[#2A140C] px-2.5 py-1.5 text-[11px] font-semibold text-[#FDE68A] transition-colors hover:bg-[#3A1B10] cursor-pointer sm:px-3"
               >
                 Xem hồ sơ
               </button>
               <button
                 type="button"
                 onClick={() => setActiveModal('conclusion')}
-                className="rounded-full border border-[#F59E0B]/35 bg-[#2A140C] px-3 py-1.5 text-[11px] font-semibold text-[#FDE68A] transition-colors hover:bg-[#3A1B10] cursor-pointer"
+                className="shrink-0 whitespace-nowrap rounded-full border border-[#F59E0B]/40 bg-[#2A140C] px-2.5 py-1.5 text-[11px] font-semibold text-[#FDE68A] transition-colors hover:bg-[#3A1B10] cursor-pointer sm:px-3"
               >
                 Tổng kết
               </button>
-            </div>
+            </nav>
           )}
-        </div>
-      )}
-
-      {/* Compact Mobile Touch Controls */}
-      {started && !hasOverlayOpen && isTouchViewport && (
-        <div
-          className={`pointer-events-none absolute right-0 left-0 z-20 flex items-end justify-between px-4 transition-[bottom] duration-200 ${
-            dockOpen ? 'bottom-40' : 'bottom-14'
-          }`}
-        >
-          <div className="pointer-events-auto grid grid-cols-3 gap-1.5">
-            <div />
-            <button
-              type="button"
-              aria-label="Tiến"
-              {...touchBind('up')}
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F59E0B]/45 bg-[#140906]/85 text-[#FFF7ED] active:bg-[#F59E0B] active:text-[#120907]"
-            >
-              <ChevronUp className="h-5 w-5" />
-            </button>
-            <div />
-            <button
-              type="button"
-              aria-label="Rẽ trái"
-              {...touchBind('left')}
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F59E0B]/45 bg-[#140906]/85 text-[#FFF7ED] active:bg-[#F59E0B] active:text-[#120907]"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              aria-label="Lùi"
-              {...touchBind('down')}
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F59E0B]/45 bg-[#140906]/85 text-[#FFF7ED] active:bg-[#F59E0B] active:text-[#120907]"
-            >
-              <ChevronDown className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              aria-label="Rẽ phải"
-              {...touchBind('right')}
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F59E0B]/45 bg-[#140906]/85 text-[#FFF7ED] active:bg-[#F59E0B] active:text-[#120907]"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
-
-          <button
-            type="button"
-            aria-label="Phanh"
-            {...touchBind('brake')}
-            className="pointer-events-auto rounded-xl border border-[#F59E0B]/55 bg-[#140906]/88 px-4 py-3 text-xs font-bold text-[#FDE68A] active:bg-[#F59E0B] active:text-[#120907]"
-          >
-            PHANH
-          </button>
         </div>
       )}
 

@@ -244,16 +244,26 @@ export default class Sounds
         this.engine.volume.max = 1
         this.engine.volume.master = 0
 
+        this.engine.loaded = false
         this.engine.sound = new Howl({
             src: ['/folio-3d/sounds/engines/1/low_off.mp3'],
-            loop: true
+            loop: true,
+            onload: () => {
+                this.engine.loaded = true
+                try { this.engine.sound.play() } catch {}
+            },
+            onloaderror: () => {
+                this.engine.loaded = false
+            },
+            onplayerror: () => {
+                this.engine.loaded = false
+            },
         })
-
-        try { this.engine.sound.play() } catch {}
 
         // Time tick
         this.time.on('tick', () =>
         {
+            if (!this.engine.loaded) return
             let progress = Math.abs(this.engine.speed) * this.engine.speedMultiplier + Math.max(this.engine.acceleration, 0) * this.engine.accelerationMultiplier
             progress = Math.min(Math.max(progress, 0), 1)
 
@@ -301,7 +311,15 @@ export default class Sounds
 
         for(const _sound of _options.sounds)
         {
-            const sound = new Howl({ src: [_sound] })
+            const sound = new Howl({
+                src: [_sound],
+                onloaderror: () => {
+                    sound._failed = true
+                },
+                onplayerror: () => {
+                    sound._failed = true
+                },
+            })
 
             item.sounds.push(sound)
         }
@@ -317,8 +335,11 @@ export default class Sounds
 
         if(item && time > item.lastTime + item.minDelta && (item.velocityMin === 0 || velocity > item.velocityMin))
         {
+            const available = item.sounds.filter((s) => !s._failed && s.state() === 'loaded')
+            if (available.length === 0) return
+
             // Find random sound
-            const sound = item.sounds[Math.floor(Math.random() * item.sounds.length)]
+            const sound = available[Math.floor(Math.random() * available.length)]
 
             // Update volume
             let volume = Math.min(Math.max((velocity - item.velocityMin) * item.velocityMultiplier, item.volumeMin), item.volumeMax)
@@ -330,7 +351,7 @@ export default class Sounds
             sound.rate(item.rateMin + Math.random() * rateAmplitude)
 
             // Play
-            sound.play()
+            try { sound.play() } catch {}
 
             // Save last play time
             item.lastTime = time

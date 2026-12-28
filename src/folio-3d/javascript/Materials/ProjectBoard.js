@@ -7,8 +7,8 @@ export default function()
 {
     const uniforms = {
         uTexture: { value: null },
-        uTextureAlpha: { value: null },
-        uColor: { value: null }
+        uTextureAlpha: { value: 0.0 },
+        uColor: { value: new THREE.Color('#6e4733') }
     }
 
     const material = new THREE.ShaderMaterial({
