@@ -44,6 +44,7 @@ const CORE_MINIMAP_MARKERS: MinimapMarker[] = [
   { id: 'ulis-shield', label: 'Khiên ULIS', x: 0, y: -30, color: '#3b82f6' },
   { id: 'i-love-ulis', label: 'I ❤️ ULIS', x: -9, y: -39, color: '#f43f5e' },
   { id: 'bowling', label: 'Bowling', x: -42, y: -30, color: '#fb923c' },
+  { id: 'thap-rua', label: 'Tháp Rùa 🇻🇳', x: -10.5, y: -52.5, color: '#da251d' },
 ];
 
 const ZONE_LABELS: Record<ZoneKey, string> = {
@@ -57,7 +58,7 @@ const ZONE_LABELS: Record<ZoneKey, string> = {
 const MINIMAP_BOUNDS = {
   minX: -58,
   maxX: 26,
-  minY: -60,
+  minY: -86,
   maxY: 6,
 };
 
@@ -109,9 +110,10 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
   const [evidenceIndex, setEvidenceIndex] = useState(0);
   const [showPdfPreview, setShowPdfPreview] = useState(false);
   const [activeModal, setActiveModal] = useState<'about' | 'conclusion' | null>(null);
+  const [socialPrompt, setSocialPrompt] = useState<{ label: string; url: string } | null>(null);
   const [hud, setHud] = useState<HudTelemetry>({
     carX: 0,
-    carY: -1.5,
+    carY: -0.6,
     carAngle: -Math.PI * 0.5,
   });
 
@@ -249,11 +251,18 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
             if (cancelled) return;
             window.location.href = `mailto:${EMAIL}`;
           },
+          onOpenSocial: (payload: { label: string; url: string }) => {
+            if (cancelled) return;
+            setSocialPrompt(payload);
+          },
           onExit: () => {
             if (!cancelled) callbacksRef.current.onExit();
           },
           onHudUpdate: (nextHud: HudTelemetry) => {
             if (!cancelled) setHud(nextHud);
+          },
+          onMuteChange: (nextMuted: boolean) => {
+            if (!cancelled) setMuted(nextMuted);
           },
         },
       });
@@ -277,6 +286,7 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
     if (!ready) return;
     setStarted(true);
     appRef.current?.startExperience();
+    appRef.current?.playUiSound();
     appRef.current?.setPaused(false);
   }, [ready]);
 
@@ -286,6 +296,7 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
   }, [muted]);
 
   const handleReset = useCallback(() => {
+    appRef.current?.playUiSound();
     appRef.current?.resetCar();
   }, []);
 
@@ -294,6 +305,7 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
   }, []);
 
   const handleTeleport = useCallback((target: ZoneKey) => {
+    appRef.current?.playUiSound();
     setZone(target);
     appRef.current?.teleportTo(target);
   }, []);
@@ -627,14 +639,20 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
 
               <button
                 type="button"
-                onClick={() => setActiveModal('about')}
+                onClick={() => {
+                  appRef.current?.playUiSound();
+                  setActiveModal('about');
+                }}
                 className="shrink-0 whitespace-nowrap rounded-full border border-[#F59E0B]/40 bg-[#2A140C] px-2.5 py-1.5 text-[11px] font-semibold text-[#FDE68A] transition-colors hover:bg-[#3A1B10] cursor-pointer sm:px-3"
               >
                 Xem hồ sơ
               </button>
               <button
                 type="button"
-                onClick={() => setActiveModal('conclusion')}
+                onClick={() => {
+                  appRef.current?.playUiSound();
+                  setActiveModal('conclusion');
+                }}
                 className="shrink-0 whitespace-nowrap rounded-full border border-[#F59E0B]/40 bg-[#2A140C] px-2.5 py-1.5 text-[11px] font-semibold text-[#FDE68A] transition-colors hover:bg-[#3A1B10] cursor-pointer sm:px-3"
               >
                 Tổng kết
@@ -933,6 +951,55 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+      {/* Social External Link Banner (Facebook / Instagram) */}
+      {socialPrompt && (
+        <div
+          className="absolute bottom-24 left-1/2 z-40 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl border border-[#F59E0B]/55 bg-[#140906]/95 p-4 text-[#FFF7ED] shadow-2xl"
+          role="dialog"
+          aria-label={socialPrompt.label}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#F59E0B]">
+                Liên kết mạng xã hội
+              </p>
+              <p className="mt-0.5 truncate text-sm font-bold text-[#FFF7ED]">
+                {socialPrompt.label}
+              </p>
+              <p className="mt-0.5 truncate font-mono text-[11px] text-[#FDE68A]/85">
+                {socialPrompt.url}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSocialPrompt(null)}
+              aria-label="Đóng thông báo liên kết"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#FFF7ED]/20 text-[#FFF7ED] hover:border-[#F59E0B] cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <a
+              href={socialPrompt.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setSocialPrompt(null)}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#F59E0B] px-4 py-2 text-xs font-bold text-[#120907] hover:bg-[#FBBF24]"
+            >
+              <span>Mở liên kết</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <button
+              type="button"
+              onClick={() => setSocialPrompt(null)}
+              className="rounded-full border border-[#FFF7ED]/20 px-4 py-2 text-xs font-semibold text-[#FFF7ED] hover:border-[#F59E0B] cursor-pointer"
+            >
+              Đóng
+            </button>
           </div>
         </div>
       )}

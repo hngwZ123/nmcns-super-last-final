@@ -6,4 +6,5 @@ void main()
 {
     vec4 backgroundColor = texture2D(tBackground, vUv);
     gl_FragColor = backgroundColor;
+    #include <colorspace_fragment>
 }

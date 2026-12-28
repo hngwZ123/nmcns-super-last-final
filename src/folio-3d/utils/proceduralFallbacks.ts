@@ -11,20 +11,21 @@ interface MatcapSpec {
 }
 
 const MATCAP_SPECS: Record<string, MatcapSpec> = {
-  beige:        { base: '#e5d3bc', shadow: '#9c8369', highlight: '#fff8ef', rim: '#f59e0b', spec: 0.22, shininess: 16, rimStr: 0.16 },
-  black:        { base: '#2b2220', shadow: '#120b09', highlight: '#6e5c56', rim: '#d97706', spec: 0.32, shininess: 22, rimStr: 0.22 },
-  blue:         { base: '#3b82c4', shadow: '#1e3a5f', highlight: '#93c5fd', rim: '#fdba74', spec: 0.26, shininess: 18, rimStr: 0.16 },
-  brown:        { base: '#8c5332', shadow: '#4a2614', highlight: '#d69e74', rim: '#f59e0b', spec: 0.18, shininess: 12, rimStr: 0.18 },
-  emeraldGreen: { base: '#2f9e73', shadow: '#15523c', highlight: '#7ee2ba', rim: '#fde68a', spec: 0.25, shininess: 18, rimStr: 0.15 },
-  gold:         { base: '#e6a825', shadow: '#80520b', highlight: '#fff0a6', rim: '#fef3c7', spec: 0.65, shininess: 28, rimStr: 0.25 },
-  gray:         { base: '#9e9792', shadow: '#4f4843', highlight: '#e5e0dc', rim: '#f59e0b', spec: 0.22, shininess: 16, rimStr: 0.14 },
-  green:        { base: '#5ea856', shadow: '#2d5c28', highlight: '#b8e8b0', rim: '#fde68a', spec: 0.20, shininess: 14, rimStr: 0.15 },
-  metal:        { base: '#b8bcc2', shadow: '#50555e', highlight: '#ffffff', rim: '#fbbf24', spec: 0.72, shininess: 32, rimStr: 0.24 },
-  orange:       { base: '#f07c2b', shadow: '#9c360b', highlight: '#ffd4a1', rim: '#fde68a', spec: 0.30, shininess: 18, rimStr: 0.22 },
-  purple:       { base: '#8a5ec9', shadow: '#472870', highlight: '#d5b8ff', rim: '#fbbf24', spec: 0.26, shininess: 18, rimStr: 0.15 },
-  red:          { base: '#d94538', shadow: '#781a14', highlight: '#ff9e94', rim: '#fde68a', spec: 0.28, shininess: 20, rimStr: 0.18 },
-  white:        { base: '#f5ede4', shadow: '#a89585', highlight: '#ffffff', rim: '#fbbf24', spec: 0.24, shininess: 16, rimStr: 0.16 },
-  yellow:       { base: '#f5c238', shadow: '#a66f0c', highlight: '#fff5b8', rim: '#fff7ed', spec: 0.28, shininess: 20, rimStr: 0.18 },
+  beige:        { base: '#e8d0b5', shadow: '#b99776', highlight: '#f7ece0', rim: '#f5dec2', spec: 0.12, shininess: 12, rimStr: 0.10 },
+  black:        { base: '#4c4440', shadow: '#2d2623', highlight: '#7a6f6a', rim: '#d99a6c', spec: 0.18, shininess: 16, rimStr: 0.12 },
+  blue:         { base: '#4a90d9', shadow: '#26538a', highlight: '#a8d1ff', rim: '#ffe4c4', spec: 0.20, shininess: 16, rimStr: 0.12 },
+  brown:        { base: '#c79871', shadow: '#966844', highlight: '#e3be9e', rim: '#f2d9bf', spec: 0.12, shininess: 10, rimStr: 0.12 },
+  emeraldGreen: { base: '#3cb882', shadow: '#1f704e', highlight: '#9ef0c8', rim: '#fef0b8', spec: 0.20, shininess: 16, rimStr: 0.12 },
+  gold:         { base: '#eab33b', shadow: '#a66f14', highlight: '#fff0b3', rim: '#fff4df', spec: 0.48, shininess: 24, rimStr: 0.16 },
+  gray:         { base: '#b5afa9', shadow: '#7d756f', highlight: '#e3deda', rim: '#f5dec2', spec: 0.14, shininess: 14, rimStr: 0.10 },
+  green:        { base: '#d9df72', shadow: '#aab34c', highlight: '#edf1a6', rim: '#f5e4aa', spec: 0.10, shininess: 10, rimStr: 0.10 },
+  treeGreen:    { base: '#d9df72', shadow: '#a3ad45', highlight: '#eff2ac', rim: '#f5e4aa', spec: 0.08, shininess: 8, rimStr: 0.10 },
+  metal:        { base: '#cfd4db', shadow: '#7c828d', highlight: '#f2f4f7', rim: '#f5dfc7', spec: 0.55, shininess: 28, rimStr: 0.18 },
+  orange:       { base: '#f09a5b', shadow: '#c46c31', highlight: '#fad0a7', rim: '#fce3c7', spec: 0.12, shininess: 10, rimStr: 0.12 },
+  purple:       { base: '#9e76cf', shadow: '#654094', highlight: '#d8c2f5', rim: '#f5dec2', spec: 0.20, shininess: 16, rimStr: 0.12 },
+  red:          { base: '#ea7c6a', shadow: '#b34b3b', highlight: '#f7b9ad', rim: '#f5dec2', spec: 0.16, shininess: 12, rimStr: 0.12 },
+  white:        { base: '#f2ebe3', shadow: '#c9b7a7', highlight: '#faf6f2', rim: '#f5dfc7', spec: 0.08, shininess: 8, rimStr: 0.08 },
+  yellow:       { base: '#f5d45b', shadow: '#c49123', highlight: '#fff3ba', rim: '#fff5d9', spec: 0.18, shininess: 14, rimStr: 0.12 },
 };
 
 function clamp01(v: number): number {

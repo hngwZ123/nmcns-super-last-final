@@ -18,5 +18,6 @@ void main()
     alpha *= progress;
 
     gl_FragColor = vec4(uColor, alpha);
+    #include <colorspace_fragment>
     // gl_FragColor = vec4(vec3(progress), 1.0);
 }

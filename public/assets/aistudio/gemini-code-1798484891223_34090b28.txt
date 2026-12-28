@@ -1,0 +1,19 @@
+Please apply these 3 additional fixes to my fork of the original Bruno Simon 3D portfolio codebase:
+
+1. **Fix Overlapping Floor Navigation Text (Image 1)**
+   - The white floor text line (`← SÂN CHƠI & BOWLING | GIỚI THIỆU · THÁP RÙA   DỰ ÁN (TUẦN 01–07) →`) is currently overlapped and partially hidden by the white stepping-stone tiles near the car.
+   - Move this entire floor text line slightly **up/forward in front of the spawn point** (clear of the stepping-stone path tiles) so the full text is 100% unobstructed, properly aligned, and easy to read from the default camera angle.
+
+2. **Replace Procedural Turtle Tower (Tháp Rùa) with Real 3D Model (Image 2)**
+   - The current procedural/primitive Tháp Rùa mesh looks low-quality and inaccurate.
+   - Remove the current hand-built primitive tower and load/embed the actual 3D model from this Google Drive folder instead:
+     `https://drive.google.com/drive/folders/1h9yWhbOwILcPGgLsqhHMAf8vXinXy8qR?usp=drive_link`
+     *(If you cannot access the Drive link directly, let me know the exact local path under `public/` or `static/models/` where I should place the `.glb`/`.gltf` file, and wire up the `GLTFLoader` code for it right now.)*
+   - Properly scale, rotate, and ground the imported 3D model cleanly on the island base, adjust its materials/shading to blend harmoniously with the soft pastel matte lighting of the scene (no blown-out highlights or harsh shadows), and make sure it does not clip into the red map pin or the Vietnam flag.
+
+3. **Restore All Original Sound Effects**
+   - Restore the complete original audio system (`Sounds.js` / Howler.js or the original audio manager and all sound assets) directly from the open-source Bruno Simon codebase.
+   - Bring back all interactive sounds: car engine (idle/acceleration/pitch variation), horn, wheel/chassis collisions, bowling pin hits, brick/box hits, UI/button sounds, and ambient sound effects.
+   - Ensure audio unlocks cleanly on the first user interaction (click/keydown/touch) to comply with browser autoplay policies, and ensure the mute/unmute button in the UI properly controls the restored audio.
+
+After making the changes, list the exact files modified and confirm where the `.glb`/`.gltf` tower model and sound files are loaded from.

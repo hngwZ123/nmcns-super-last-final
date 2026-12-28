@@ -312,8 +312,12 @@ export default class Car
                 this.physics.car.jump(false, 150)
                 this.klaxon.lastTime = this.time.elapsed
             }
-            webAudioSynth.playHorn()
-            this.sounds.play(Math.random() < 0.002 ? 'carHorn2' : 'carHorn1')
+            this.sounds.unlock?.()
+            const played = this.sounds.play(Math.random() < 0.002 ? 'carHorn2' : 'carHorn1')
+            if(!played)
+            {
+                webAudioSynth.playHorn()
+            }
         }
 
         window.addEventListener('keydown', (_event) =>

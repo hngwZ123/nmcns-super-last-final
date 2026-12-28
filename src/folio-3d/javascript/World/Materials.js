@@ -52,10 +52,10 @@ export default class Materials
         this.shades.uniforms = {
             uRevealProgress: 1,
             uIndirectDistanceAmplitude: 1.75,
-            uIndirectDistanceStrength: 0.5,
+            uIndirectDistanceStrength: 0.38,
             uIndirectDistancePower: 2.0,
-            uIndirectAngleStrength: 1.5,
-            uIndirectAngleOffset: 0.6,
+            uIndirectAngleStrength: 1.4,
+            uIndirectAngleOffset: 0.58,
             uIndirectAnglePower: 1.0,
             uIndirectColor: null
         }
@@ -74,6 +74,7 @@ export default class Materials
             ['white', 'matcapWhiteTexture'],
             ['orange', 'matcapOrangeTexture'],
             ['green', 'matcapGreenTexture'],
+            ['treeGreen', 'matcapTreeGreenTexture'],
             ['brown', 'matcapBrownTexture'],
             ['gray', 'matcapGrayTexture'],
             ['beige', 'matcapBeigeTexture'],

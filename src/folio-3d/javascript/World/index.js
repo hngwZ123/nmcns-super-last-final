@@ -101,10 +101,10 @@ export default class World {
     teleportTo(zoneName) {
         if (!this.physics?.car?.chassis?.body) return
         const targets = {
-            intro: { x: 0, y: -1.5, z: 2.0, rotZ: -Math.PI * 0.5 },
+            intro: { x: 0, y: -0.6, z: 2.0, rotZ: -Math.PI * 0.5 },
             crossroads: { x: 0, y: -27, z: 2.0, rotZ: -Math.PI * 0.5 },
             projects: { x: 30, y: -32.2, z: 2.0, rotZ: 0 },
-            information: { x: 1.4, y: -56.2, z: 2.0, rotZ: -Math.PI * 0.5 },
+            information: { x: -1.6, y: -62.4, z: 2.0, rotZ: -Math.PI * 0.35 },
             playground: { x: -34, y: -34, z: 2.0, rotZ: Math.PI },
         }
         const t = targets[zoneName] || targets.intro
@@ -139,10 +139,10 @@ export default class World {
                 gsap.to(this.shadows, { alpha: 0.5, duration: 0.8 })
             }
 
-            // Drop car cleanly onto the spawn pad with headlights already aligned
+            // Drop car cleanly onto the spawn pad facing TUẤN HƯNG directly ahead
             if (this.physics?.car?.chassis?.body) {
                 this.physics.car.chassis.body.sleep()
-                this.physics.car.chassis.body.position.set(0, -1.2, 1.6)
+                this.physics.car.chassis.body.position.set(0, -0.6, 1.6)
                 window.setTimeout(() => {
                     if (!this.signal?.aborted && this.physics?.car?.chassis?.body) {
                         this.physics.car.chassis.body.wakeUp()
@@ -183,6 +183,7 @@ export default class World {
             debug: this.debug,
             time: this.time,
             signal: this.signal,
+            onMuteChange: this.callbacks.onMuteChange,
         })
     }
 
@@ -261,8 +262,10 @@ export default class World {
         this.tiles = new Tiles({
             resources: this.resources,
             objects: this.objects,
+            materials: this.materials,
             debug: this.debug,
         })
+        this.container.add(this.tiles.container)
     }
 
     setWalls() {
@@ -311,6 +314,7 @@ export default class World {
             config: this.config,
             time: this.time,
             resources: this.resources,
+            materials: this.materials,
             camera: this.camera,
             passes: this.passes,
             objects: this.objects,
@@ -336,19 +340,19 @@ export default class World {
             }
         }
 
-        // Intro (TUẤN HƯNG / ULIS-VNU crashable blocks)
+        // Intro (TUẤN HƯNG / SINH VIÊN crashable matcap 3D letters)
         safeSection('intro', () => new IntroSection({ ...options, x: 0, y: 0 }))
 
-        // Crossroads
+        // Crossroads (ULIS statues + signposts)
         safeSection('crossroads', () => new CrossroadsSection({ ...options, x: 0, y: -30 }))
 
         // Projects (7 real weekly assignments from SEED_ZINE)
         safeSection('projects', () => new ProjectsSection({ ...options, x: 30, y: -30 }))
 
-        // Information (Giới thiệu + Portrait + Tổng kết + Email + Exit pad)
-        safeSection('information', () => new InformationSection({ ...options, x: 1.2, y: -55 }))
+        // Information (spacious plaza with Tháp Rùa, Vietnam flag, portrait, bio, 3D clay socials & conclusion)
+        safeSection('information', () => new InformationSection({ ...options, x: 0, y: -64 }))
 
-        // Playground (Brick walls + Bowling alley)
+        // Playground (Brick walls + Bowling alley + wooden ramps & goalpost)
         safeSection('playground', () => new PlaygroundSection({ ...options, x: -38, y: -34 }))
     }
 
@@ -386,8 +390,11 @@ export default class World {
     }
 
     destroy() {
+        this.sections?.intro?.destroy?.()
         this.sections?.crossroads?.destroy?.()
+        this.sections?.information?.destroy?.()
         this.sections?.playground?.destroy?.()
+        this.tiles?.destroy?.()
         webAudioSynth.dispose()
         this.sounds?.destroy()
         this.controls?.destroy()

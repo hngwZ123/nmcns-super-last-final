@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 import Sizes from './Utils/Sizes.js'
@@ -58,7 +59,9 @@ export default class Application {
             powerPreference: 'high-performance',
         })
         this.renderer.outputColorSpace = THREE.SRGBColorSpace
-        this.renderer.setClearColor('#1c0d08', 1)
+        this.renderer.toneMapping = THREE.NoToneMapping
+        this.renderer.toneMappingExposure = 1.0
+        this.renderer.setClearColor('#f5883c', 1)
         this.renderer.setPixelRatio(
             this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2),
         )
@@ -104,34 +107,36 @@ export default class Application {
             console.warn('[Folio3D] RoomEnvironment init skipped, using direct lights:', err)
         }
 
-        // Studio lights harmonized with the warm orange/terracotta world
-        // Ensures PBR MeshStandardMaterial sculptures stay bright on mobile/Vercel
-        this.ambientLight = new THREE.AmbientLight(0xfff1dc, 0.72)
+        // Balanced soft pastel daylight rig (prevents pure-white blowout on PBR meshes)
+        this.scene.environmentIntensity = 0.28
+
+        this.ambientLight = new THREE.AmbientLight(0xfff5eb, 0.26)
         this.scene.add(this.ambientLight)
 
-        this.hemiLight = new THREE.HemisphereLight(0xffe7c2, 0xb85224, 1.15)
+        this.hemiLight = new THREE.HemisphereLight(0xfff9f2, 0xe89b60, 0.72)
         this.scene.add(this.hemiLight)
 
-        this.keyLight = new THREE.DirectionalLight(0xfff5e4, 1.85)
-        this.keyLight.position.set(24, -48, 36)
-        this.keyLight.target.position.set(0, -30, 0)
+        this.keyLight = new THREE.DirectionalLight(0xfff7ec, 0.96)
+        this.keyLight.position.set(22, -46, 38)
+        this.keyLight.target.position.set(0, -35, 0)
         this.keyLight.castShadow = !this.isSoftwareGl
         if (this.keyLight.castShadow) {
             this.keyLight.shadow.mapSize.set(1024, 1024)
-            this.keyLight.shadow.camera.left = -40
-            this.keyLight.shadow.camera.right = 40
-            this.keyLight.shadow.camera.top = 40
-            this.keyLight.shadow.camera.bottom = -40
+            this.keyLight.shadow.camera.left = -52
+            this.keyLight.shadow.camera.right = 52
+            this.keyLight.shadow.camera.top = 52
+            this.keyLight.shadow.camera.bottom = -52
             this.keyLight.shadow.camera.near = 5
-            this.keyLight.shadow.camera.far = 120
+            this.keyLight.shadow.camera.far = 140
             this.keyLight.shadow.bias = -0.0005
             this.keyLight.shadow.normalBias = 0.03
+            this.keyLight.shadow.radius = 3
         }
         this.scene.add(this.keyLight)
         this.scene.add(this.keyLight.target)
 
-        this.rimLight = new THREE.DirectionalLight(0xffb36b, 0.75)
-        this.rimLight.position.set(-22, -16, 20)
+        this.rimLight = new THREE.DirectionalLight(0xffdfb8, 0.28)
+        this.rimLight.position.set(-22, -16, 22)
         this.scene.add(this.rimLight)
     }
 
@@ -173,7 +178,7 @@ export default class Application {
             this.passes.renderPass = new RenderPass(this.scene, this.camera.instance)
 
             this.passes.horizontalBlurPass = new ShaderPass(BlurPass)
-            this.passes.horizontalBlurPass.strength = this.config.touch ? 0 : 0.65
+            this.passes.horizontalBlurPass.strength = this.config.touch ? 0 : 0.35
             this.passes.horizontalBlurPass.material.uniforms.uResolution.value = new THREE.Vector2(
                 this.sizes.viewport.width,
                 this.sizes.viewport.height,
@@ -184,7 +189,7 @@ export default class Application {
             )
 
             this.passes.verticalBlurPass = new ShaderPass(BlurPass)
-            this.passes.verticalBlurPass.strength = this.config.touch ? 0 : 0.65
+            this.passes.verticalBlurPass.strength = this.config.touch ? 0 : 0.35
             this.passes.verticalBlurPass.material.uniforms.uResolution.value = new THREE.Vector2(
                 this.sizes.viewport.width,
                 this.sizes.viewport.height,
@@ -194,19 +199,23 @@ export default class Application {
                 this.passes.verticalBlurPass.strength,
             )
 
-            // Warm amber-gold glow pass harmonizing with Fire / 35mm concept
+            // Soft subtle pastel pink-peach glow matching original palette (linear before OutputPass)
             this.passes.glowsPass = new ShaderPass(GlowsPass)
-            this.passes.glowsPass.color = '#ffbe82'
+            this.passes.glowsPass.color = '#ffcfe0'
             this.passes.glowsPass.material.uniforms.uPosition.value = new THREE.Vector2(0, 0.25)
-            this.passes.glowsPass.material.uniforms.uRadius.value = 0.72
+            this.passes.glowsPass.material.uniforms.uRadius.value = 0.68
             this.passes.glowsPass.material.uniforms.uColor.value = new THREE.Color(this.passes.glowsPass.color)
-            this.passes.glowsPass.material.uniforms.uColor.value.convertLinearToSRGB()
-            this.passes.glowsPass.material.uniforms.uAlpha.value = 0.35
+            this.passes.glowsPass.material.uniforms.uAlpha.value = 0.26
+
+            // OutputPass converts linear HDR EffectComposer buffer -> sRGB exactly once
+            // so Matcap car/pins/trees/letters match the soft matte pastel original!
+            this.passes.outputPass = new OutputPass()
 
             this.passes.composer.addPass(this.passes.renderPass)
             this.passes.composer.addPass(this.passes.horizontalBlurPass)
             this.passes.composer.addPass(this.passes.verticalBlurPass)
             this.passes.composer.addPass(this.passes.glowsPass)
+            this.passes.composer.addPass(this.passes.outputPass)
 
             let composerFailed = false
             this.time.on('tick', () => {
@@ -266,6 +275,7 @@ export default class Application {
     }
 
     startExperience() {
+        this.world?.sounds?.unlock?.()
         this.world?.start()
     }
 
@@ -278,7 +288,16 @@ export default class Application {
     }
 
     triggerHorn() {
+        this.world?.sounds?.unlock?.()
         this.world?.triggerHorn?.()
+    }
+
+    playUiSound() {
+        this.world?.sounds?.unlock?.()
+        const played = this.world?.sounds?.play?.('uiArea', 1)
+        if (!played) {
+            webAudioSynth.playUiClick()
+        }
     }
 
     setPaused(paused) {
@@ -288,6 +307,9 @@ export default class Application {
     toggleMute() {
         const nextMuted = this.world?.sounds?.toggleMute?.() ?? false
         webAudioSynth.setMuted(nextMuted)
+        if (!nextMuted) {
+            this.world?.sounds?.unlock?.()
+        }
         return nextMuted
     }
 

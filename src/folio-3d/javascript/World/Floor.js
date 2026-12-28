@@ -9,37 +9,39 @@ export default class Floor {
 
         this.geometry = new THREE.PlaneGeometry(2, 2, 10, 10)
 
-        // Light Fire / 35mm warm reskin: deep burnt ember -> warm amber gold
+        // Soft warm pastel apricot-peach gradient matching the original 3D world
         this.colors = {
-            topLeft: '#a83c17',
-            topRight: '#cc561e',
-            bottomRight: '#ef9a47',
-            bottomLeft: '#bf4b1b',
+            topLeft: '#f5883c',
+            topRight: '#ff9043',
+            bottomRight: '#fccf92',
+            bottomLeft: '#f5aa58',
         }
 
         this.material = new FloorMaterial()
 
-        this.updateMaterial = () => {
-            const topLeft = new THREE.Color(this.colors.topLeft)
-            const topRight = new THREE.Color(this.colors.topRight)
-            const bottomRight = new THREE.Color(this.colors.bottomRight)
-            const bottomLeft = new THREE.Color(this.colors.bottomLeft)
+        const hexToBytes = (hex) => {
+            const n = parseInt(hex.replace('#', ''), 16)
+            return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+        }
 
-            topLeft.convertLinearToSRGB()
-            topRight.convertLinearToSRGB()
-            bottomRight.convertLinearToSRGB()
-            bottomLeft.convertLinearToSRGB()
+        this.updateMaterial = () => {
+            const tl = hexToBytes(this.colors.topLeft)
+            const tr = hexToBytes(this.colors.topRight)
+            const br = hexToBytes(this.colors.bottomRight)
+            const bl = hexToBytes(this.colors.bottomLeft)
 
             const data = new Uint8Array([
-                Math.round(bottomLeft.r * 255), Math.round(bottomLeft.g * 255), Math.round(bottomLeft.b * 255), 255,
-                Math.round(bottomRight.r * 255), Math.round(bottomRight.g * 255), Math.round(bottomRight.b * 255), 255,
-                Math.round(topLeft.r * 255), Math.round(topLeft.g * 255), Math.round(topLeft.b * 255), 255,
-                Math.round(topRight.r * 255), Math.round(topRight.g * 255), Math.round(topRight.b * 255), 255,
+                bl[0], bl[1], bl[2], 255,
+                br[0], br[1], br[2], 255,
+                tl[0], tl[1], tl[2], 255,
+                tr[0], tr[1], tr[2], 255,
             ])
 
             const prev = this.backgroundTexture
-            this.backgroundTexture = new THREE.DataTexture(data, 2, 2)
+            this.backgroundTexture = new THREE.DataTexture(data, 2, 2, THREE.RGBAFormat)
+            this.backgroundTexture.colorSpace = THREE.SRGBColorSpace
             this.backgroundTexture.magFilter = THREE.LinearFilter
+            this.backgroundTexture.minFilter = THREE.LinearFilter
             this.backgroundTexture.needsUpdate = true
             this.material.uniforms.tBackground.value = this.backgroundTexture
             prev?.dispose?.()

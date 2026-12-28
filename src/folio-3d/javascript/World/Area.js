@@ -68,8 +68,8 @@ export default class Area extends EventEmitter {
             0.25,
         )
         this.floorBorder.material = new AreaFloorBordereMaterial()
-        this.floorBorder.material.uniforms.uColor.value = new THREE.Color('#fde68a')
-        this.floorBorder.material.uniforms.uAlpha.value = 0.55
+        this.floorBorder.material.uniforms.uColor.value = new THREE.Color('#fff2e2')
+        this.floorBorder.material.uniforms.uAlpha.value = 0.58
         this.floorBorder.material.uniforms.uLoadProgress.value = 1
         this.floorBorder.material.uniforms.uProgress.value = 1
 

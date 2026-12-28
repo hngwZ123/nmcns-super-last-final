@@ -1,0 +1,38 @@
+You have access to the original open-source Bruno Simon 3D portfolio codebase in this workspace. My customized fork currently diverges badly from the original aesthetic, lighting, materials, layout, and 3D text quality.
+
+Please compare my current version against the original source code and fix all 6 issues below so the scene visually matches the soft, cohesive, pastel matte style of the original:
+
+1. **Overall Color Palette, Lighting & Shading (Match Original)**
+   - The overall scene looks too saturated, harsh, high-contrast, and overexposed compared to the original.
+   - Restore the original's soft, warm pastel clay/matte aesthetic: revert/match the original matcap textures, hemisphere/directional lighting, exposure, color space, `toneMapping`, and shadow softness.
+   - Remove excessive white bloom/emissive glow and harsh dark contrast across the floor, trees, fences, and pedestals. Specifically:
+     - Ground: soft warm pastel apricot/terracotta orange (not harsh reddish-orange).
+     - Trees: muted soft pastel yellow-green/chartreuse foliage (not neon yellow).
+     - Fences: muted warm beige/tan-brown (not overly bright orange-cream).
+     - Pedestals & rocks: soft matte off-white / warm light gray with subtle shaded faces (never blinding pure `#FFFFFF`).
+
+2. **Car & Bowling Pins Colors (Fix dark/mismatched colors)**
+   - Currently, the car is dark maroon/crimson with harsh pure-black tires and dark bumpers, while the bowling pins look grayish/muddy with harsh dark-red stripes.
+   - Match the original colors and shading:
+     - Car body: soft matte pastel coral/salmon-red (warm, slightly desaturated clay-like red).
+     - Tires & trim: soft warm dark-charcoal/gray (not pure `#000000`) with muted light-gray wheel hubs.
+     - Bowling pins: bright, clean, soft matte creamy-white with gentle muted coral-red stripes and soft ambient occlusion shadows.
+
+3. **Social Icons: Fix Flipped Orientation & Convert to 3D Clay Statues**
+   - Currently, the Facebook and Instagram icons are flat 2D circular gradient badges mounted on overly bright white blocks, and the Facebook `f` icon is horizontally flipped/mirrored.
+   - Fix the orientation so all icons and logos face the camera/floor labels correctly (no horizontal mirroring or backward rotation).
+   - Replace the flat 2D colored disc badges with **3D low-poly statue/sculpted models** styled exactly like the original social icons (Twitter bird, GitHub, LinkedIn, Mailbox): use the **same monochrome warm terracotta/peach/ochre matte material** matching the environment aesthetic, mounted on clean matte light-gray beveled pedestals.
+
+4. **De-clutter Layout & Add Breathing Room (Match Original Spacing)**
+   - Right now, objects in the hub/intro area are cramped and overlapping: the social icon pedestals overlap/collide with the car and the black info board ("Nguyễn Tuấn Hưng..."), and the Hanoi Turtle Tower (Tháp Rùa) + red pin + Vietnam flag crowds right against the portrait card, info board, and ULIS statue.
+   - Reposition every zone with generous open ground space between them—zero overlapping meshes, zero colliding bounding boxes, and clear clearance from the bottom UI navigation bar.
+   - Follow the original spatial composition by adding guiding **stepping-stone path tiles** (light cream/beige flat squares) between zones and tasteful decorative props around the edges for visual balance (small faceted pale-gray rocks, clusters of tiny pebbles, spaced-out pastel trees, and wooden signposts).
+
+5. **3D Text Material for `TUAN HUNG` & `SINH VIEN` (Fix blown-out white)**
+   - Currently, the 3D physics letters for `TUAN HUNG` and `SINH VIEN` are completely blown out in flat pure `#FFFFFF` white with zero shading, zero edge definition, and ugly glare against the orange floor.
+   - Apply the exact same material, matcap, shading, and shadow settings used by the original `BRUNO SIMON` 3D letters: a clean, matte, soft warm off-white / light-gray clay material where front faces, extruded side faces, and bevels show subtle lighting contrast so every letter reads crisply in 3D with soft contact shadows underneath.
+
+6. **Deliverable Requirements**
+   - Inspect the original material/matcap shaders, `src/javascript/World/` files, and area layout coordinates first.
+   - Apply the actual code edits cleanly without breaking vehicle physics, camera navigation, or Vietnamese text/diacritics.
+   - After editing, summarize the exact files modified and what values (colors, materials, coordinates, or meshes) were updated to match the original.

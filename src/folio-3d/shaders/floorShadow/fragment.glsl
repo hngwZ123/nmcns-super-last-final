@@ -10,4 +10,5 @@ void main()
     shadowAlpha *= uAlpha;
 
     gl_FragColor = vec4(uShadowColor, shadowAlpha);
+    #include <colorspace_fragment>
 }

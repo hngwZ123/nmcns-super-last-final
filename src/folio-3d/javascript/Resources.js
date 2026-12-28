@@ -77,6 +77,7 @@ export default class Resources extends EventEmitter {
             { name: 'informationStaticBase', source: '/folio-3d/models/information/static/base.glb' },
             { name: 'informationStaticCollision', source: '/folio-3d/models/information/static/collision.glb' },
             { name: 'informationStaticFloorShadow', source: '/folio-3d/models/information/static/floorShadow.png', type: 'texture' },
+            { name: 'thapRuaModel', source: '/folio-3d/models/thapRua/thap_rua.glb' },
 
             // Playground
             { name: 'playgroundStaticBase', source: '/folio-3d/models/playground/static/base.glb' },
