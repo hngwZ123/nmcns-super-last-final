@@ -164,13 +164,17 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
     let lastX = -100;
     let lastY = -100;
     let lastSpawn = 0;
+    let lastTarget: Element | null = null;
     let lastVariant: CursorVariant = 'default';
     let visibleFlag = false;
     let rafId: number | null = null;
     let lastFrame = 0;
 
     const tick = (now: number) => {
-      if (cancelled) return;
+      if (cancelled || document.hidden) {
+        rafId = null;
+        return;
+      }
       const dt = lastFrame === 0 ? 1 : Math.min((now - lastFrame) / 16.67, 2.5);
       lastFrame = now;
 
@@ -230,9 +234,9 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
     };
 
     const spawnParticles = (x: number, y: number, count: number, boost = false) => {
-      if (reducedMotion || !ctx) return;
+      if (reducedMotion || !ctx || document.hidden) return;
       for (let i = 0; i < count; i += 1) {
-        if (particles.length >= 48) particles.shift();
+        if (particles.length >= 24) particles.shift();
         const kind: Particle['kind'] = Math.random() < 0.55 ? 'star' : 'dot';
         const angle = Math.random() * Math.PI * 2;
         const speed = boost ? 0.5 + Math.random() * 1.1 : 0.16 + Math.random() * 0.5;
@@ -264,16 +268,20 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
         setVisible(true);
       }
 
-      const nextVariant = detectVariant(e.target instanceof Element ? e.target : null);
-      if (nextVariant !== lastVariant) {
-        lastVariant = nextVariant;
-        setVariant(nextVariant);
+      const target = e.target instanceof Element ? e.target : null;
+      if (target !== lastTarget) {
+        lastTarget = target;
+        const nextVariant = detectVariant(target);
+        if (nextVariant !== lastVariant) {
+          lastVariant = nextVariant;
+          setVariant(nextVariant);
+        }
       }
 
       const dist = Math.hypot(x - lastX, y - lastY);
       const now = performance.now();
-      if (dist >= 16 || (dist >= 6 && now - lastSpawn > 85)) {
-        spawnParticles(x, y, 1, nextVariant === 'pointer');
+      if (dist >= 22 || (dist >= 10 && now - lastSpawn > 100)) {
+        spawnParticles(x, y, 1, lastVariant === 'pointer');
         lastX = x;
         lastY = y;
         lastSpawn = now;

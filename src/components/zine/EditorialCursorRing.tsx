@@ -62,15 +62,16 @@ export const EditorialCursorRing = memo(function EditorialCursorRing({
     let cy = -100;
     let rafId: number | null = null;
     let lastMode: RingMode = 'idle';
+    let lastTarget: Element | null = null;
     let shown = false;
 
     const tick = () => {
-      cx += (tx - cx) * 0.18;
-      cy += (ty - cy) * 0.18;
+      cx += (tx - cx) * 0.2;
+      cy += (ty - cy) * 0.2;
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -50%)`;
       }
-      if (Math.hypot(tx - cx, ty - cy) > 0.35) {
+      if (Math.hypot(tx - cx, ty - cy) > 0.45) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         rafId = null;
@@ -87,10 +88,14 @@ export const EditorialCursorRing = memo(function EditorialCursorRing({
         shown = true;
         setVisible(true);
       }
-      const next = detectMode(e.target instanceof Element ? e.target : null);
-      if (next !== lastMode) {
-        lastMode = next;
-        setMode(next);
+      const target = e.target instanceof Element ? e.target : null;
+      if (target !== lastTarget) {
+        lastTarget = target;
+        const next = detectMode(target);
+        if (next !== lastMode) {
+          lastMode = next;
+          setMode(next);
+        }
       }
       if (rafId === null) rafId = window.requestAnimationFrame(tick);
     };

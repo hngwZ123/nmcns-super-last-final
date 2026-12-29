@@ -230,16 +230,7 @@ function resolveHashForRoute(
 }
 
 function runWithViewTransition(fn: () => void) {
-  if (typeof document !== 'undefined') {
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => void;
-    };
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    if (!reduced && typeof doc.startViewTransition === 'function') {
-      doc.startViewTransition(fn);
-      return;
-    }
-  }
+  // Avoid document.startViewTransition around lazy() Suspense mounts (causes Chromium black flashes)
   fn();
 }
 
@@ -955,22 +946,26 @@ function AppShell() {
     <>
       <div
         id="app-shell"
-        className="film-grain relative min-h-screen blueprint-backdrop transition-colors duration-200"
+        className={`${folio3dOpen ? 'hidden' : 'film-grain relative min-h-screen blueprint-backdrop transition-colors duration-200'}`}
       >
         {/* #08 Ambient Kelvin temperature wash controlled by scroll depth */}
-        <div
-          aria-hidden="true"
-          className="kelvin-ambient-tint no-print pointer-events-none fixed inset-0 z-[1] opacity-65"
-        />
+        {!folio3dOpen && (
+          <div
+            aria-hidden="true"
+            className="kelvin-ambient-tint no-print pointer-events-none fixed inset-0 z-[1] opacity-65"
+          />
+        )}
 
-        <OpticsBackdropLayers
-          effectsEnabled={effectsEnabled}
-          isCover={showCover}
-          perfTier={perfTier}
-        />
+        {!folio3dOpen && (
+          <OpticsBackdropLayers
+            effectsEnabled={effectsEnabled}
+            isCover={showCover}
+            perfTier={perfTier}
+          />
+        )}
         <AperturePreloader />
-        {!showCover && !isZenActive && <ScrollProgressBar />}
-        <SprocketMargins visible={!showCover && !isDemoRoute && !isZenActive} />
+        {!showCover && !isZenActive && !folio3dOpen && <ScrollProgressBar />}
+        <SprocketMargins visible={!showCover && !isDemoRoute && !isZenActive && !folio3dOpen} />
         <SakuraAuroraCursor
           enabled={
             cursorEnabled &&

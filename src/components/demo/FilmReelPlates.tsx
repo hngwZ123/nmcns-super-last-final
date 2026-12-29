@@ -345,114 +345,36 @@ export const FilmReelCoverPlate = memo(function FilmReelCoverPlate({
           />
 
           <div className="relative mx-auto w-full">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-[6%] -inset-y-[12%] rounded-full"
+              style={{
+                background:
+                  'radial-gradient(ellipse 54% 46% at 50% 52%, rgba(251,191,36,0.28) 0%, rgba(234,88,12,0.18) 38%, rgba(153,27,27,0.11) 62%, transparent 80%)',
+              }}
+            />
             <svg
               viewBox="0 0 1200 470"
               className="relative block h-auto w-full overflow-visible"
               aria-label="Portfolio"
             >
               <defs>
-                <filter id={`${idPrefix}-amberBloom`} x="-26%" y="-26%" width="152%" height="152%">
-                  <feGaussianBlur in="SourceGraphic" stdDeviation="3.8" result="blur1" />
-                  <feColorMatrix
-                    in="blur1"
-                    type="matrix"
-                    values="1 0 0 0 0.98  0 0.72 0 0 0.34  0 0 0.24 0 0.06  0 0 0 0.92 0"
-                    result="amberGlow"
-                  />
-                  <feGaussianBlur in="SourceGraphic" stdDeviation="11" result="blur2" />
-                  <feColorMatrix
-                    in="blur2"
-                    type="matrix"
-                    values="1 0 0 0 0.92  0 0.34 0 0 0.08  0 0 0.12 0 0.02  0 0 0 0.7 0"
-                    result="crimsonGlow"
-                  />
-                  <feMerge>
-                    <feMergeNode in="crimsonGlow" />
-                    <feMergeNode in="amberGlow" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-
-                <filter id={`${idPrefix}-silhouetteAura`} x="-30%" y="-35%" width="160%" height="170%">
-                  <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="softMid" />
-                  <feColorMatrix
-                    in="softMid"
-                    type="matrix"
-                    values="0 0 0 0 0.96  0 0 0 0 0.48  0 0 0 0 0.08  0 0 0 0.78 0"
-                    result="amberAura"
-                  />
-                  <feGaussianBlur in="SourceAlpha" stdDeviation="32" result="softWide" />
-                  <feColorMatrix
-                    in="softWide"
-                    type="matrix"
-                    values="0 0 0 0 0.85  0 0 0 0 0.22  0 0 0 0 0.05  0 0 0 0.56 0"
-                    result="crimsonAura"
-                  />
-                  <feMerge>
-                    <feMergeNode in="crimsonAura" />
-                    <feMergeNode in="amberAura" />
-                  </feMerge>
-                </filter>
-
                 <linearGradient id={`${idPrefix}-flourishGrad`} x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#F59E0B" stopOpacity="0" />
                   <stop offset="22%" stopColor="#FDE68A" stopOpacity="0.85" />
                   <stop offset="65%" stopColor="#FFF7ED" stopOpacity="0.92" />
                   <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
                 </linearGradient>
-
-                {effectsEnabled && (
-                  <>
-                    <mask
-                      id={`${idPrefix}-letterMask`}
-                      maskUnits="userSpaceOnUse"
-                      x="0"
-                      y="0"
-                      width="1200"
-                      height="470"
-                      style={{ maskType: 'alpha' }}
-                    >
-                      <image
-                        href="/assets/portfolio-script-demo.png"
-                        x="18"
-                        y="4"
-                        width="1164"
-                        height="458"
-                        preserveAspectRatio="xMidYMid meet"
-                      />
-                    </mask>
-                    <linearGradient id={`${idPrefix}-sheenGrad`} x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#FFF7D6" stopOpacity="0" />
-                      <stop offset="32%" stopColor="#FDE68A" stopOpacity="0.35" />
-                      <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.95" />
-                      <stop offset="68%" stopColor="#FDE68A" stopOpacity="0.38" />
-                      <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
-                    </linearGradient>
-                  </>
-                )}
               </defs>
-
-              {/* Soft silhouette heat aura behind letterforms */}
-              <g opacity={0.86}>
-                <image
-                  href="/assets/portfolio-script-demo.png"
-                  x="18"
-                  y="4"
-                  width="1164"
-                  height="458"
-                  preserveAspectRatio="xMidYMid meet"
-                  filter={`url(#${idPrefix}-silhouetteAura)`}
-                />
-              </g>
 
               {/* Tapered golden calligraphic flourish strictly below "ortfolio" */}
               <path
                 d="M 296 426 Q 665 376, 1086 244 Q 665 381, 296 427.5 Z"
                 fill={`url(#${idPrefix}-flourishGrad)`}
-                opacity={0.48}
+                opacity={0.55}
               />
 
-              {/* Exact crisp "Portfolio" calligraphic letterforms */}
+              {/* Exact crisp "Portfolio" calligraphic letterforms (single draw, zero SVG Gaussian blur) */}
               <image
                 href="/assets/portfolio-script-demo.png"
                 x="18"
@@ -460,26 +382,11 @@ export const FilmReelCoverPlate = memo(function FilmReelCoverPlate({
                 width="1164"
                 height="458"
                 preserveAspectRatio="xMidYMid meet"
-                filter={`url(#${idPrefix}-amberBloom)`}
+                style={{ filter: 'drop-shadow(0 0 14px rgba(245, 158, 11, 0.42))' }}
               />
 
-              {/* Optional specular sweep clipped strictly inside letterforms */}
-              {effectsEnabled && (
-                <g mask={`url(#${idPrefix}-letterMask)`} style={{ mixBlendMode: 'screen' }}>
-                  <rect
-                    x="0"
-                    y="-40"
-                    width="210"
-                    height="560"
-                    fill={`url(#${idPrefix}-sheenGrad)`}
-                    opacity={0.72}
-                    className="hsw-specular-sweep"
-                  />
-                </g>
-              )}
-
               {/* Three delicate 4-point diamond glint stars matching live CoverView */}
-              <g opacity={0.92} filter={`url(#${idPrefix}-amberBloom)`}>
+              <g opacity={0.92}>
                 <FrDiamondGlint x={166} y={398} size={9.5} className={effectsEnabled ? 'hsw-star-a' : ''} />
                 <FrDiamondGlint x={614} y={96} size={8} className={effectsEnabled ? 'hsw-star-b' : ''} />
                 <FrDiamondGlint x={918} y={92} size={10.5} className={effectsEnabled ? 'hsw-star-c' : ''} />

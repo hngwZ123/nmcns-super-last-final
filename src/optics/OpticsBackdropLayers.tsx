@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import { memo } from 'react';
 
 interface OpticsBackdropLayersProps {
   effectsEnabled: boolean;
@@ -7,58 +7,15 @@ interface OpticsBackdropLayersProps {
 }
 
 /**
- * Dual-scale pre-baked canvas grain tiles (#22):
- * generates a 64x64 fine core + 192x192 coarse clump once on mount (ZERO live feTurbulence).
- */
-function useDualGrainDataUris(enabled: boolean): { fine: string; coarse: string } | null {
-  const [uris, setUris] = useState<{ fine: string; coarse: string } | null>(null);
-
-  useEffect(() => {
-    if (!enabled || typeof document === 'undefined') return;
-    try {
-      const makeTile = (size: number, contrast: number): string => {
-        const c = document.createElement('canvas');
-        c.width = size;
-        c.height = size;
-        const ctx = c.getContext('2d');
-        if (!ctx) return '';
-        const img = ctx.createImageData(size, size);
-        const data = img.data;
-        for (let i = 0; i < data.length; i += 4) {
-          const v = Math.floor(110 + (Math.random() - 0.5) * contrast);
-          data[i] = Math.min(255, Math.max(0, v + 12));
-          data[i + 1] = Math.min(255, Math.max(0, v + 2));
-          data[i + 2] = Math.max(0, v - 10);
-          data[i + 3] = 255;
-        }
-        ctx.putImageData(img, 0, 0);
-        return c.toDataURL('image/png');
-      };
-
-      setUris({
-        fine: makeTile(64, 96),
-        coarse: makeTile(192, 62),
-      });
-    } catch {
-      // Ignore canvas restrictions
-    }
-  }, [enabled]);
-
-  return uris;
-}
-
-/**
- * Ambient film emulsion, optical framing, light-leak, gobo slats,
+ * Ambient optical framing, light-leak, gobo slats,
  * matte-box ultrawide rails, and auto-iris exposure veil.
- * Covers #02, #20, #21, #22, #23, #27, #49.
+ * (Film grain is rendered once by #app-shell.film-grain using the pre-baked static PNG.)
  */
 export const OpticsBackdropLayers = memo(function OpticsBackdropLayers({
   effectsEnabled,
   isCover,
   perfTier,
 }: OpticsBackdropLayersProps) {
-  const grain = useDualGrainDataUris(effectsEnabled && perfTier === 'full');
-
   return (
     <div
       aria-hidden="true"
@@ -66,20 +23,6 @@ export const OpticsBackdropLayers = memo(function OpticsBackdropLayers({
     >
       {/* #20 Static Gobo window-blind light-cutting silhouette */}
       <div className="optics-gobo-slats absolute inset-0" />
-
-      {/* #22 Dual-scale pre-baked grain tiles (64px fine + 192px coarse, steps(4) @ ~8fps) */}
-      {effectsEnabled && perfTier === 'full' && grain && (
-        <>
-          <div
-            className="optics-grain-jitter absolute -inset-4 opacity-[0.028]"
-            style={{ backgroundImage: `url(${grain.fine})`, backgroundRepeat: 'repeat' }}
-          />
-          <div
-            className="absolute inset-0 opacity-[0.022]"
-            style={{ backgroundImage: `url(${grain.coarse})`, backgroundRepeat: 'repeat' }}
-          />
-        </>
-      )}
 
       {/* #21 Occasional feather-soft film edge light-leak drift (28s-40s cycle) */}
       {effectsEnabled && perfTier === 'full' && (
