@@ -103,7 +103,9 @@ export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
     };
 
     const isSuspended = () =>
-      document.hidden || document.body?.dataset?.folio3dActive === '1';
+      document.hidden ||
+      document.body?.dataset?.folio3dActive === '1' ||
+      document.body?.dataset?.pdfExporting === '1';
 
     const tick = (now: number) => {
       if (isSuspended()) {

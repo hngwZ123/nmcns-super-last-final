@@ -41,11 +41,36 @@ export interface ExportFullWebPdfOptions {
   onProgress?: (progress: CaptureProgress) => void;
 }
 
+const MAX_CANVAS_WIDTH_PX = 4096;
 const MAX_CANVAS_HEIGHT_PX = 12000;
 const MAX_SINGLE_PAGE_RATIO = 2.6; // Slice slides taller than 2.6x width into sequential pages
 
 function yieldFrame(): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, 16));
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+function normalizeHexColor(color: string, fallback = '#070403'): string {
+  const trimmed = color.trim();
+  if (/^#[0-9a-f]{6}$/i.test(trimmed)) return trimmed;
+  if (/^#[0-9a-f]{3}$/i.test(trimmed)) {
+    const [, r, g, b] = trimmed;
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  return fallback;
 }
 
 function blobToDataUrl(blob: Blob): Promise<string> {
@@ -71,7 +96,7 @@ async function fetchAsDataUrl(url: string, cache: Map<string, string>): Promise<
     return cache.get(url)!;
   }
   try {
-    const res = await fetch(url, { credentials: 'same-origin' });
+    const res = await fetchWithTimeout(url, { credentials: 'same-origin' }, 8000);
     if (!res.ok) return null;
     const ct = res.headers.get('content-type') || '';
     if (ct.includes('text/html')) return null;
@@ -253,7 +278,7 @@ async function buildEmbeddedFontCss(): Promise<string | undefined> {
     'https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap';
 
   try {
-    const res = await fetch(cssUrl, { mode: 'cors' });
+    const res = await fetchWithTimeout(cssUrl, { mode: 'cors' }, 4500);
     if (!res.ok) throw new Error(`Font CSS HTTP ${res.status}`);
     const rawCss = await res.text();
 
@@ -286,7 +311,7 @@ async function buildEmbeddedFontCss(): Promise<string | undefined> {
     await Promise.all(
       Array.from(urlSet).map(async (fontUrl) => {
         try {
-          const fRes = await fetch(fontUrl, { mode: 'cors' });
+          const fRes = await fetchWithTimeout(fontUrl, { mode: 'cors' }, 6000);
           if (!fRes.ok) return;
           const blob = await fRes.blob();
           const dataUrl = await blobToDataUrl(blob);
@@ -345,7 +370,6 @@ function sliceImageIfNeeded(
   const maxSliceHeight = Math.round(w * MAX_SINGLE_PAGE_RATIO);
 
   if (h <= maxSliceHeight * 1.15) {
-    // Convert via canvas only if needed — keep original if already JPEG
     const canvas = document.createElement('canvas');
     canvas.width = w;
     canvas.height = h;
@@ -354,7 +378,10 @@ function sliceImageIfNeeded(
     ctx.fillStyle = backgroundColor;
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0);
-    return [{ dataUrl: canvas.toDataURL('image/jpeg', jpegQuality), width: w, height: h }];
+    const dataUrl = canvas.toDataURL('image/jpeg', jpegQuality);
+    canvas.width = 0;
+    canvas.height = 0;
+    return [{ dataUrl, width: w, height: h }];
   }
 
   const slices: Array<{ dataUrl: string; width: number; height: number }> = [];
@@ -374,6 +401,8 @@ function sliceImageIfNeeded(
       width: w,
       height: sliceH,
     });
+    canvas.width = 0;
+    canvas.height = 0;
     y += sliceH;
   }
   return slices;
@@ -393,163 +422,174 @@ export async function exportFullWebPdf(
     onProgress,
   } = options;
 
-  onProgress?.({
-    phase: 'preparing',
-    current: 0,
-    total: 1,
-    label: 'Đang nhúng phông chữ tiếng Việt...',
-  });
-
-  const [{ domToJpeg }, { jsPDF }, embeddedFontCss] = await Promise.all([
-    import('modern-screenshot'),
-    import('jspdf'),
-    buildEmbeddedFontCss(),
-  ]);
-
-  if (document.fonts && typeof document.fonts.ready !== 'undefined') {
-    await Promise.race([
-      document.fonts.ready,
-      new Promise((r) => window.setTimeout(r, 4500)),
-    ]);
-  }
-
-  const root = await waitForRootElement(rootId);
-  normalizeTextNodesToNfc(root);
-
-  const pages = Array.from(root.querySelectorAll<HTMLElement>('[data-capture-page="true"]'));
-  if (pages.length === 0) {
-    throw new Error('No capture pages found inside #' + rootId);
-  }
-
-  onProgress?.({
-    phase: 'inlining',
-    current: 0,
-    total: pages.length,
-    label: 'Đang nạp toàn bộ ảnh minh chứng & đồ họa...',
-  });
-
+  document.body.dataset.pdfExporting = '1';
   const dataUrlCache = new Map<string, string>();
-  const inlineStats = await inlineMediaAsDataUrls(root, dataUrlCache, (done, total) => {
+
+  try {
+    onProgress?.({
+      phase: 'preparing',
+      current: 0,
+      total: 1,
+      label: 'Đang nhúng phông chữ tiếng Việt...',
+    });
+
+    const [{ domToJpeg }, { jsPDF }, embeddedFontCss] = await Promise.all([
+      import('modern-screenshot'),
+      import('jspdf'),
+      buildEmbeddedFontCss(),
+    ]);
+
+    if (document.fonts && typeof document.fonts.ready !== 'undefined') {
+      await Promise.race([
+        document.fonts.ready,
+        new Promise((r) => window.setTimeout(r, 4500)),
+      ]);
+    }
+
+    const root = await waitForRootElement(rootId);
+    normalizeTextNodesToNfc(root);
+
+    const pages = Array.from(root.querySelectorAll<HTMLElement>('[data-capture-page="true"]'));
+    if (pages.length === 0) {
+      throw new Error('No capture pages found inside #' + rootId);
+    }
+
     onProgress?.({
       phase: 'inlining',
-      current: Math.min(pages.length, Math.round((done / Math.max(1, total)) * pages.length)),
+      current: 0,
       total: pages.length,
-      label: `Đang nạp hình ảnh (${done}/${total})...`,
+      label: 'Đang nạp toàn bộ ảnh minh chứng & đồ họa...',
     });
-  });
 
-  // Let layout settle for two animation frames after images become data URIs
-  await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+    const inlineStats = await inlineMediaAsDataUrls(root, dataUrlCache, (done, total) => {
+      onProgress?.({
+        phase: 'inlining',
+        current: Math.min(pages.length, Math.round((done / Math.max(1, total)) * pages.length)),
+        total: pages.length,
+        label: `Đang nạp hình ảnh (${done}/${total})...`,
+      });
+    });
 
-  const pdfWidthMm = 210; // Standard A4 width for natural reading & printing
-  let pdf: InstanceType<typeof jsPDF> | null = null;
-  let capturedPdfPages = 0;
+    // Let layout settle for two animation frames after images become data URIs
+    await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
-  for (let i = 0; i < pages.length; i++) {
-    const pageEl = pages[i];
-    const pageLabel = pageEl.getAttribute('data-capture-label') || `Trang ${i + 1}`;
-    const pageBg = pageEl.getAttribute('data-capture-bg') || backgroundColor;
+    const pdfWidthMm = 210; // Standard A4 width for natural reading & printing
+    let pdf: InstanceType<typeof jsPDF> | null = null;
+    let capturedPdfPages = 0;
+
+    for (let i = 0; i < pages.length; i++) {
+      const pageEl = pages[i];
+      const pageLabel = pageEl.getAttribute('data-capture-label') || `Trang ${i + 1}`;
+      const pageBg = normalizeHexColor(pageEl.getAttribute('data-capture-bg') || backgroundColor, '#070403');
+
+      onProgress?.({
+        phase: 'capturing',
+        current: i + 1,
+        total: pages.length,
+        label: `Đang chụp ${i + 1}/${pages.length}: ${pageLabel}`,
+      });
+      await yieldFrame();
+
+      const widthPx = Math.max(1, Math.round(pageEl.offsetWidth));
+      const heightPx = Math.max(1, Math.round(pageEl.scrollHeight));
+      const heightCapScale =
+        heightPx * scale > MAX_CANVAS_HEIGHT_PX ? MAX_CANVAS_HEIGHT_PX / heightPx : scale;
+      const widthCapScale =
+        widthPx * scale > MAX_CANVAS_WIDTH_PX ? MAX_CANVAS_WIDTH_PX / widthPx : scale;
+      const safeScale = Math.max(1.0, Math.floor(Math.min(scale, heightCapScale, widthCapScale) * 100) / 100);
+
+      const captureOnce = async (useScale: number) =>
+        domToJpeg(pageEl, {
+          scale: useScale,
+          quality: jpegQuality,
+          backgroundColor: pageBg,
+          width: widthPx,
+          height: heightPx,
+          drawImageInterval: i === 0 ? 100 : 40,
+          font: embeddedFontCss ? { cssText: embeddedFontCss } : undefined,
+          style: {
+            margin: '0',
+            transform: 'none',
+            contain: 'none',
+          },
+          features: {
+            fixSvgXmlDecode: true,
+            removeControlCharacter: true,
+            copyScrollbar: false,
+          },
+        });
+
+      let rawDataUrl: string;
+      try {
+        rawDataUrl = await captureOnce(safeScale);
+      } catch (err) {
+        console.warn(`[Capture PDF] Retrying page ${i + 1} (${pageLabel}) at lower scale:`, err);
+        await yieldFrame();
+        rawDataUrl = await captureOnce(Math.max(1.0, safeScale * 0.72));
+      }
+
+      const needsSlice = heightPx > widthPx * MAX_SINGLE_PAGE_RATIO * 1.15;
+      let slices: Array<{ dataUrl: string; width: number; height: number }>;
+      if (needsSlice) {
+        const loadedImg = await loadImage(rawDataUrl);
+        slices = sliceImageIfNeeded(loadedImg, jpegQuality, pageBg);
+      } else {
+        slices = [{ dataUrl: rawDataUrl, width: widthPx, height: heightPx }];
+      }
+
+      for (const slice of slices) {
+        const pageHeightMm = Math.max(
+          70,
+          Math.round((slice.height / slice.width) * pdfWidthMm * 100) / 100,
+        );
+        const orientation = pdfWidthMm >= pageHeightMm ? 'landscape' : 'portrait';
+
+        if (!pdf) {
+          pdf = new jsPDF({
+            orientation,
+            unit: 'mm',
+            format: [pdfWidthMm, pageHeightMm],
+            compress: true,
+          });
+          pdf.setProperties({
+            title,
+            subject: 'Full Web Screenshot Capture — ULIS-VNU Portfolio',
+            author,
+            creator: 'Portfolio Cá Nhân · ULIS-VNU',
+          });
+        } else {
+          pdf.addPage([pdfWidthMm, pageHeightMm], orientation);
+        }
+
+        pdf.setFillColor(pageBg);
+        pdf.rect(0, 0, pdfWidthMm, pageHeightMm, 'F');
+        pdf.addImage(slice.dataUrl, 'JPEG', 0, 0, pdfWidthMm, pageHeightMm, undefined, 'FAST');
+        capturedPdfPages++;
+      }
+    }
+
+    if (!pdf) {
+      throw new Error('Failed to create PDF document');
+    }
 
     onProgress?.({
-      phase: 'capturing',
-      current: i + 1,
+      phase: 'saving',
+      current: pages.length,
       total: pages.length,
-      label: `Đang chụp ${i + 1}/${pages.length}: ${pageLabel}`,
+      label: 'Đang lưu tệp PDF...',
     });
     await yieldFrame();
 
-    const widthPx = Math.max(1, Math.round(pageEl.offsetWidth));
-    const heightPx = Math.max(1, Math.round(pageEl.scrollHeight));
-    const safeScale =
-      heightPx * scale > MAX_CANVAS_HEIGHT_PX
-        ? Math.max(1.0, Math.floor((MAX_CANVAS_HEIGHT_PX / heightPx) * 100) / 100)
-        : scale;
+    pdf.save(fileName);
 
-    const captureOnce = async (useScale: number) =>
-      domToJpeg(pageEl, {
-        scale: useScale,
-        quality: jpegQuality,
-        backgroundColor: pageBg,
-        width: widthPx,
-        height: heightPx,
-        drawImageInterval: i === 0 ? 180 : 80,
-        font: embeddedFontCss ? { cssText: embeddedFontCss } : undefined,
-        style: {
-          margin: '0',
-          transform: 'none',
-          contain: 'none',
-        },
-        features: {
-          fixSvgXmlDecode: true,
-          removeControlCharacter: true,
-          copyScrollbar: false,
-        },
-      });
-
-    let rawDataUrl: string;
-    try {
-      rawDataUrl = await captureOnce(safeScale);
-    } catch (err) {
-      console.warn(`[Capture PDF] Retrying page ${i + 1} (${pageLabel}) at lower scale:`, err);
-      await yieldFrame();
-      rawDataUrl = await captureOnce(Math.max(1.0, safeScale * 0.72));
-    }
-
-    const loadedImg = await loadImage(rawDataUrl);
-    const slices =
-      loadedImg.naturalHeight > loadedImg.naturalWidth * MAX_SINGLE_PAGE_RATIO * 1.15
-        ? sliceImageIfNeeded(loadedImg, jpegQuality, pageBg)
-        : [{ dataUrl: rawDataUrl, width: loadedImg.naturalWidth, height: loadedImg.naturalHeight }];
-
-    for (const slice of slices) {
-      const pageHeightMm = Math.max(
-        70,
-        Math.round((slice.height / slice.width) * pdfWidthMm * 100) / 100,
-      );
-      const orientation = pdfWidthMm >= pageHeightMm ? 'landscape' : 'portrait';
-
-      if (!pdf) {
-        pdf = new jsPDF({
-          orientation,
-          unit: 'mm',
-          format: [pdfWidthMm, pageHeightMm],
-          compress: true,
-        });
-        pdf.setProperties({
-          title,
-          subject: 'Full Web Screenshot Capture — ULIS-VNU Portfolio',
-          author,
-          creator: 'Portfolio Cá Nhân · ULIS-VNU',
-        });
-      } else {
-        pdf.addPage([pdfWidthMm, pageHeightMm], orientation);
-      }
-
-      pdf.setFillColor(pageBg);
-      pdf.rect(0, 0, pdfWidthMm, pageHeightMm, 'F');
-      pdf.addImage(slice.dataUrl, 'JPEG', 0, 0, pdfWidthMm, pageHeightMm, undefined, 'FAST');
-      capturedPdfPages++;
-    }
+    return {
+      totalPages: capturedPdfPages,
+      totalImages: inlineStats.total,
+      failedImages: inlineStats.failed,
+      fileName,
+    };
+  } finally {
+    dataUrlCache.clear();
+    delete document.body.dataset.pdfExporting;
   }
-
-  if (!pdf) {
-    throw new Error('Failed to create PDF document');
-  }
-
-  onProgress?.({
-    phase: 'saving',
-    current: pages.length,
-    total: pages.length,
-    label: 'Đang lưu tệp PDF...',
-  });
-  await yieldFrame();
-
-  pdf.save(fileName);
-
-  return {
-    totalPages: capturedPdfPages,
-    totalImages: inlineStats.total,
-    failedImages: inlineStats.failed,
-    fileName,
-  };
 }
