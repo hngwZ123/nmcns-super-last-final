@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   ArrowUp,
   Copy,
-  Flame,
   Globe,
   Home,
   Volume2,
@@ -14,13 +13,11 @@ import { copyTextSafely } from '../../utils/search';
 
 interface CanvasContextMenuProps {
   lang: Lang;
-  effectsEnabled: boolean;
   isSoundEnabled: boolean;
   onOpenCover: () => void;
   onNavigate: (page: ZinePage) => void;
   onToggleLang: () => void;
   onToggleSound: () => void;
-  onToggleEffects: () => void;
   onCopySuccess: (msg: string) => void;
 }
 
@@ -30,13 +27,11 @@ interface CanvasContextMenuProps {
  */
 export function CanvasContextMenu({
   lang,
-  effectsEnabled,
   isSoundEnabled,
   onOpenCover,
   onNavigate,
   onToggleLang,
   onToggleSound,
-  onToggleEffects,
   onCopySuccess,
 }: CanvasContextMenuProps) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
@@ -141,15 +136,6 @@ export function CanvasContextMenu({
       >
         {isSoundEnabled ? <Volume2 className="h-3.5 w-3.5 text-[#FBBF24]" /> : <VolumeX className="h-3.5 w-3.5 text-[#FFF7ED]/60" />}
         {isSoundEnabled ? t.controls.soundOn : t.controls.soundOff}
-      </button>
-      <button
-        type="button"
-        role="menuitem"
-        onClick={() => act(onToggleEffects)}
-        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[#F59E0B]/15 hover:text-[#FDE68A] cursor-pointer"
-      >
-        <Flame className="h-3.5 w-3.5 text-[#FBBF24]" />
-        {effectsEnabled ? t.controls.effectsOn : t.controls.effectsOff}
       </button>
 
       <div className="my-1 h-px bg-[#F59E0B]/20" />

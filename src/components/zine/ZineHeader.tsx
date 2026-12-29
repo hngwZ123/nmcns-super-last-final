@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Flame, Keyboard, Moon, Search, Sun } from 'lucide-react';
+import { Keyboard, Moon, Search, Sun } from 'lucide-react';
 import type { AudioControllerState } from '../../hooks/useAmbientSound';
 import { AudioControllerPopover } from '../common/AudioControllerPopover';
 import { UI_TEXT, type Lang } from '../../i18n/translations';
@@ -14,7 +14,6 @@ interface ZineHeaderProps {
   activeAccent: InkAccentKey;
   themeMode: ThemeMode;
   cursorEnabled: boolean;
-  effectsEnabled: boolean;
   isSoundEnabled: boolean;
   audioController: AudioControllerState;
   lang: Lang;
@@ -27,7 +26,6 @@ interface ZineHeaderProps {
   onSelectAccent: (accent: InkAccentKey) => void;
   onToggleTheme: () => void;
   onToggleCursor: () => void;
-  onToggleEffects: () => void;
   onToggleLang: () => void;
   printPreparing?: boolean;
   onDownloadPdf: (edition: PrintEdition) => void;
@@ -39,7 +37,6 @@ export function ZineHeader({
   activeAccent,
   themeMode,
   cursorEnabled,
-  effectsEnabled,
   isSoundEnabled,
   audioController,
   lang,
@@ -51,7 +48,6 @@ export function ZineHeader({
   onSelectAccent,
   onToggleTheme,
   onToggleCursor,
-  onToggleEffects,
   onToggleLang,
   printPreparing = false,
   onDownloadPdf,
@@ -260,23 +256,6 @@ export function ZineHeader({
                   : 'border-[#1C100D]/20 bg-transparent text-[#1C100D]/45 hover:border-[#B45309] dark:border-white/15 dark:text-[#FFF7ED]/40 dark:hover:border-[#F59E0B]/50'
               }`}
             />
-
-            {/* Background Effects Toggle */}
-            <button
-              type="button"
-              onClick={onToggleEffects}
-              aria-label={t.controls.toggleEffectsAria}
-              aria-pressed={effectsEnabled}
-              title={effectsEnabled ? t.controls.effectsOn : t.controls.effectsOff}
-              data-testid="effects-toggle"
-              className={`inline-flex h-7 w-7 items-center justify-center rounded-full border transition-colors cursor-pointer xl:h-8 xl:w-8 ${
-                effectsEnabled
-                  ? 'border-[#B45309]/45 bg-[#FEF3C7] text-[#B45309] dark:border-[#F59E0B]/50 dark:bg-[#F59E0B]/15 dark:text-[#FBBF24]'
-                  : 'border-[#1C100D]/20 bg-transparent text-[#1C100D]/40 dark:border-white/15 dark:text-[#FFF7ED]/35'
-              }`}
-            >
-              <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
 
             {/* Accent swatches (desktop) */}
             <div

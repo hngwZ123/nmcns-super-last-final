@@ -3,7 +3,6 @@ import {
   ArrowRight,
   BookOpen,
   FileDown,
-  Flame,
   Globe,
   Maximize2,
   Search,
@@ -22,7 +21,7 @@ interface CommandItem {
   label: string;
   subtitle?: string;
   keywords: string;
-  icon: 'week' | 'tab' | 'lang' | 'effects' | 'sound' | 'zen' | 'pdf';
+  icon: 'week' | 'tab' | 'lang' | 'sound' | 'zen' | 'pdf';
   run: () => void;
 }
 
@@ -30,14 +29,12 @@ interface CommandPaletteProps {
   open: boolean;
   lang: Lang;
   projects: ZineProject[];
-  effectsEnabled: boolean;
   isSoundEnabled: boolean;
   onClose: () => void;
   onOpenCover: () => void;
   onNavigate: (page: ZinePage) => void;
   onOpenProject: (projectId: string) => void;
   onToggleLang: () => void;
-  onToggleEffects: () => void;
   onToggleSound: () => void;
   onToggleZen: () => void;
   onDownloadPdf: () => void;
@@ -52,14 +49,12 @@ export function CommandPalette({
   open,
   lang,
   projects,
-  effectsEnabled,
   isSoundEnabled,
   onClose,
   onOpenCover,
   onNavigate,
   onOpenProject,
   onToggleLang,
-  onToggleEffects,
   onToggleSound,
   onToggleZen,
   onDownloadPdf,
@@ -167,20 +162,6 @@ export function CommandPalette({
         run: onToggleLang,
       },
       {
-        id: 'act-effects',
-        group: 'actions',
-        label: effectsEnabled
-          ? lang === 'vi'
-            ? 'Tắt hiệu ứng nền'
-            : 'Pause background effects'
-          : lang === 'vi'
-            ? 'Bật hiệu ứng nền'
-            : 'Enable background effects',
-        keywords: normalizeVi('hieu ung effects lua embers animation'),
-        icon: 'effects',
-        run: onToggleEffects,
-      },
-      {
         id: 'act-sound',
         group: 'actions',
         label: isSoundEnabled
@@ -216,13 +197,11 @@ export function CommandPalette({
   }, [
     lang,
     projects,
-    effectsEnabled,
     isSoundEnabled,
     onOpenCover,
     onNavigate,
     onOpenProject,
     onToggleLang,
-    onToggleEffects,
     onToggleSound,
     onToggleZen,
     onDownloadPdf,
@@ -273,8 +252,6 @@ export function CommandPalette({
         return <BookOpen className="h-4 w-4 text-[#FBBF24]" aria-hidden="true" />;
       case 'lang':
         return <Globe className="h-4 w-4 text-[#FDE68A]" aria-hidden="true" />;
-      case 'effects':
-        return <Flame className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />;
       case 'sound':
         return isSoundEnabled ? (
           <Volume2 className="h-4 w-4 text-[#FBBF24]" aria-hidden="true" />

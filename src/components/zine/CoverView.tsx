@@ -1,5 +1,5 @@
 import { memo, useEffect, useState, type CSSProperties } from 'react';
-import { ArrowRight, Flame, Keyboard, Moon, Sun } from 'lucide-react';
+import { ArrowRight, Keyboard, Moon, Sun } from 'lucide-react';
 import type { AudioControllerState } from '../../hooks/useAmbientSound';
 import { AudioControllerPopover } from '../common/AudioControllerPopover';
 import { getTimeOfDayGreeting, UI_TEXT, type Lang } from '../../i18n/translations';
@@ -30,7 +30,6 @@ interface CoverViewProps {
   perfTier?: 'full' | 'eco';
   onToggleTheme: () => void;
   onToggleCursor: () => void;
-  onToggleEffects: () => void;
   onToggleLang: () => void;
   onOpenShortcuts?: () => void;
   onEnter: () => void;
@@ -67,7 +66,6 @@ export function CoverView({
   perfTier = 'full',
   onToggleTheme,
   onToggleCursor,
-  onToggleEffects,
   onToggleLang,
   onOpenShortcuts,
   onEnter,
@@ -269,20 +267,6 @@ export function CoverView({
                 : 'border-white/20 bg-black/55 text-white/45 hover:border-[#F59E0B]/40 hover:text-white'
             }`}
           />
-          <button
-            type="button"
-            onClick={onToggleEffects}
-            aria-label={t.controls.toggleEffectsAria}
-            aria-pressed={effectsEnabled}
-            title={effectsEnabled ? t.controls.effectsOn : t.controls.effectsOff}
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors cursor-pointer ${
-              effectsEnabled
-                ? 'border-[#F59E0B]/55 bg-[#F59E0B]/15 text-[#FBBF24] hover:bg-[#F59E0B]/25'
-                : 'border-white/20 bg-black/55 text-white/40 hover:border-[#F59E0B]/40 hover:text-white'
-            }`}
-          >
-            <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
           <button
             type="button"
             onClick={onToggleCursor}

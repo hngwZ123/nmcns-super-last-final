@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { BatteryLow, X } from 'lucide-react';
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { CanvasContextMenu } from './components/common/CanvasContextMenu';
 import { DiagnosticOverlay } from './components/common/DiagnosticOverlay';
@@ -50,7 +49,6 @@ const MysteryBoxView = lazy(() => import('./components/zine/MysteryBoxView'));
 
 import { SEED_ZINE } from './data/seedZine';
 import { useAmbientSound } from './hooks/useAmbientSound';
-import { useBatterySaver } from './hooks/useBatterySaver';
 import { useButtonRipple } from './hooks/useButtonRipple';
 import { useDynamicFavicon } from './hooks/useDynamicFavicon';
 import { useKeyboardChords } from './hooks/useKeyboardChords';
@@ -74,7 +72,6 @@ const ACCENT_KEY = 'obsidian_accent_v1';
 const THEME_KEY = 'obsidian_theme_v1';
 const CURSOR_KEY = 'obsidian_cursor_v1';
 const LANG_KEY = 'obsidian_lang_v1';
-const EFFECTS_KEY = 'obsidian_effects_v1';
 const VIEWED_PROJECTS_KEY = 'obsidian_viewed_projects_v1';
 
 function loadStringList(key: string): string[] {
@@ -135,20 +132,6 @@ function loadLang(): Lang {
     return raw === 'en' ? 'en' : 'vi';
   } catch {
     return 'vi';
-  }
-}
-
-function loadEffectsEnabled(): boolean {
-  if (typeof window === 'undefined') return true;
-  try {
-    const raw = window.localStorage.getItem(EFFECTS_KEY);
-    if (raw !== null) return raw === '1';
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      return false;
-    }
-    return true;
-  } catch {
-    return true;
   }
 }
 
@@ -260,7 +243,7 @@ function AppShell() {
   const [activeAccent, setActiveAccent] = useState<InkAccentKey>(loadAccent);
   const [themeMode, setThemeMode] = useState<ThemeMode>(loadTheme);
   const [cursorEnabled, setCursorEnabled] = useState<boolean>(loadCursorEnabled);
-  const [effectsEnabled, setEffectsEnabled] = useState<boolean>(loadEffectsEnabled);
+  const effectsEnabled = true;
   const [lang, setLang] = useState<Lang>(loadLang);
   const [showCover, setShowCover] = useState(initialRoute.showCover);
   const [coverExiting, setCoverExiting] = useState(false);
@@ -287,9 +270,6 @@ function AppShell() {
 
   // #39 Dynamic tab favicon reflecting active tab visibility
   useDynamicFavicon();
-
-  // #47 Battery Saver hint chip
-  const batterySaver = useBatterySaver(effectsEnabled);
 
   // Tactile GPU-accelerated amber click ripple across buttons
   useButtonRipple();
@@ -536,14 +516,6 @@ function AppShell() {
   }, [cursorEnabled]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(EFFECTS_KEY, effectsEnabled ? '1' : '0');
-    } catch {
-      // Ignore storage restrictions
-    }
-  }, [effectsEnabled]);
-
-  useEffect(() => {
     document.documentElement.lang = lang;
     try {
       window.localStorage.setItem(LANG_KEY, lang);
@@ -700,10 +672,6 @@ function AppShell() {
 
   const handleToggleLang = () => {
     setLang((prev) => (prev === 'vi' ? 'en' : 'vi'));
-  };
-
-  const handleToggleEffects = () => {
-    setEffectsEnabled((prev) => !prev);
   };
 
   const handlePrintPortfolio = async (edition: PrintEdition = 'capture') => {
@@ -1001,7 +969,6 @@ function AppShell() {
               perfTier={perfTier}
               onToggleTheme={() => setThemeMode((prev) => toggleThemeMode(prev))}
               onToggleCursor={() => setCursorEnabled((prev) => !prev)}
-              onToggleEffects={handleToggleEffects}
               onToggleLang={handleToggleLang}
               onOpenShortcuts={() => setShortcutsOpen(true)}
               onEnter={handleEnterFromCover}
@@ -1019,7 +986,6 @@ function AppShell() {
                 activeAccent={activeAccent}
                 themeMode={themeMode}
                 cursorEnabled={cursorEnabled}
-                effectsEnabled={effectsEnabled}
                 isSoundEnabled={isSoundEnabled}
                 audioController={audioController}
                 lang={lang}
@@ -1031,7 +997,6 @@ function AppShell() {
                 onSelectAccent={setActiveAccent}
                 onToggleTheme={() => setThemeMode((prev) => toggleThemeMode(prev))}
                 onToggleCursor={() => setCursorEnabled((prev) => !prev)}
-                onToggleEffects={handleToggleEffects}
                 onToggleLang={handleToggleLang}
                 printPreparing={printPreparing}
                 onDownloadPdf={handlePrintPortfolio}
@@ -1179,47 +1144,14 @@ function AppShell() {
         {/* Orbital Back-to-Top Button with scroll progress ring */}
         {!showCover && !isZenActive && <BackToTopOrbital lang={lang} shiftUp={false} />}
 
-        {/* #47 Low-Battery Auto-Suggestion Chip */}
-        {batterySaver.showChip && (
-          <div
-            className="no-print fixed left-5 z-[150] flex items-center gap-2.5 rounded-full border border-[#F59E0B]/45 bg-[#120907]/95 px-3.5 py-2 text-[11px] font-medium text-[#FDE68A] shadow-xl"
-            style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
-          >
-            <BatteryLow className="h-3.5 w-3.5 text-[#FBBF24]" aria-hidden="true" />
-            <span>
-              {lang === 'vi' ? 'Pin yếu · Tạm dừng hiệu ứng nền?' : 'Low battery · Pause background effects?'}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setEffectsEnabled(false);
-                batterySaver.dismiss();
-              }}
-              className="rounded-full bg-[#F59E0B] px-2.5 py-0.5 text-[10px] font-bold text-[#070403] hover:brightness-110 cursor-pointer"
-            >
-              {lang === 'vi' ? 'Tắt' : 'Pause'}
-            </button>
-            <button
-              type="button"
-              onClick={batterySaver.dismiss}
-              aria-label="Đóng"
-              className="text-[#FFF7ED]/55 hover:text-[#FFF7ED] cursor-pointer"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          </div>
-        )}
-
         {/* #34 Custom Desktop Right-Click Context Menu */}
         <CanvasContextMenu
           lang={lang}
-          effectsEnabled={effectsEnabled}
           isSoundEnabled={isSoundEnabled}
           onOpenCover={handleOpenCover}
           onNavigate={handleNavigate}
           onToggleLang={handleToggleLang}
           onToggleSound={toggleSound}
-          onToggleEffects={handleToggleEffects}
           onCopySuccess={(msg) => notify(msg, { kind: 'copy' })}
         />
 
@@ -1302,14 +1234,12 @@ function AppShell() {
         open={commandPaletteOpen}
         lang={lang}
         projects={state.projects}
-        effectsEnabled={effectsEnabled}
         isSoundEnabled={isSoundEnabled}
         onClose={() => setCommandPaletteOpen(false)}
         onOpenCover={handleOpenCover}
         onNavigate={handleNavigate}
         onOpenProject={handleOpenProject}
         onToggleLang={handleToggleLang}
-        onToggleEffects={handleToggleEffects}
         onToggleSound={toggleSound}
         onToggleZen={handleToggleZen}
         onDownloadPdf={() => handlePrintPortfolio('capture')}
