@@ -283,7 +283,7 @@ function AppShell() {
   const online = useOnlineStatus();
 
   // #50 Unified Optics & Motion Physics Governor (single auto-sleeping RAF bus)
-  const { perfTier, fps } = useOpticsEngine(effectsEnabled);
+  const { perfTier, fps } = useOpticsEngine(effectsEnabled, liveReelActive || coverExiting);
 
   // #39 Dynamic tab favicon reflecting active tab visibility
   useDynamicFavicon();

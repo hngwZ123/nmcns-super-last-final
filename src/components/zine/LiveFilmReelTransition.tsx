@@ -14,6 +14,7 @@ import {
   FilmReelIntermediatePlate,
   getAllFilmReelImageUrls,
 } from '../demo/FilmReelPlates';
+import { getPrebakedWordmarkGlowUrl } from './HeroScriptWordmark';
 
 const SPROCKET_SVG_URI = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='24' viewBox='0 0 40 24'%3E%3Crect x='10' y='5' width='20' height='14' rx='3' ry='3' fill='%23070403' stroke='rgba(245,158,11,0.22)' stroke-width='0.8'/%3E%3C/svg%3E")`;
 
@@ -45,6 +46,8 @@ export function LiveFilmReelTransition({
   const stageScaleRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const seamRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const stampRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const topRailRef = useRef<HTMLDivElement | null>(null);
   const bottomRailRef = useRef<HTMLDivElement | null>(null);
   const streakAmberRef = useRef<HTMLDivElement | null>(null);
@@ -107,6 +110,7 @@ export function LiveFilmReelTransition({
     }
 
     // Fire-and-forget warm-up so playback starts instantaneously on frame 0
+    void getPrebakedWordmarkGlowUrl();
     const urls = getAllFilmReelImageUrls();
     for (const url of urls) {
       const img = new Image();
@@ -115,6 +119,7 @@ export function LiveFilmReelTransition({
     }
 
     const startTime = performance.now();
+    let lastChromeOpacity = -1;
 
     const apply = (elapsedMs: number) => {
       const sample = sampleReelTimeline(
@@ -135,10 +140,18 @@ export function LiveFilmReelTransition({
       }
       if (trackRef.current) {
         trackRef.current.style.transform = `translate3d(${trackTranslateX.toFixed(2)}px, 0, 0)`;
-        trackRef.current.style.setProperty('--reel-chrome', sample.chromeOpacity.toFixed(3));
       }
 
       const railOpacity = sample.chromeOpacity.toFixed(3);
+      if (lastChromeOpacity < 0 || Math.abs(sample.chromeOpacity - lastChromeOpacity) >= 0.008) {
+        lastChromeOpacity = sample.chromeOpacity;
+        for (let i = 0; i < totalSlots; i++) {
+          const seam = seamRefs.current[i];
+          if (seam) seam.style.opacity = railOpacity;
+          const stamp = stampRefs.current[i];
+          if (stamp) stamp.style.opacity = railOpacity;
+        }
+      }
       const railShiftX = ((trackTranslateX % railTileW) + railTileW) % railTileW - railTileW;
       if (topRailRef.current) {
         topRailRef.current.style.opacity = railOpacity;
@@ -228,7 +241,7 @@ export function LiveFilmReelTransition({
       data-testid="live-film-reel-overlay"
       aria-hidden="true"
       className="no-print print:hidden fixed inset-0 z-[120] overflow-hidden bg-[#070403] text-[#FFF7ED] select-none transition-opacity duration-[240ms] ease-out"
-      style={{ opacity: 1 }}
+      style={{ opacity: 1, isolation: 'isolate' }}
     >
       {/* Warm obsidian backlight pool */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_54%_at_50%_50%,rgba(217,119,6,0.22)_0%,rgba(120,53,15,0.12)_42%,#090605_74%,#070403_100%)]" />
@@ -237,7 +250,7 @@ export function LiveFilmReelTransition({
       <div
         ref={stageScaleRef}
         className="absolute inset-0 origin-center will-change-transform"
-        style={{ transform: 'translate3d(0,0,0) scale(1)' }}
+        style={{ transform: 'translate3d(0,0,0) scale(1)', isolation: 'isolate' }}
       >
         {/* Top 35mm sprocket rail (viewport-wide wrapped strip, zero 10k-px layer allocation) */}
         <div
@@ -298,10 +311,13 @@ export function LiveFilmReelTransition({
                 {/* Vertical amber seam divider in the frame gap */}
                 {slotIdx < totalSlots - 1 && (
                   <div
+                    ref={(el) => {
+                      seamRefs.current[slotIdx] = el;
+                    }}
                     className="pointer-events-none absolute top-0 z-20 h-full w-[2px]"
                     style={{
                       right: -Math.round(trackGap / 2) - 1,
-                      opacity: 'var(--reel-chrome, 0)',
+                      opacity: 0,
                       background:
                         'linear-gradient(180deg, rgba(253,230,138,0.88) 0%, #F59E0B 48%, rgba(220,38,38,0.48) 100%)',
                       boxShadow: '0 0 14px rgba(220,38,38,0.32)',
@@ -310,10 +326,13 @@ export function LiveFilmReelTransition({
                 )}
 
                 <span
+                  ref={(el) => {
+                    stampRefs.current[slotIdx] = el;
+                  }}
                   className="pointer-events-none absolute right-2 z-40 font-mono text-[10px] leading-none tracking-[0.22em] text-[#FDE68A]/78"
                   style={{
                     bottom: -Math.round(railTrackH * 0.22),
-                    opacity: 'var(--reel-chrome, 0)',
+                    opacity: 0,
                   }}
                 >
                   {stamp}

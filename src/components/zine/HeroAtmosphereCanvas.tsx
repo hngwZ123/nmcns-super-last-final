@@ -18,6 +18,11 @@ const TRANSFERRED_CANVASES = new WeakSet<HTMLCanvasElement>();
  * SoA TypedArrays (#02), single createImageBitmap sprite atlas (#03),
  * 0.75x ambient mist buffer (#08), fixed-timestep dt clamp <= 33ms (#09),
  * and pre-compiled Path2D micro glints (#10), with clean main-thread fallback.
+ *
+ * ZERO-REMOUNT LIFECYCLE:
+ * - Canvas, Web Worker, sprite atlas, and GPU swapchain are allocated ONCE and kept mounted.
+ * - Toggling the Flame FX button pauses/resumes the existing loop via refs/messages and
+ *   smoothly fades CSS opacity (~280ms) — zero double Worker spawns, zero compositor flashes.
  */
 export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
   active,
@@ -27,9 +32,42 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const workerRef = useRef<Worker | null>(null);
   const transferredRef = useRef(false);
+  const activeRef = useRef(active);
+  const perfTierRef = useRef(perfTier);
+  const inViewRef = useRef(true);
+  const syncFallbackRef = useRef<(() => void) | null>(null);
+
+  activeRef.current = active;
+  perfTierRef.current = perfTier;
+
+  // Send lightweight pause/resume & perfTier updates without tearing down worker/canvas
+  useEffect(() => {
+    const worker = workerRef.current;
+    if (worker) {
+      worker.postMessage({
+        type: 'pause',
+        paused: !active || !inViewRef.current || document.hidden,
+      });
+    }
+    syncFallbackRef.current?.();
+  }, [active]);
 
   useEffect(() => {
-    if (!active || typeof window === 'undefined') return;
+    const worker = workerRef.current;
+    if (worker) {
+      worker.postMessage({
+        type: 'resize',
+        width: Math.max(1, window.innerWidth),
+        height: Math.max(1, window.innerHeight),
+        dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+        perfTier,
+      });
+    }
+    syncFallbackRef.current?.();
+  }, [perfTier]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     if (reduced) return;
 
@@ -68,11 +106,19 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
             width: m.width,
             height: m.height,
             dpr: m.dpr,
-            perfTier,
+            perfTier: perfTierRef.current,
             seasonalTint,
           },
           [offscreen],
         );
+
+        const pushPause = () => {
+          worker?.postMessage({
+            type: 'pause',
+            paused: !activeRef.current || !inViewRef.current || document.hidden,
+          });
+        };
+        pushPause();
 
         const onResize = () => {
           const nm = getMetrics();
@@ -81,13 +127,21 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
             width: nm.width,
             height: nm.height,
             dpr: nm.dpr,
-            perfTier,
+            perfTier: perfTierRef.current,
           });
         };
 
-        const onVisibility = () => {
-          worker?.postMessage({ type: 'pause', paused: document.hidden });
-        };
+        const io =
+          typeof IntersectionObserver !== 'undefined'
+            ? new IntersectionObserver(
+                (entries) => {
+                  inViewRef.current = entries.some((entry) => entry.isIntersecting);
+                  pushPause();
+                },
+                { threshold: 0.01 },
+              )
+            : null;
+        io?.observe(canvas);
 
         const onContextLost = (e: Event) => {
           e.preventDefault();
@@ -95,12 +149,13 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
         };
 
         window.addEventListener('resize', onResize, { passive: true });
-        document.addEventListener('visibilitychange', onVisibility);
+        document.addEventListener('visibilitychange', pushPause);
         canvas.addEventListener('webglcontextlost', onContextLost);
 
         return () => {
+          io?.disconnect();
           window.removeEventListener('resize', onResize);
-          document.removeEventListener('visibilitychange', onVisibility);
+          document.removeEventListener('visibilitychange', pushPause);
           canvas.removeEventListener('webglcontextlost', onContextLost);
           worker?.postMessage({ type: 'dispose' });
           worker?.terminate();
@@ -131,7 +186,7 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
       width: m.width,
       height: m.height,
       dpr: m.dpr,
-      perfTier,
+      perfTier: perfTierRef.current,
       seasonalTint,
     });
     const mistCanvas = document.createElement('canvas');
@@ -147,31 +202,53 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
         width: nm.width,
         height: nm.height,
         dpr: nm.dpr,
-        perfTier,
+        perfTier: perfTierRef.current,
       });
     };
 
     const render = (now: number) => {
-      if (cancelled || document.hidden) {
+      if (cancelled || document.hidden || !inViewRef.current || !activeRef.current) {
         rafId = null;
         return;
       }
-      const dtSec = lastTime === 0 ? 1 / 60 : (now - lastTime) / 1000;
+      const dtSec = lastTime === 0 ? 1 / 60 : Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
       engine.step(dtSec);
       engine.render(ctx);
       rafId = window.requestAnimationFrame(render);
     };
 
-    const onVisibility = () => {
-      if (document.hidden && rafId !== null) {
+    const syncLoop = () => {
+      if (cancelled) return;
+      const nm = getMetrics();
+      engine.configure({
+        width: nm.width,
+        height: nm.height,
+        dpr: nm.dpr,
+        perfTier: perfTierRef.current,
+      });
+      const shouldRun = !document.hidden && inViewRef.current && activeRef.current;
+      if (!shouldRun && rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
-      } else if (!document.hidden && !cancelled && rafId === null) {
+      } else if (shouldRun && rafId === null) {
         lastTime = performance.now();
         rafId = window.requestAnimationFrame(render);
       }
     };
+    syncFallbackRef.current = syncLoop;
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              inViewRef.current = entries.some((entry) => entry.isIntersecting);
+              syncLoop();
+            },
+            { threshold: 0.01 },
+          )
+        : null;
+    io?.observe(canvas);
 
     resize();
     void buildSpriteAtlas(seasonalTint).then((atlas) => {
@@ -182,33 +259,36 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
         return;
       }
       engine.setAtlas(atlas);
-      lastTime = performance.now();
-      rafId = window.requestAnimationFrame(render);
+      syncLoop();
     });
 
     window.addEventListener('resize', resize, { passive: true });
-    document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('visibilitychange', syncLoop);
 
     return () => {
       cancelled = true;
+      syncFallbackRef.current = null;
+      io?.disconnect();
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('visibilitychange', syncLoop);
       engine.dispose();
     };
-  }, [active, perfTier, seasonalTint]);
-
-  if (!active) return null;
+  }, [seasonalTint]);
 
   return (
     <canvas
-      // Force a fresh DOM canvas if re-activated or tier/tint changes so transferControlToOffscreen never throws
-      key={`${perfTier}-${seasonalTint ?? 'default'}`}
+      // Only re-create DOM canvas if seasonalTint actually changes (never on Flame toggle or perfTier)
+      key={seasonalTint ?? 'default'}
       ref={canvasRef}
       data-testid="hero-atmosphere-canvas"
       aria-hidden="true"
-      className="no-print pointer-events-none absolute inset-0 z-[22] h-full w-full"
-      style={{ contain: 'strict' }}
+      className="no-print pointer-events-none absolute inset-0 z-[22] h-full w-full transition-opacity duration-300 ease-out"
+      style={{
+        isolation: 'isolate',
+        contain: 'strict',
+        opacity: active ? 1 : 0,
+      }}
     />
   );
 });

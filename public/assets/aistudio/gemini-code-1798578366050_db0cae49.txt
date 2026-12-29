@@ -1,0 +1,45 @@
+CRITICAL BUG FIX — Fix the lag, glitch, horizontal blurred amber band, disappearing bottom bar, and wireframe crystal flash triggered specifically when toggling the FLAME button (master Portfolio FX toggle — see attached button screenshot) OFF and back ON. Also fix the blurry "240p" look of the "Portfolio" hero wordmark to razor-sharp 4K vector quality.
+
+STRICT NON-DESTRUCTIVE RULE:
+DO NOT DELETE, REMOVE, HIDE, OR DOWNGRADE ANY EXISTING FEATURE, VISUAL EFFECT, PARTICLE, GLOW, LIGHT STREAK, CRYSTAL, CHAIN, HOVER SIGNATURE, TEXT, ICON, BUTTON, OR SECTION. Keep 100% of existing visuals and behaviors identical when FX is ON, and make turning FX OFF → ON instant, clean, and rock-solid.
+
+Exact Bugs Reproduced When Clicking the Flame Toggle (OFF → ON):
+1. Turning FX OFF briefly drops/flickers the bottom bar, strips shaded fills off the corner crystals (leaving bare wireframe outlines), and snaps the background flat.
+2. Turning FX back ON triggers a massive flat horizontal blurred amber/brown rectangle slicing across the lower ~65% of the hero (chopping off everything below the top arches of "P", "f", "l", "i", "o" for a frame) along with visible stutter.
+3. Clicking "VÀO XEM PORTFOLIO →" slightly stutters mid-transition into "Giới Thiệu".
+4. The "Portfolio" hero wordmark looks smeared/low-res ("240p") instead of razor-sharp 4K calligraphy.
+
+Step 1 — Inspect the Flame Toggle Code Path First:
+Find the exact state variable, handler, React context, CSS class (`data-*` / `.no-fx`), and every component subscribed to the flame button toggle. Identify:
+- Any conditional unmounting/remounting (`{fxEnabled && <.../>}`) or changing React `key` props on toggle.
+- Any `useEffect` missing cleanup (`cancelAnimationFrame`, `clearInterval`, `clearTimeout`, `removeEventListener`, `ResizeObserver.disconnect`) that stacks duplicate loops after toggling OFF → ON multiple times.
+- Any global CSS rules triggered by the toggle that mutate `filter`, `backdrop-filter`, `mix-blend-mode`, `will-change`, or `transform` on root containers wrapping the bottom bar, crystals, chain, or hero title.
+- The exact layer creating the horizontal blurred amber slab (usually an oversized horizon/fog/aura `div` with large `filter: blur(60px+)` or `backdrop-filter` or a `<canvas>` resizing/repainting mid-frame).
+
+Step 2 — Refactor the Flame Toggle Lifecycle (Zero Remounts, Zero Crashes):
+1. Pause & Fade Instead of Unmounting:
+   - Do NOT unmount/remount heavy FX layers or `<canvas>` elements when toggling the flame button OFF/ON. Keep them mounted inside an isolated wrapper (`isolation: isolate; pointer-events: none`) and control visibility via CSS `opacity` transition (~250–350ms, ease-out) + `visibility` after fade completes.
+   - When FX turns OFF: smoothly pause the existing `requestAnimationFrame` simulation via a `useRef` boolean (and clear/hide particles smoothly without destroying and reallocating HiDPI canvas buffers on every click).
+   - When FX turns back ON: simply resume the single RAF loop (with `dt` clamped via `Math.min(dt, 0.05)` so paused time never causes a huge particle jump!) and fade `opacity` back to `1` smoothly — NO cold-start frame spike and NO one-frame burst of all effects at once.
+2. Guarantee Zero Duplicate Loops / Leaks:
+   - Centralize/audit every RAF loop, timer, and `mousemove`/`resize` listener used by FX so toggling OFF → ON 5+ times in a row NEVER spawns duplicate loops or raises CPU/GPU usage.
+   - Also pause hero FX loops cleanly when the hero scrolls off-screen (`IntersectionObserver`) so "Giới Thiệu" and the "VÀO XEM PORTFOLIO →" transition never hitch.
+3. Isolate Toggle Scope (Protect Bottom Bar, Crystals, Chain & Text):
+   - Toggling the flame button must NEVER re-render, unmount, or change the stacking context/compositor layer of the bottom bar, avatar, hover signature, top navigation bar, corner crystals, chain, or main "Portfolio" text layer.
+   - Memoize unrelated sections/bars if they currently re-render unnecessarily when the flame toggle state changes.
+   - Avoid putting `will-change: transform, filter` broadly on viewport-sized containers (keep `will-change: transform, opacity` strictly on small actively animated leaf elements).
+4. Kill the Horizontal Blurred Amber Band Crash:
+   - Replace huge runtime `filter: blur(60px+)` / animated `blur()` / animated `drop-shadow` / full-screen `backdrop-filter` on the warm amber horizon glow and aura layers with pre-softened static `radial-gradient` layers (smooth color stops doing the blur visually for free) animated ONLY via `opacity` and `translate3d`.
+   - For `<canvas>` particles/embers/fire, cap backing buffer DPR to `Math.min(window.devicePixelRatio || 1, 2)` and avoid `ctx.filter` or `shadowBlur` inside draw loops (use pre-rendered offscreen radial-gradient sprites via `drawImage`).
+
+Step 3 — Restore Razor-Sharp 4K "Portfolio" Typography (Preserve Exact Font & Position):
+- Keep the exact same "Portfolio" font, size, color, and layout, and ensure toggling the flame button NEVER downgrades it into a blurry bitmap texture:
+  * Separate **Back Glow Layer** (strictly behind text, `aria-hidden="true"`, soft controlled amber glow animated only by `opacity`, zero blur covering the glyphs) from **Front Crisp Core Layer** (no `filter: blur`, no heavy blown-out white `text-shadow`, `text-rendering: geometricPrecision`, `-webkit-font-smoothing: antialiased`, `shape-rendering: geometricPrecision`).
+  * Ensure no parent container wraps the text with `transform: scale() > 1` or an active `filter` that forces Chromium to downsample the glyphs on HiDPI displays. If any wordmark part renders on `<canvas>`, scale strictly with `Math.min(window.devicePixelRatio || 1, 2)`.
+
+Step 4 — Smooth Transition & Verification Report:
+- Confirm "VÀO XEM PORTFOLIO →" transitions smoothly using only `transform` and `opacity` (no animating `height`, `filter`, or `backdrop-filter` mid-transition).
+- In your reply:
+  1. Name the exact file(s), state variable, and root cause behind the flame button OFF → ON glitch (especially the horizontal amber band, crystal wireframe drop, and bottom bar flicker).
+  2. List every change made per file.
+  3. Confirm you did NOT delete any feature/effect/button/section and confirm repeated rapid toggles (OFF → ON × 5) no longer stack loops or cause flashes.

@@ -183,7 +183,7 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-[18] overflow-hidden"
-      style={disableContain ? undefined : { contain: 'layout paint' }}
+      style={disableContain ? { isolation: 'isolate' } : { isolation: 'isolate', contain: 'layout paint' }}
     >
       {/* Shared forged-metal & faceted-crystal SVG defs (zero SVG blur/drop-shadow filters) */}
       <svg className="absolute h-0 w-0" aria-hidden="true">
@@ -271,37 +271,73 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
 
       {/* 1. Top-Left Sharp Faceted 3D Obsidian/Bronze Shard */}
       <div
-        className="absolute left-[1.8%] top-[12%] hidden sm:block [perspective:900px]"
-        style={shardLeftStyle}
+        className="absolute left-[1.8%] top-[12%] hidden sm:block"
+        style={{ isolation: 'isolate', ...shardLeftStyle }}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-4 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.22)_0%,rgba(0,0,0,0.4)_48%,transparent_72%)]"
+          className="pointer-events-none absolute -inset-8 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.34)_0%,rgba(234,88,12,0.18)_36%,rgba(0,0,0,0.42)_58%,transparent_78%)]"
         />
-        <div className={effectsEnabled ? 'shard-buoyant-a' : ''}>
+        <div
+          className="shard-buoyant-a"
+          style={{ animationPlayState: effectsEnabled ? 'running' : 'paused' }}
+        >
           <svg
             viewBox="0 0 165 160"
             className="neon-shard-glow relative h-24 w-24 md:h-32 md:w-32 lg:h-36 lg:w-36"
           >
+            {/* Baked crisp contact shadow polygon (zero CSS drop-shadow raster thrash) */}
+            <path d="M22 128 L58 54 L148 12 L106 86 L74 146 Z" transform="translate(2 8)" fill="rgba(0,0,0,0.42)" />
             <path d="M22 128 L58 54 L148 12 L106 86 L74 146 Z" fill={`url(#${idPrefix}-shardFaceShadow)`} />
             <path d="M22 128 L58 54 L76 74 L74 146 Z" fill="#170D0A" />
             <path d="M58 54 L148 12 L76 74 Z" fill={`url(#${idPrefix}-shardFaceWarm)`} />
             <path d="M76 74 L148 12 L106 86 Z" fill={`url(#${idPrefix}-shardFaceCore)`} />
             <path d="M76 74 L106 86 L74 146 Z" fill={`url(#${idPrefix}-shardFaceCrimson)`} />
 
-            {effectsEnabled && (
-              <g clipPath={`url(#${idPrefix}-clipShardLeft)`}>
-                <rect
-                  x="-120"
-                  y="0"
-                  width="64"
-                  height="180"
-                  fill={`url(#${idPrefix}-shardSheenSweep)`}
-                  className="shard-specular-sweep"
-                />
-              </g>
-            )}
+            <g
+              clipPath={`url(#${idPrefix}-clipShardLeft)`}
+              className="transition-opacity duration-300 ease-out"
+              style={{ opacity: effectsEnabled ? 1 : 0 }}
+            >
+              <rect
+                x="-120"
+                y="0"
+                width="64"
+                height="180"
+                fill={`url(#${idPrefix}-shardSheenSweep)`}
+                className="shard-specular-sweep"
+                style={{ animationPlayState: effectsEnabled ? 'running' : 'paused' }}
+              />
+            </g>
 
+            {/* Multi-tier amber neon edge glow (zero CSS drop-shadow filter thrash) */}
+            <path
+              d="M58 54 L148 12 L106 86 L74 146"
+              fill="none"
+              stroke="#EA580C"
+              strokeOpacity="0.16"
+              strokeWidth="12"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            <path
+              d="M58 54 L148 12 L106 86 L74 146"
+              fill="none"
+              stroke="#F59E0B"
+              strokeOpacity="0.32"
+              strokeWidth="6"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            <path
+              d="M58 54 L148 12 L106 86 L74 146"
+              fill="none"
+              stroke="#FDE68A"
+              strokeOpacity="0.52"
+              strokeWidth="2.8"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
             <path
               d="M58 54 L148 12 L106 86 L74 146"
               fill="none"
@@ -322,37 +358,73 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
 
       {/* 2. Top-Right Faceted 3D Liquid-Bronze Shard */}
       <div
-        className="absolute right-[1.8%] top-[13%] hidden opacity-90 md:block [perspective:900px]"
-        style={shardRightStyle}
+        className="absolute right-[1.8%] top-[13%] hidden opacity-90 md:block"
+        style={{ isolation: 'isolate', ...shardRightStyle }}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-4 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.18)_0%,rgba(0,0,0,0.36)_48%,transparent_72%)]"
+          className="pointer-events-none absolute -inset-8 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.3)_0%,rgba(234,88,12,0.16)_36%,rgba(0,0,0,0.4)_58%,transparent_78%)]"
         />
-        <div className={effectsEnabled ? 'shard-buoyant-b' : ''}>
+        <div
+          className="shard-buoyant-b"
+          style={{ animationPlayState: effectsEnabled ? 'running' : 'paused' }}
+        >
           <svg
             viewBox="0 0 185 150"
             className="neon-shard-glow relative h-24 w-28 lg:h-32 lg:w-36"
           >
+            {/* Baked crisp contact shadow polygon (zero CSS drop-shadow raster thrash) */}
+            <path d="M168 14 L124 94 L112 132 L18 106 L94 42 Z" transform="translate(-2 8)" fill="rgba(0,0,0,0.42)" />
             <path d="M168 14 L124 94 L112 132 L18 106 L94 42 Z" fill={`url(#${idPrefix}-shardFaceShadow)`} />
             <path d="M18 106 L94 42 L92 84 Z" fill={`url(#${idPrefix}-shardFaceCore)`} />
             <path d="M94 42 L168 14 L92 84 Z" fill={`url(#${idPrefix}-shardFaceWarm)`} opacity="0.86" />
             <path d="M92 84 L168 14 L124 94 L112 132 Z" fill={`url(#${idPrefix}-shardFaceCrimson)`} />
             <path d="M18 106 L92 84 L112 132 Z" fill="#1F0D09" />
 
-            {effectsEnabled && (
-              <g clipPath={`url(#${idPrefix}-clipShardRight)`}>
-                <rect
-                  x="-120"
-                  y="0"
-                  width="64"
-                  height="170"
-                  fill={`url(#${idPrefix}-shardSheenSweep)`}
-                  className="shard-specular-sweep-delayed"
-                />
-              </g>
-            )}
+            <g
+              clipPath={`url(#${idPrefix}-clipShardRight)`}
+              className="transition-opacity duration-300 ease-out"
+              style={{ opacity: effectsEnabled ? 1 : 0 }}
+            >
+              <rect
+                x="-120"
+                y="0"
+                width="64"
+                height="170"
+                fill={`url(#${idPrefix}-shardSheenSweep)`}
+                className="shard-specular-sweep-delayed"
+                style={{ animationPlayState: effectsEnabled ? 'running' : 'paused' }}
+              />
+            </g>
 
+            {/* Multi-tier amber neon edge glow (zero CSS drop-shadow filter thrash) */}
+            <path
+              d="M168 14 L94 42 L18 106 L112 132"
+              fill="none"
+              stroke="#EA580C"
+              strokeOpacity="0.14"
+              strokeWidth="11"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            <path
+              d="M168 14 L94 42 L18 106 L112 132"
+              fill="none"
+              stroke="#F59E0B"
+              strokeOpacity="0.3"
+              strokeWidth="5.5"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            <path
+              d="M168 14 L94 42 L18 106 L112 132"
+              fill="none"
+              stroke="#FDE68A"
+              strokeOpacity="0.48"
+              strokeWidth="2.6"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
             <path
               d="M168 14 L94 42 L18 106 L112 132"
               fill="none"
@@ -376,7 +448,10 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
         className="absolute right-[2.8%] bottom-[16%] hidden opacity-36 lg:block [perspective:900px]"
         style={chainBgRightStyle}
       >
-        <div className={effectsEnabled ? 'shard-buoyant-c' : ''}>
+        <div
+          className="shard-buoyant-c"
+          style={{ animationPlayState: effectsEnabled ? 'running' : 'paused' }}
+        >
           <svg viewBox="0 0 92 92" className="h-14 w-14">
             <path d="M12 72 L46 10 L80 42 L44 80 Z" fill={`url(#${idPrefix}-shardFaceShadow)`} />
             <path d="M12 72 L46 10 L46 46 Z" fill={`url(#${idPrefix}-shardFaceWarm)`} />
@@ -385,8 +460,17 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
               d="M12 72 L46 10 L80 42"
               fill="none"
               stroke="#F59E0B"
-              strokeOpacity="0.55"
-              strokeWidth="1.1"
+              strokeOpacity="0.28"
+              strokeWidth="5"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            <path
+              d="M12 72 L46 10 L80 42"
+              fill="none"
+              stroke="#FDE68A"
+              strokeOpacity="0.62"
+              strokeWidth="1.15"
             />
           </svg>
         </div>
@@ -398,8 +482,8 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
         style={chainBgLeftStyle}
       >
         <div
-          className={effectsEnabled ? 'chain-pendulum-11s' : ''}
-          style={{ transformOrigin: '0% -20%' }}
+          className="chain-pendulum-11s"
+          style={{ transformOrigin: '0% -20%', animationPlayState: effectsEnabled ? 'running' : 'paused' }}
         >
           <svg viewBox="0 0 130 140" className="h-32 w-28 overflow-visible">
             {UPPER_LEFT_BG_CHAIN.map((link, idx) => (
@@ -415,8 +499,8 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
         style={chainBgRightStyle}
       >
         <div
-          className={effectsEnabled ? 'chain-pendulum-13s' : ''}
-          style={{ transformOrigin: '100% -20%' }}
+          className="chain-pendulum-13s"
+          style={{ transformOrigin: '100% -20%', animationPlayState: effectsEnabled ? 'running' : 'paused' }}
         >
           <svg viewBox="0 0 190 165" className="h-44 w-44 overflow-visible xl:h-52 xl:w-52">
             {RIGHT_BALANCING_CHAIN.map((link, idx) => (
@@ -429,11 +513,11 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
       {/* 6. Primary Bottom-Left Foreground Chain (8s pendulum sway) */}
       <div
         className="absolute -left-6 bottom-[82px] hidden opacity-96 sm:block"
-        style={chainLeftStyle}
+        style={{ isolation: 'isolate', ...chainLeftStyle }}
       >
         <div
-          className={effectsEnabled ? 'chain-pendulum-8s' : ''}
-          style={{ transformOrigin: '0% -18%' }}
+          className="chain-pendulum-8s"
+          style={{ transformOrigin: '0% -18%', animationPlayState: effectsEnabled ? 'running' : 'paused' }}
         >
           <svg
             viewBox="0 0 250 250"

@@ -38,13 +38,24 @@ function createSparkSprite(): HTMLCanvasElement {
 
 /**
  * Lightweight Cover-only canvas stamping pre-rendered amber sparks.
- * Caches bounding rect via ResizeObserver and pauses rAF when idle.
+ * Keeps canvas mounted permanently and pauses/fades smoothly on Flame FX toggle
+ * (zero buffer reallocation, zero duplicate RAF loops).
  */
 export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMouseTrailProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const activeRef = useRef(active);
+  const pauseClearRef = useRef<(() => void) | null>(null);
+
+  activeRef.current = active;
 
   useEffect(() => {
-    if (!active || typeof window === 'undefined') return;
+    if (!active) {
+      pauseClearRef.current?.();
+    }
+  }, [active]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
     const isFinePointer = window.matchMedia?.('(pointer: fine)').matches ?? false;
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     if (!isFinePointer || prefersReduced) return;
@@ -60,6 +71,7 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
     let lastSpawn = 0;
     let rafId: number | null = null;
     let lastTime = 0;
+    let inView = true;
 
     let offsetX = 0;
     let offsetY = 0;
@@ -87,8 +99,12 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
     };
 
     const draw = (now: number) => {
-      if (cancelled) return;
-      const dt = lastTime === 0 ? 16 : Math.min(48, Math.max(1, now - lastTime));
+      if (cancelled || !activeRef.current || !inView || document.hidden) {
+        rafId = null;
+        lastTime = 0;
+        return;
+      }
+      const dt = lastTime === 0 ? 16 : Math.min(50, Math.max(1, now - lastTime));
       lastTime = now;
       const dtSec = dt / 1000;
 
@@ -126,10 +142,20 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
     };
 
     const startLoop = () => {
-      if (rafId === null && !cancelled) {
+      if (rafId === null && !cancelled && activeRef.current && inView && !document.hidden) {
         lastTime = performance.now();
         rafId = window.requestAnimationFrame(draw);
       }
+    };
+
+    pauseClearRef.current = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      lastTime = 0;
+      particles.length = 0;
+      ctx.clearRect(0, 0, cssWidth, cssHeight);
     };
 
     const spawnSparks = (x: number, y: number) => {
@@ -154,6 +180,7 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (!activeRef.current || !inView || document.hidden) return;
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
       const now = performance.now();
       if (now - lastSpawn < SPAWN_INTERVAL_MS) return;
@@ -164,27 +191,46 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
     resize();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
     ro?.observe(canvas);
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              inView = entries.some((entry) => entry.isIntersecting);
+              if (!inView && rafId !== null) {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+                lastTime = 0;
+              }
+            },
+            { threshold: 0.01 },
+          )
+        : null;
+    io?.observe(canvas);
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     return () => {
       cancelled = true;
+      pauseClearRef.current = null;
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       ro?.disconnect();
+      io?.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
     };
-  }, [active]);
-
-  if (!active) return null;
+  }, []);
 
   return (
     <canvas
       ref={canvasRef}
       data-testid="ember-mouse-trail"
       aria-hidden="true"
-      className="no-print pointer-events-none absolute inset-0 z-30 hidden h-full w-full [@media(pointer:fine)]:block"
-      style={{ contain: 'strict' }}
+      className="no-print pointer-events-none absolute inset-0 z-[29] hidden h-full w-full transition-opacity duration-300 ease-out [@media(pointer:fine)]:block"
+      style={{
+        isolation: 'isolate',
+        contain: 'strict',
+        opacity: active ? 1 : 0,
+      }}
     />
   );
 });

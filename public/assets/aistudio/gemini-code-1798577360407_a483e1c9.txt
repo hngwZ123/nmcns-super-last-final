@@ -1,0 +1,41 @@
+CRITICAL FIX — Performance/Lag/Compositor Flicker + 4K Crisp "Portfolio" Typography.
+STRICT NON-DESTRUCTIVE RULE: DO NOT DELETE, REMOVE, HIDE, OR SIMPLIFY ANY EXISTING FEATURE, VISUAL EFFECT, TEXT, ICON, BUTTON, OR SECTION. Keep 100% of existing functionality (crystals, chain, embers/particles, glow/aura, light streaks, top bar controls including keyboard/VI-EN/audio/flame/star-FX/theme buttons, bottom bar avatar/hover-signature/CTA, and the transition into "Giới Thiệu" + all later sections). Only optimize HOW they are rendered and fix the sharpness.
+
+I recorded a bug video showing 3 exact issues you must inspect and fix in the codebase:
+- Bug A (Compositor Tear / Flicker): Immediately after toggling the 4-point star FX icon (~0:07) and while moving the cursor (~0:10), a giant flat horizontal blurred amber rectangle briefly flashes across the lower-middle hero, turning the corner crystals into bare wireframe outlines and temporarily dropping the chain and bottom-bar secondary text for 1–2 frames. This is a classic GPU compositor tile-rasterization crash caused by heavy animated CSS `filter: blur()`, stacked `drop-shadow()`, `backdrop-filter`, `mix-blend-mode`, or oversized SVG filters repainting huge layers every frame (especially on HiDPI / 3K OLED integrated GPUs).
+- Bug B (Transition Stutter): Clicking "VÀO XEM PORTFOLIO →" causes a visible mid-scroll/transition stutter into the "Giới Thiệu" section where the giant hero wordmark and bottom bar briefly lag/overlap mid-frame.
+- Bug C ("240p" Blurry Hero Wordmark): The "Portfolio" title looks low-res, smeared, and blown-out white instead of razor-sharp 4K vector quality.
+
+Step 1 — Audit Before Editing:
+Inspect all hero components, CSS/keyframes, particle/aura canvases, SVG filters, mouse-parallax handlers, and section transition code. Identify:
+- Which elements trigger per-frame React re-renders (`useState` inside `mousemove`, `scroll`, or `requestAnimationFrame`).
+- Which elements combine huge `filter: blur()` / `drop-shadow()` / `backdrop-filter` / `mix-blend-mode` with `transform`, `opacity`, or `clip-path` animations.
+- Whether "Portfolio" is rendered via `<canvas>`, raster `<img>`, `<svg>` with a low-res filter, or HTML text degraded by a parent GPU layer/transform or oversized bloom.
+
+Step 2 — Fix Lag, Stutter & Horizontal Blur-Band Flicker (WITHOUT Removing Any Effect):
+1. GPU-Safe Layer Isolation:
+   - Eliminate animated `filter: blur(...)`, animated `box-shadow` / `text-shadow` / `drop-shadow(...)`, and full-screen `backdrop-filter` transitions. Animate ONLY compositor-friendly `transform` (`translate3d` / `scale`) and `opacity`.
+   - Keep the exact same visual glow/aura/volumetric light look by rendering soft static `radial-gradient` layers (pre-softened via gradient color stops rather than huge runtime `blur(60px+)` filters) and fading/pulsing their `opacity` or `transform`.
+   - Add `isolation: isolate` and careful `z-index` separation to the hero wordmark, particle canvas, floating crystals, chain, top bar, and bottom bar so heavy effects NEVER force the browser to repaint unrelated DOM nodes (no more wireframe crystal flashes or disappearing bottom-bar text).
+   - Remove redundant/excessive `will-change` flags (do NOT apply `will-change: transform, filter` broadly or to containers larger than the viewport, which blows GPU texture memory and causes horizontal tile drops). Only apply `will-change: transform, opacity` on small actively moving leaf elements.
+2. Zero Per-Frame React Re-Renders:
+   - Move mouse-parallax coordinates, spotlight tracking, and particle/star-FX animations strictly out of React `useState` into `useRef` + CSS custom properties (updated inside a single throttled `requestAnimationFrame` loop with `lerp`).
+   - Consolidate multiple `requestAnimationFrame` loops into clean, capped loops with proper `dt` clamping (`Math.min(dt, 0.05)`). Pause hero canvases automatically when the hero section is off-screen (`IntersectionObserver`) so they stop competing with "Giới Thiệu" and lower sections.
+3. Smooth "VÀO XEM PORTFOLIO →" Transition:
+   - Optimize the scroll/section transition so only `transform` and `opacity` animate during the switch (avoid animating `height`, `filter`, or `backdrop-filter` mid-transition). Temporarily pause particle spawn / extra glow updates while transitioning, and ensure the bottom bar and hero wordmark stay strictly scoped in their own stacking context without dragging/tearing over "Giới Thiệu".
+4. Preserve HiDPI Canvas Performance:
+   - For all `<canvas>` layers (particles, sparks, embers, fire), size backing buffers cleanly with `const dpr = Math.min(window.devicePixelRatio || 1, 2)` and match CSS `width/height`, avoiding memory-heavy 3x/4x full-screen blur passes. Never use `ctx.filter = 'blur(...)'` or `shadowBlur` inside particle draw loops — draw particles using pre-rendered offscreen radial-gradient sprites (`drawImage`) for buttery-smooth 60fps.
+
+Step 3 — Fix "Portfolio" Wordmark to Razor-Sharp 4K Quality (Keep Exact Same Font & Layout):
+1. Two-Layer Sharp Vector + Controlled Glow Architecture:
+   - DO NOT smear bloom over the foreground glyphs. Split the wordmark visually into:
+     * **Back Glow Layer** (`aria-hidden="true"`, `pointer-events: none`, strictly behind the text): holds the warm amber/gold aura and soft pulsing outer glow (using crisp-safe gradient glow / lower-radius stacked shadow fading smoothly behind the silhouette, animated only via `opacity`).
+     * **Front Crisp Core Layer** (strictly on top, NO `filter: blur`, NO heavy white `text-shadow` blowout): renders the exact same "Portfolio" font/SVG letterforms as razor-sharp vector geometry (`text-rendering: geometricPrecision`, `-webkit-font-smoothing: antialiased`, `shape-rendering: geometricPrecision`), with subtle warm ivory-cream gradient fill so the thin and thick calligraphy strokes remain hyper-crisp with clean defined edges (no white clipping/haloing that fuses letters together).
+   - If the wordmark is currently rendered as a raster `<img>` or a `<canvas>` without DPR scaling, convert it back to pure vector HTML text / crisp inline `<svg>` (or at minimum multiply canvas width/height by `Math.min(window.devicePixelRatio || 1, 2)` with native vector scaling).
+   - Avoid CSS `transform: scale()` > 1 on a rasterized/filtered parent (use true larger `font-size` / SVG `viewBox` dimensions instead of scaling up a small layer). Keep parallax tilt gentle and remove any blurry `filter` from the tilted wrapper itself so Chromium never downsamples the text into a fuzzy bitmap.
+
+Step 4 — Verification Report (Required):
+After applying the fixes:
+1. List the exact root causes you found in the code (which files/lines caused the horizontal blur flash, transition stutter, and blurry text).
+2. Summarize the exact technical changes made per file.
+3. Explicitly confirm that ZERO features, UI buttons, visual effects, crystals, chain, subtitle, bottom bar, hover signature, or sections were deleted.

@@ -4,7 +4,7 @@ import heroBg from '../../assets/images/obsidian_amber_hero_bg_1798224110557.jpg
 import { SEED_ZINE } from '../../data/seedZine';
 import { UI_TEXT, type Lang } from '../../i18n/translations';
 import { CoverMetallicAccents } from '../zine/CoverMetallicAccents';
-import { HeroScriptFxStyles } from '../zine/HeroScriptWordmark';
+import { HeroScriptFxStyles, HeroScriptWordmarkLayers } from '../zine/HeroScriptWordmark';
 
 export interface FilmReelPlateSpec {
   id: string;
@@ -213,30 +213,6 @@ function FrFourPointStar({ className }: { className?: string }) {
   );
 }
 
-function FrDiamondGlint({
-  x,
-  y,
-  size,
-  className,
-}: {
-  x: number;
-  y: number;
-  size: number;
-  className?: string;
-}) {
-  const s = size;
-  const i = size * 0.22;
-  return (
-    <g transform={`translate(${x}, ${y})`}>
-      <path
-        d={`M 0 ${-s} C ${i} ${-i}, ${i} ${-i}, ${s} 0 C ${i} ${i}, ${i} ${i}, 0 ${s} C ${-i} ${i}, ${-i} ${i}, ${-s} 0 C ${-i} ${-i}, ${-i} ${-i}, 0 ${-s} Z`}
-        fill="#FFF8DF"
-        className={className}
-      />
-    </g>
-  );
-}
-
 interface CoverPlateProps {
   lang: Lang;
   effectsEnabled: boolean;
@@ -269,7 +245,7 @@ export const FilmReelCoverPlate = memo(function FilmReelCoverPlate({
   return (
     <div
       className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#060302] text-[#FFF7ED]"
-      style={{ contain: 'layout paint style' }}
+      style={{ contain: 'layout paint style', isolation: 'isolate' }}
     >
       {effectsEnabled && <HeroScriptFxStyles />}
       {/* Background: Deep smoky obsidian-black illuminated by crimson-amber fiery haze */}
@@ -345,151 +321,13 @@ export const FilmReelCoverPlate = memo(function FilmReelCoverPlate({
           />
 
           <div className="relative mx-auto w-full">
-            <svg
-              viewBox="0 0 1200 470"
-              className="relative block h-auto w-full overflow-visible"
-              aria-label="Portfolio"
-            >
-              <defs>
-                <filter id={`${idPrefix}-amberBloom`} x="-28%" y="-32%" width="156%" height="164%">
-                  <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="b0" />
-                  <feFlood floodColor="#FDE68A" floodOpacity="0.82" result="c0" />
-                  <feComposite in="c0" in2="b0" operator="in" result="g0" />
-                  <feGaussianBlur in="SourceAlpha" stdDeviation="7.5" result="b1" />
-                  <feFlood floodColor="#F59E0B" floodOpacity="0.72" result="c1" />
-                  <feComposite in="c1" in2="b1" operator="in" result="g1" />
-                  <feGaussianBlur in="SourceAlpha" stdDeviation="18" result="b2" />
-                  <feFlood floodColor="#EA580C" floodOpacity="0.52" result="c2" />
-                  <feComposite in="c2" in2="b2" operator="in" result="g2" />
-                  <feMerge>
-                    <feMergeNode in="g2" />
-                    <feMergeNode in="g1" />
-                    <feMergeNode in="g0" />
-                  </feMerge>
-                </filter>
-
-                <filter id={`${idPrefix}-glintBloom`} x="-60%" y="-60%" width="220%" height="220%">
-                  <feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="gb1" />
-                  <feFlood floodColor="#FDE68A" floodOpacity="0.88" result="gc1" />
-                  <feComposite in="gc1" in2="gb1" operator="in" result="gg1" />
-                  <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="gb2" />
-                  <feFlood floodColor="#F59E0B" floodOpacity="0.65" result="gc2" />
-                  <feComposite in="gc2" in2="gb2" operator="in" result="gg2" />
-                  <feMerge>
-                    <feMergeNode in="gg2" />
-                    <feMergeNode in="gg1" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-
-                <filter id={`${idPrefix}-silhouetteAura`} x="-35%" y="-40%" width="170%" height="180%">
-                  <feGaussianBlur in="SourceAlpha" stdDeviation="18" result="ab1" />
-                  <feFlood floodColor="#F59E0B" floodOpacity="0.46" result="ac1" />
-                  <feComposite in="ac1" in2="ab1" operator="in" result="ag1" />
-                  <feGaussianBlur in="SourceAlpha" stdDeviation="36" result="ab2" />
-                  <feFlood floodColor="#B91C1C" floodOpacity="0.48" result="ac2" />
-                  <feComposite in="ac2" in2="ab2" operator="in" result="ag2" />
-                  <feMerge>
-                    <feMergeNode in="ag2" />
-                    <feMergeNode in="ag1" />
-                  </feMerge>
-                </filter>
-
-                <mask id={`${idPrefix}-letterMask`} style={{ maskType: 'alpha' }}>
-                  <image
-                    href="/assets/portfolio-script-demo.png"
-                    x="18"
-                    y="4"
-                    width="1164"
-                    height="458"
-                    preserveAspectRatio="xMidYMid meet"
-                  />
-                </mask>
-
-                <linearGradient id={`${idPrefix}-sheenGrad`} x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#FFF7D6" stopOpacity="0" />
-                  <stop offset="32%" stopColor="#FDE68A" stopOpacity="0.35" />
-                  <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.95" />
-                  <stop offset="68%" stopColor="#FDE68A" stopOpacity="0.38" />
-                  <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
-                </linearGradient>
-
-                <linearGradient id={`${idPrefix}-flourishGrad`} x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#F59E0B" stopOpacity="0" />
-                  <stop offset="22%" stopColor="#FDE68A" stopOpacity="0.88" />
-                  <stop offset="65%" stopColor="#FFF7ED" stopOpacity="0.96" />
-                  <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-
-              {/* Soft outer heat aura following the exact calligraphy silhouette */}
-              <g opacity={0.96}>
-                <image
-                  href="/assets/portfolio-script-demo.png"
-                  x="18"
-                  y="4"
-                  width="1164"
-                  height="458"
-                  preserveAspectRatio="xMidYMid meet"
-                  filter={`url(#${idPrefix}-silhouetteAura)`}
-                />
-              </g>
-
-              {/* Tight multi-layer incandescent neon tube glow behind crisp letters */}
-              <image
-                href="/assets/portfolio-script-demo.png"
-                x="18"
-                y="4"
-                width="1164"
-                height="458"
-                preserveAspectRatio="xMidYMid meet"
-                filter={`url(#${idPrefix}-amberBloom)`}
+            <div className="relative px-[1.5%] py-[0.85%]">
+              <HeroScriptWordmarkLayers
+                active={effectsEnabled}
+                interactiveSpotlight={false}
+                idPrefix={idPrefix}
               />
-
-              {/* Tapered golden calligraphic flourish strictly below "ortfolio" */}
-              <path
-                d="M 296 426 Q 665 376, 1086 244 Q 665 381, 296 427.5 Z"
-                fill={`url(#${idPrefix}-flourishGrad)`}
-                opacity={0.62}
-                filter={`url(#${idPrefix}-glintBloom)`}
-              />
-
-              {/* Exact razor-sharp unfiltered "Portfolio" calligraphic letterforms */}
-              <image
-                href="/assets/portfolio-script-demo.png"
-                x="18"
-                y="4"
-                width="1164"
-                height="458"
-                preserveAspectRatio="xMidYMid meet"
-                style={{
-                  filter:
-                    'brightness(1.06) contrast(1.05) drop-shadow(0 0 8px rgba(253,230,138,0.52)) drop-shadow(0 0 22px rgba(245,158,11,0.38))',
-                }}
-              />
-
-              {/* Alpha-masked diagonal specular sweep */}
-              {effectsEnabled && (
-                <g mask={`url(#${idPrefix}-letterMask)`} style={{ mixBlendMode: 'screen' }}>
-                  <rect
-                    x="0"
-                    y="-40"
-                    width="210"
-                    height="560"
-                    fill={`url(#${idPrefix}-sheenGrad)`}
-                    opacity={0.82}
-                    className="hsw-specular-sweep"
-                  />
-                </g>
-              )}
-
-              {/* Three delicate 4-point diamond glint stars matching live CoverView */}
-              <g opacity={0.96} filter={`url(#${idPrefix}-glintBloom)`}>
-                <FrDiamondGlint x={166} y={398} size={9.5} className={effectsEnabled ? 'hsw-star-a' : ''} />
-                <FrDiamondGlint x={614} y={96} size={8} className={effectsEnabled ? 'hsw-star-b' : ''} />
-                <FrDiamondGlint x={918} y={92} size={10.5} className={effectsEnabled ? 'hsw-star-c' : ''} />
-              </g>
-            </svg>
+            </div>
 
             {/* Ground-plane contact shadow + ambient floor reflection */}
             <div
@@ -582,7 +420,7 @@ export const FilmReelAboutPlate = memo(function FilmReelAboutPlate({
   return (
     <div
       className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#070403] px-6 text-center text-[#FFF7ED]"
-      style={{ contain: 'layout paint style' }}
+      style={{ contain: 'layout paint style', isolation: 'isolate' }}
     >
       {/* Warm obsidian-amber darkroom glow matching Cover and AboutView */}
       <div
@@ -600,7 +438,10 @@ export const FilmReelAboutPlate = memo(function FilmReelAboutPlate({
           {lang === 'vi' ? 'CHƯƠNG 01 · 01 / 04' : 'CHAPTER 01 · 01 / 04'}
         </span>
 
-        <h2 className="mt-5 font-serif-accent text-[clamp(3.2rem,8.8vw,7.4rem)] font-bold italic leading-[1.02] tracking-tight text-[#FFF7ED] drop-shadow-[0_12px_40px_rgba(245,158,11,0.18)]">
+        <h2
+          className="mt-5 font-serif-accent text-[clamp(3.2rem,8.8vw,7.4rem)] font-bold italic leading-[1.02] tracking-tight text-[#FFF7ED]"
+          style={{ textShadow: '0 8px 28px rgba(245, 158, 11, 0.2)' }}
+        >
           {lang === 'vi' ? 'Giới Thiệu' : 'About'}
         </h2>
 

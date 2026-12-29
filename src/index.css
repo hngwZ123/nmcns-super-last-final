@@ -68,7 +68,6 @@
     radial-gradient(ellipse 80% 55% at 18% 8%, rgba(180, 56, 20, 0.22), transparent 62%),
     radial-gradient(ellipse 65% 50% at 86% 24%, rgba(153, 27, 27, 0.2), transparent 60%),
     radial-gradient(ellipse 70% 55% at 50% 100%, rgba(120, 32, 12, 0.24), transparent 68%);
-  background-attachment: fixed;
 }
 
 /* Subtle film grain layer rendered across the obsidian shell */
@@ -432,11 +431,11 @@
 
 /* Subtle interactive shimmer boost on the Portfolio centerpiece wordmark (opacity-only, zero filter thrashing) */
 .portfolio-wordmark-shimmer {
-  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease;
+  transition: opacity 380ms ease;
 }
 
 .portfolio-wordmark-shimmer:hover {
-  transform: scale(1.012);
+  opacity: 1;
 }
 
 /* Organic 3D floating metallic shards (9s–14s non-linear) */
@@ -1011,9 +1010,7 @@
 }
 
 .neon-shard-glow {
-  filter:
-    drop-shadow(0 12px 16px rgba(0, 0, 0, 0.72))
-    drop-shadow(0 0 12px rgba(245, 158, 11, 0.22));
+  filter: none;
 }
 
 .halation-heading {
@@ -1452,7 +1449,6 @@
   opacity: 0;
   animation-name: sig-stroke-draw-kf;
   animation-fill-mode: forwards;
-  will-change: stroke-dashoffset, opacity;
 }
 
 /* =====================================================================
@@ -1511,7 +1507,6 @@
     rgba(0, 0, 0, 0.85) 62%,
     transparent 100%
   );
-  will-change: transform, opacity;
 }
 
 @keyframes god-ray-drift-1 {
@@ -1699,7 +1694,6 @@
   stroke-dashoffset: 18;
   opacity: 0;
   animation: wm-white-glint-kf 4.6s cubic-bezier(0.35, 0, 0.25, 1) infinite;
-  will-change: stroke-dashoffset, opacity;
 }
 
 .wm-tick-pulse {

@@ -101,13 +101,27 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
 }: SakuraAuroraCursorProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const cursorWrapRef = useRef<HTMLDivElement | null>(null);
+  const cursorInnerRef = useRef<HTMLDivElement | null>(null);
   const isDarkRef = useRef(themeMode === 'dark');
+  const variantRef = useRef<CursorVariant>('default');
+  const pressedRef = useRef(false);
   const [finePointer, setFinePointer] = useState(false);
   const [variant, setVariant] = useState<CursorVariant>('default');
-  const [pressed, setPressed] = useState(false);
-  const [visible, setVisible] = useState(false);
 
   isDarkRef.current = themeMode === 'dark';
+
+  const applyInnerTransform = () => {
+    const inner = cursorInnerRef.current;
+    if (!inner) return;
+    const v = variantRef.current;
+    const p = pressedRef.current;
+    inner.style.transform =
+      v === 'text'
+        ? `translate3d(-10px, -14px, 0) scale(${p ? 0.92 : 1})`
+        : v === 'pointer'
+          ? `scale(${p ? 0.94 : 1.15})`
+          : `scale(${p ? 0.88 : 1})`;
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -119,15 +133,21 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
   }, []);
 
   const active = enabled && finePointer;
+  const activeRef = useRef(active);
+  const syncActiveRef = useRef<(() => void) | null>(null);
+
+  activeRef.current = active;
 
   useEffect(() => {
-    if (!active) {
+    syncActiveRef.current?.();
+  }, [active]);
+
+  useEffect(() => {
+    if (!finePointer) {
       document.documentElement.classList.remove('custom-sakura-cursor');
-      setVisible(false);
+      if (cursorWrapRef.current) cursorWrapRef.current.style.opacity = '0';
       return;
     }
-
-    document.documentElement.classList.add('custom-sakura-cursor');
 
     const reducedMotion =
       typeof window !== 'undefined' &&
@@ -145,13 +165,13 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
     let cancelled = false;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const resize = () => {
       if (cancelled || !canvas || !ctx) return;
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -170,12 +190,34 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
     let rafId: number | null = null;
     let lastFrame = 0;
 
+    const syncActive = () => {
+      if (activeRef.current) {
+        document.documentElement.classList.add('custom-sakura-cursor');
+      } else {
+        document.documentElement.classList.remove('custom-sakura-cursor');
+        visibleFlag = false;
+        if (cursorWrapRef.current) cursorWrapRef.current.style.opacity = '0';
+        particles.length = 0;
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        lastFrame = 0;
+        if (ctx) ctx.clearRect(0, 0, width, height);
+      }
+    };
+    syncActiveRef.current = syncActive;
+    syncActive();
+
     const tick = (now: number) => {
-      if (cancelled || document.hidden) {
+      if (cancelled || document.hidden || !activeRef.current) {
         rafId = null;
+        lastFrame = 0;
         return;
       }
-      const dt = lastFrame === 0 ? 1 : Math.min((now - lastFrame) / 16.67, 2.5);
+      // Clamp dt <= 0.05s (expressed in 60Hz ticks: max 3.0)
+      const dtSec = lastFrame === 0 ? 1 / 60 : Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+      const dt = dtSec * 60;
       lastFrame = now;
 
       if (ctx) {
@@ -227,14 +269,14 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
     };
 
     const startLoop = () => {
-      if (rafId === null && !cancelled) {
+      if (rafId === null && !cancelled && activeRef.current) {
         lastFrame = performance.now();
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
     const spawnParticles = (x: number, y: number, count: number, boost = false) => {
-      if (reducedMotion || !ctx || document.hidden) return;
+      if (reducedMotion || !ctx || document.hidden || !activeRef.current) return;
       for (let i = 0; i < count; i += 1) {
         if (particles.length >= 48) particles.shift();
         const kind: Particle['kind'] = Math.random() < 0.55 ? 'star' : 'dot';
@@ -258,14 +300,16 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
     };
 
     const handleMove = (e: PointerEvent) => {
+      if (!activeRef.current) return;
       const x = e.clientX;
       const y = e.clientY;
-      if (cursorWrapRef.current) {
-        cursorWrapRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      }
-      if (!visibleFlag) {
-        visibleFlag = true;
-        setVisible(true);
+      const wrap = cursorWrapRef.current;
+      if (wrap) {
+        wrap.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        if (!visibleFlag) {
+          visibleFlag = true;
+          wrap.style.opacity = '1';
+        }
       }
 
       const target = e.target instanceof Element ? e.target : null;
@@ -274,6 +318,8 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
         const nextVariant = detectVariant(target);
         if (nextVariant !== lastVariant) {
           lastVariant = nextVariant;
+          variantRef.current = nextVariant;
+          applyInnerTransform();
           setVariant(nextVariant);
         }
       }
@@ -289,14 +335,20 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
     };
 
     const handleDown = (e: PointerEvent) => {
-      setPressed(true);
+      if (!activeRef.current) return;
+      pressedRef.current = true;
+      applyInnerTransform();
       spawnParticles(e.clientX, e.clientY, 4, true);
     };
 
-    const handleUp = () => setPressed(false);
+    const handleUp = () => {
+      pressedRef.current = false;
+      applyInnerTransform();
+    };
+
     const handleLeave = () => {
       visibleFlag = false;
-      setVisible(false);
+      if (cursorWrapRef.current) cursorWrapRef.current.style.opacity = '0';
     };
 
     window.addEventListener('resize', resize, { passive: true });
@@ -307,6 +359,7 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
 
     return () => {
       cancelled = true;
+      syncActiveRef.current = null;
       document.documentElement.classList.remove('custom-sakura-cursor');
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', handleMove);
@@ -315,9 +368,9 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
       document.documentElement.removeEventListener('mouseleave', handleLeave);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, [active]);
+  }, [finePointer]);
 
-  if (!active) return null;
+  if (!finePointer) return null;
 
   const isDark = themeMode === 'dark';
 
@@ -326,8 +379,8 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[9998] no-print"
-        style={{ contain: 'strict' }}
+        className="pointer-events-none fixed inset-0 z-[9998] no-print transition-opacity duration-200 ease-out"
+        style={{ isolation: 'isolate', contain: 'strict', opacity: active ? 1 : 0 }}
       />
 
       <div
@@ -335,20 +388,15 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
         aria-hidden="true"
         className="pointer-events-none fixed left-0 top-0 z-[9999] will-change-transform no-print"
         style={{
-          opacity: visible ? 1 : 0,
+          isolation: 'isolate',
+          opacity: 0,
           transition: 'opacity 140ms ease-out',
         }}
       >
         <div
+          ref={cursorInnerRef}
           className="origin-top-left transition-transform duration-150 ease-out"
-          style={{
-            transform:
-              variant === 'text'
-                ? `translate(-10px, -14px) scale(${pressed ? 0.92 : 1})`
-                : variant === 'pointer'
-                  ? `scale(${pressed ? 0.94 : 1.15})`
-                  : `scale(${pressed ? 0.88 : 1})`,
-          }}
+          style={{ transform: 'scale(1)' }}
         >
           {variant === 'text' ? (
             <svg width="20" height="28" viewBox="0 0 20 28" fill="none">

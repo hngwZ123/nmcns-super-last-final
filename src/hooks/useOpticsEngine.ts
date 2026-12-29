@@ -40,7 +40,7 @@ export const opticsLiveBus = {
  * - Auto-downgrades perfTier to 'eco' on <=4 cores, <=4GB RAM, or FPS < 38
  * - Uses IntersectionObserver for viewport Fresnel rims on .optics-card
  */
-export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
+export function useOpticsEngine(effectsEnabled: boolean, paused = false): OpticsEngineState {
   const [perfTier, setPerfTier] = useState<PerfTier>('full');
   const [fps, setFps] = useState(60);
 
@@ -56,13 +56,13 @@ export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
         ('deviceMemory' in navigator &&
           Number((navigator as Navigator & { deviceMemory?: number }).deviceMemory) <= 4));
 
-    if (isWeakHardware || reduced || !effectsEnabled) {
+    if (isWeakHardware || reduced) {
       setPerfTier('eco');
-    } else {
-      setPerfTier('full');
+    } else if (effectsEnabled) {
+      setPerfTier((prev) => (prev === 'full' ? prev : 'full'));
     }
 
-    const activePhysics = effectsEnabled && !reduced;
+    const activePhysics = effectsEnabled && !reduced && !paused;
 
     // Seed clean baseline CSS variables
     const resetVars = () => {
@@ -97,6 +97,7 @@ export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
     let fpsStart = performance.now();
     let lowFpsStreak = 0;
     let ecoLocked = Boolean(isWeakHardware);
+    let lastReportedFps = 60;
 
     let lastScrollY = window.scrollY;
     let lastScrollTime = performance.now();
@@ -138,7 +139,10 @@ export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
       const elapsed = now - fpsStart;
       if (elapsed >= 900) {
         const measured = Math.max(1, Math.min(120, Math.round((fpsFrames * 1000) / elapsed)));
-        setFps(measured);
+        if (Math.abs(measured - lastReportedFps) >= 4) {
+          lastReportedFps = measured;
+          setFps(measured);
+        }
         if (!ecoLocked) {
           if (measured < 32) {
             lowFpsStreak += 1;
@@ -327,8 +331,6 @@ export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
     window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
 
-    // Expose a gentle wake hook so external callers (e.g. iris pulse) animate cleanly
-    opticsLiveBus.subscribers.add(() => undefined);
     onScroll();
 
     return () => {
@@ -342,7 +344,7 @@ export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [effectsEnabled]);
+  }, [effectsEnabled, paused]);
 
   return { perfTier, fps };
 }
