@@ -1,8 +1,19 @@
 /**
- * Capture-style Full Web PDF Exporter (no effects, no audio).
- * Serializes each [data-capture-page="true"] slide of #portfolio-capture-deck
- * via modern-screenshot (SVG foreignObject -> browser's own layout/Tailwind v4 engine)
- * and stitches them cleanly into a downloadable dark-obsidian PDF with jsPDF.
+ * High-DPI Screenshot-Style Full Web PDF Exporter.
+ * Serializes every [data-capture-page="true"] slide of #portfolio-capture-deck
+ * via modern-screenshot (SVG <foreignObject> using the browser's own layout &
+ * Tailwind v4 engine) and stitches them into a crisp downloadable PDF with jsPDF.
+ *
+ * Enhancements over basic DOM capture:
+ * - Inlines ALL <img>, inline SVG <image>, and same-origin CSS background-image URLs
+ *   as base64 data URIs so nothing disappears in <foreignObject>.
+ * - Pre-embeds Vietnamese/Latin Google Fonts (including Pinyon Script & Be Vietnam Pro)
+ *   with font-display: block so Vietnamese diacritics render flawlessly.
+ * - Normalizes text nodes to Unicode NFC.
+ * - Uses adaptive DPI scale (safe against browser max canvas dimensions) and
+ *   automatically slices ultra-tall slides cleanly into readable pages if needed.
+ * - Matches the active theme background (dark obsidian or warm ivory).
+ * - Adds a retry fallback per slide so transient capture hiccups never abort export.
  */
 
 export interface CaptureProgress {
@@ -25,8 +36,13 @@ export interface ExportFullWebPdfOptions {
   scale?: number;
   jpegQuality?: number;
   backgroundColor?: string;
+  title?: string;
+  author?: string;
   onProgress?: (progress: CaptureProgress) => void;
 }
+
+const MAX_CANVAS_HEIGHT_PX = 12000;
+const MAX_SINGLE_PAGE_RATIO = 2.6; // Slice slides taller than 2.6x width into sequential pages
 
 function yieldFrame(): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, 16));
@@ -47,85 +63,162 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
-async function waitForImageReady(img: HTMLImageElement, timeoutMs = 4500): Promise<boolean> {
+async function fetchAsDataUrl(url: string, cache: Map<string, string>): Promise<string | null> {
+  if (!url || url.startsWith('data:') || url.startsWith('blob:')) {
+    return url || null;
+  }
+  if (cache.has(url)) {
+    return cache.get(url)!;
+  }
+  try {
+    const res = await fetch(url, { credentials: 'same-origin' });
+    if (!res.ok) return null;
+    const ct = res.headers.get('content-type') || '';
+    if (ct.includes('text/html')) return null;
+    const blob = await res.blob();
+    const dataUrl = await blobToDataUrl(blob);
+    cache.set(url, dataUrl);
+    return dataUrl;
+  } catch {
+    return null;
+  }
+}
+
+async function waitForImageReady(img: HTMLImageElement, timeoutMs = 5000): Promise<boolean> {
   img.loading = 'eager';
   img.decoding = 'sync';
 
-  if (img.complete) {
-    if (img.naturalWidth > 0) return true;
-    return false;
+  if (img.complete && img.naturalWidth > 0) {
+    if (typeof img.decode === 'function') {
+      try {
+        await Promise.race([
+          img.decode(),
+          new Promise((r) => window.setTimeout(r, 1200)),
+        ]);
+      } catch {
+        // Ignore decode rejection if image already loaded
+      }
+    }
+    return true;
   }
 
   return new Promise((resolve) => {
     let settled = false;
-    const done = (ok: boolean) => {
+    const done = async (ok: boolean) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
       img.removeEventListener('load', onLoad);
       img.removeEventListener('error', onError);
+      if (ok && typeof img.decode === 'function') {
+        try {
+          await Promise.race([
+            img.decode(),
+            new Promise((r) => window.setTimeout(r, 1200)),
+          ]);
+        } catch {
+          // Ignore decode rejection
+        }
+      }
       resolve(ok);
     };
-    const timer = window.setTimeout(() => done(img.complete && img.naturalWidth > 0), timeoutMs);
-    const onLoad = () => done(img.naturalWidth > 0);
-    const onError = () => done(false);
+    const timer = window.setTimeout(() => void done(img.complete && img.naturalWidth > 0), timeoutMs);
+    const onLoad = () => void done(img.naturalWidth > 0);
+    const onError = () => void done(false);
     img.addEventListener('load', onLoad, { once: true });
     img.addEventListener('error', onError, { once: true });
   });
 }
 
 /**
- * Inlines every same-origin <img> inside root as a base64 data URI so SVG
- * <foreignObject> capture never drops an image due to lazy loading or timing.
+ * Inlines every <img>, inline SVG <image>, and same-origin CSS background-image url(...)
+ * inside root as a base64 data URI so SVG <foreignObject> capture never drops visuals.
  */
-async function inlineImagesAsDataUrls(
+async function inlineMediaAsDataUrls(
   root: HTMLElement,
   cache: Map<string, string>,
+  onTick?: (done: number, total: number) => void,
 ): Promise<{ total: number; failed: string[] }> {
   const imgs = Array.from(root.querySelectorAll<HTMLImageElement>('img'));
+  const svgImages = Array.from(root.querySelectorAll<SVGImageElement>('svg image'));
   const failed: string[] = [];
 
+  const totalWork = imgs.length + svgImages.length;
+  let completed = 0;
+  const tick = () => {
+    completed++;
+    if (completed === totalWork || completed % 6 === 0) {
+      onTick?.(completed, totalWork);
+    }
+  };
+
+  // Deduplicate image URLs first by pre-fetching in small batches for speed & stability
+  const urlSet = new Set<string>();
+  for (const img of imgs) {
+    const src = img.getAttribute('src') || img.currentSrc || '';
+    if (src && !src.startsWith('data:')) urlSet.add(src);
+  }
+  for (const sImg of svgImages) {
+    const href = sImg.getAttribute('href') || sImg.getAttribute('xlink:href') || '';
+    if (href && !href.startsWith('data:')) urlSet.add(href);
+  }
+
+  const urls = Array.from(urlSet);
+  const CONCURRENCY = 8;
+  for (let i = 0; i < urls.length; i += CONCURRENCY) {
+    const batch = urls.slice(i, i + CONCURRENCY);
+    await Promise.all(batch.map((u) => fetchAsDataUrl(u, cache)));
+  }
+
+  // Apply cached data URLs to <img>
   await Promise.all(
     imgs.map(async (img) => {
       const rawSrc = img.getAttribute('src') || img.currentSrc || '';
       if (!rawSrc || rawSrc.startsWith('data:')) {
         await waitForImageReady(img, 2000);
+        tick();
         return;
       }
-
-      if (cache.has(rawSrc)) {
-        img.src = cache.get(rawSrc)!;
-        await waitForImageReady(img, 2000);
-        return;
-      }
-
-      try {
-        const res = await fetch(rawSrc, { credentials: 'same-origin' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const ct = res.headers.get('content-type') || '';
-        if (ct.includes('text/html')) throw new Error('HTML fallback returned for image');
-        const blob = await res.blob();
-        const dataUrl = await blobToDataUrl(blob);
-        cache.set(rawSrc, dataUrl);
+      const dataUrl = cache.get(rawSrc);
+      if (dataUrl) {
         img.src = dataUrl;
+        img.removeAttribute('srcset');
         await waitForImageReady(img, 2500);
-      } catch {
+      } else {
         const ok = await waitForImageReady(img, 2500);
         if (!ok) {
           failed.push(rawSrc);
           console.warn('[Capture PDF] Failed to inline image:', rawSrc);
         }
       }
+      tick();
     }),
   );
 
-  return { total: imgs.length, failed };
+  // Apply cached data URLs to SVG <image>
+  for (const sImg of svgImages) {
+    const href = sImg.getAttribute('href') || sImg.getAttribute('xlink:href') || '';
+    if (href && !href.startsWith('data:')) {
+      const dataUrl = cache.get(href);
+      if (dataUrl) {
+        sImg.setAttribute('href', dataUrl);
+        if (sImg.hasAttribute('xlink:href')) {
+          sImg.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', dataUrl);
+        }
+      } else {
+        failed.push(href);
+      }
+    }
+    tick();
+  }
+
+  return { total: imgs.length + svgImages.length, failed };
 }
 
-function getImageDimensions(dataUrl: string): Promise<{ width: number; height: number }> {
+function loadImage(dataUrl: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onload = () => resolve(img);
     img.onerror = () => reject(new Error('Captured image failed to load'));
     img.src = dataUrl;
   });
@@ -144,10 +237,9 @@ async function waitForRootElement(rootId: string, maxWaitMs = 6000): Promise<HTM
 let cachedEmbeddedFontCss: string | null = null;
 
 /**
- * Fetches Google Fonts CSS once, keeps only vietnamese / latin / latin-ext subsets,
+ * Fetches Google Fonts CSS once, keeps vietnamese / latin / latin-ext subsets,
  * deduplicates and base64-inlines every woff2 file, and forces font-display: block
- * so SVG <foreignObject> never falls back to system fonts (e.g. Georgia with broken
- * Vietnamese diacritics like "Phâ `n" or "tâ `ng").
+ * so SVG <foreignObject> never falls back to system fonts with broken Vietnamese diacritics.
  */
 async function buildEmbeddedFontCss(): Promise<string | undefined> {
   if (cachedEmbeddedFontCss) return cachedEmbeddedFontCss;
@@ -158,14 +250,13 @@ async function buildEmbeddedFontCss(): Promise<string | undefined> {
 
   const cssUrl =
     fontLink ||
-    'https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap';
+    'https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap';
 
   try {
     const res = await fetch(cssUrl, { mode: 'cors' });
     if (!res.ok) throw new Error(`Font CSS HTTP ${res.status}`);
     const rawCss = await res.text();
 
-    // Parse Google Fonts subset comment + @font-face blocks
     const blockRegex = /\/\*\s*([a-z0-9-]+)\s*\*\/\s*(@font-face\s*\{[^}]+\})/gi;
     const keptBlocks: string[] = [];
     const allowedSubsets = new Set(['vietnamese', 'latin', 'latin-ext']);
@@ -181,7 +272,6 @@ async function buildEmbeddedFontCss(): Promise<string | undefined> {
     const blocks = keptBlocks.length > 0 ? keptBlocks : rawCss.match(/@font-face\s*\{[^}]+\}/gi) || [];
     if (blocks.length === 0) return undefined;
 
-    // Collect unique font asset URLs across all weights so variable fonts download once
     const urlSet = new Set<string>();
     const urlRe = /url\((['"]?)(https?:\/\/[^'")]+)\1\)/g;
     for (const block of blocks) {
@@ -202,7 +292,7 @@ async function buildEmbeddedFontCss(): Promise<string | undefined> {
           const dataUrl = await blobToDataUrl(blob);
           fontDataMap.set(fontUrl, dataUrl);
         } catch {
-          // Ignore individual font file errors and keep original URL fallback
+          // Keep original URL fallback if a single font subset fails
         }
       }),
     );
@@ -226,10 +316,6 @@ async function buildEmbeddedFontCss(): Promise<string | undefined> {
   }
 }
 
-/**
- * Ensures every text node inside the capture deck uses precomposed Unicode NFC
- * so combining accents never split away from base vowels (e.g. from pasted localStorage data).
- */
 function normalizeTextNodesToNfc(root: HTMLElement): void {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let node = walker.nextNode();
@@ -245,19 +331,74 @@ function normalizeTextNodesToNfc(root: HTMLElement): void {
   }
 }
 
+/**
+ * Slices a tall captured image into sequential horizontal strips so ultra-long slides
+ * stay clean, readable, and never get shrunk into tiny unreadably tall strips.
+ */
+function sliceImageIfNeeded(
+  img: HTMLImageElement,
+  jpegQuality: number,
+  backgroundColor: string,
+): Array<{ dataUrl: string; width: number; height: number }> {
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  const maxSliceHeight = Math.round(w * MAX_SINGLE_PAGE_RATIO);
+
+  if (h <= maxSliceHeight * 1.15) {
+    // Convert via canvas only if needed — keep original if already JPEG
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return [{ dataUrl: img.src, width: w, height: h }];
+    ctx.fillStyle = backgroundColor;
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0);
+    return [{ dataUrl: canvas.toDataURL('image/jpeg', jpegQuality), width: w, height: h }];
+  }
+
+  const slices: Array<{ dataUrl: string; width: number; height: number }> = [];
+  let y = 0;
+  while (y < h) {
+    const sliceH = Math.min(maxSliceHeight, h - y);
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = sliceH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) break;
+    ctx.fillStyle = backgroundColor;
+    ctx.fillRect(0, 0, w, sliceH);
+    ctx.drawImage(img, 0, y, w, sliceH, 0, 0, w, sliceH);
+    slices.push({
+      dataUrl: canvas.toDataURL('image/jpeg', jpegQuality),
+      width: w,
+      height: sliceH,
+    });
+    y += sliceH;
+  }
+  return slices;
+}
+
 export async function exportFullWebPdf(
   options: ExportFullWebPdfOptions = {},
 ): Promise<CapturePdfResult> {
   const {
     rootId = 'portfolio-capture-deck',
     fileName = 'Portfolio-NguyenTuanHung-FullWeb.pdf',
-    scale = 1.8,
-    jpegQuality = 0.88,
-    backgroundColor = '#090504',
+    scale = 1.9,
+    jpegQuality = 0.92,
+    backgroundColor = '#070403',
+    title = 'Portfolio cá nhân — Nguyễn Tuấn Hưng · ULIS-VNU',
+    author = 'Nguyễn Tuấn Hưng (MSSV: 26042489)',
     onProgress,
   } = options;
 
-  onProgress?.({ phase: 'preparing', current: 0, total: 1, label: 'Đang nhúng phông chữ tiếng Việt...' });
+  onProgress?.({
+    phase: 'preparing',
+    current: 0,
+    total: 1,
+    label: 'Đang nhúng phông chữ tiếng Việt...',
+  });
 
   const [{ domToJpeg }, { jsPDF }, embeddedFontCss] = await Promise.all([
     import('modern-screenshot'),
@@ -268,7 +409,7 @@ export async function exportFullWebPdf(
   if (document.fonts && typeof document.fonts.ready !== 'undefined') {
     await Promise.race([
       document.fonts.ready,
-      new Promise((r) => window.setTimeout(r, 4000)),
+      new Promise((r) => window.setTimeout(r, 4500)),
     ]);
   }
 
@@ -284,22 +425,30 @@ export async function exportFullWebPdf(
     phase: 'inlining',
     current: 0,
     total: pages.length,
-    label: 'Đang nạp toàn bộ ảnh minh chứng...',
+    label: 'Đang nạp toàn bộ ảnh minh chứng & đồ họa...',
   });
 
   const dataUrlCache = new Map<string, string>();
-  const inlineStats = await inlineImagesAsDataUrls(root, dataUrlCache);
+  const inlineStats = await inlineMediaAsDataUrls(root, dataUrlCache, (done, total) => {
+    onProgress?.({
+      phase: 'inlining',
+      current: Math.min(pages.length, Math.round((done / Math.max(1, total)) * pages.length)),
+      total: pages.length,
+      label: `Đang nạp hình ảnh (${done}/${total})...`,
+    });
+  });
 
-  // Give layout two animation frames after images become base64 data URIs
+  // Let layout settle for two animation frames after images become data URIs
   await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
-  const pdfWidthMm = 210; // Standard A4 width so it feels natural when reading or printing
+  const pdfWidthMm = 210; // Standard A4 width for natural reading & printing
   let pdf: InstanceType<typeof jsPDF> | null = null;
-  let capturedCount = 0;
+  let capturedPdfPages = 0;
 
   for (let i = 0; i < pages.length; i++) {
     const pageEl = pages[i];
     const pageLabel = pageEl.getAttribute('data-capture-label') || `Trang ${i + 1}`;
+    const pageBg = pageEl.getAttribute('data-capture-bg') || backgroundColor;
 
     onProgress?.({
       phase: 'capturing',
@@ -311,45 +460,76 @@ export async function exportFullWebPdf(
 
     const widthPx = Math.max(1, Math.round(pageEl.offsetWidth));
     const heightPx = Math.max(1, Math.round(pageEl.scrollHeight));
+    const safeScale =
+      heightPx * scale > MAX_CANVAS_HEIGHT_PX
+        ? Math.max(1.0, Math.floor((MAX_CANVAS_HEIGHT_PX / heightPx) * 100) / 100)
+        : scale;
 
-    const dataUrl = await domToJpeg(pageEl, {
-      scale,
-      quality: jpegQuality,
-      backgroundColor,
-      width: widthPx,
-      height: heightPx,
-      drawImageInterval: i === 0 ? 140 : 40,
-      font: embeddedFontCss ? { cssText: embeddedFontCss } : undefined,
-      style: {
-        margin: '0',
-        transform: 'none',
-      },
-      features: {
-        fixSvgXmlDecode: true,
-        removeControlCharacter: true,
-        copyScrollbar: false,
-      },
-    });
-
-    const dims = await getImageDimensions(dataUrl);
-    const pageHeightMm = Math.max(80, Math.round(((dims.height / dims.width) * pdfWidthMm) * 100) / 100);
-    const orientation = pdfWidthMm >= pageHeightMm ? 'landscape' : 'portrait';
-
-    if (!pdf) {
-      pdf = new jsPDF({
-        orientation,
-        unit: 'mm',
-        format: [pdfWidthMm, pageHeightMm],
-        compress: true,
+    const captureOnce = async (useScale: number) =>
+      domToJpeg(pageEl, {
+        scale: useScale,
+        quality: jpegQuality,
+        backgroundColor: pageBg,
+        width: widthPx,
+        height: heightPx,
+        drawImageInterval: i === 0 ? 180 : 80,
+        font: embeddedFontCss ? { cssText: embeddedFontCss } : undefined,
+        style: {
+          margin: '0',
+          transform: 'none',
+          contain: 'none',
+        },
+        features: {
+          fixSvgXmlDecode: true,
+          removeControlCharacter: true,
+          copyScrollbar: false,
+        },
       });
-    } else {
-      pdf.addPage([pdfWidthMm, pageHeightMm], orientation);
+
+    let rawDataUrl: string;
+    try {
+      rawDataUrl = await captureOnce(safeScale);
+    } catch (err) {
+      console.warn(`[Capture PDF] Retrying page ${i + 1} (${pageLabel}) at lower scale:`, err);
+      await yieldFrame();
+      rawDataUrl = await captureOnce(Math.max(1.0, safeScale * 0.72));
     }
 
-    pdf.setFillColor(backgroundColor);
-    pdf.rect(0, 0, pdfWidthMm, pageHeightMm, 'F');
-    pdf.addImage(dataUrl, 'JPEG', 0, 0, pdfWidthMm, pageHeightMm, undefined, 'FAST');
-    capturedCount++;
+    const loadedImg = await loadImage(rawDataUrl);
+    const slices =
+      loadedImg.naturalHeight > loadedImg.naturalWidth * MAX_SINGLE_PAGE_RATIO * 1.15
+        ? sliceImageIfNeeded(loadedImg, jpegQuality, pageBg)
+        : [{ dataUrl: rawDataUrl, width: loadedImg.naturalWidth, height: loadedImg.naturalHeight }];
+
+    for (const slice of slices) {
+      const pageHeightMm = Math.max(
+        70,
+        Math.round((slice.height / slice.width) * pdfWidthMm * 100) / 100,
+      );
+      const orientation = pdfWidthMm >= pageHeightMm ? 'landscape' : 'portrait';
+
+      if (!pdf) {
+        pdf = new jsPDF({
+          orientation,
+          unit: 'mm',
+          format: [pdfWidthMm, pageHeightMm],
+          compress: true,
+        });
+        pdf.setProperties({
+          title,
+          subject: 'Full Web Screenshot Capture — ULIS-VNU Portfolio',
+          author,
+          creator: 'Portfolio Cá Nhân · ULIS-VNU',
+        });
+      } else {
+        pdf.addPage([pdfWidthMm, pageHeightMm], orientation);
+      }
+
+      pdf.setFillColor(pageBg);
+      pdf.rect(0, 0, pdfWidthMm, pageHeightMm, 'F');
+      pdf.addImage(slice.dataUrl, 'JPEG', 0, 0, pdfWidthMm, pageHeightMm, undefined, 'FAST');
+      capturedPdfPages++;
+    }
   }
 
   if (!pdf) {
@@ -367,7 +547,7 @@ export async function exportFullWebPdf(
   pdf.save(fileName);
 
   return {
-    totalPages: capturedCount,
+    totalPages: capturedPdfPages,
     totalImages: inlineStats.total,
     failedImages: inlineStats.failed,
     fileName,

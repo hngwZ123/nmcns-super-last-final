@@ -725,7 +725,8 @@ function AppShell() {
       });
       try {
         const res = await exportFullWebPdf({
-          fileName: `Portfolio-NguyenTuanHung-${lang === 'vi' ? 'FullWeb' : 'FullWeb-EN'}.pdf`,
+          fileName: `Portfolio-NguyenTuanHung-${lang === 'vi' ? 'FullWeb' : 'FullWeb-EN'}${themeMode === 'light' ? '-Light' : ''}.pdf`,
+          backgroundColor: themeMode === 'dark' ? '#070403' : '#F6EFE7',
           onProgress: (p) => setCaptureProgress(p),
         });
         if (res.failedImages.length > 0) {
@@ -1274,6 +1275,8 @@ function AppShell() {
       {captureMounted && (
         <FullWebCaptureDeck
           lang={lang}
+          themeMode={themeMode}
+          accentHex={accent.hex}
           profile={state.profile}
           tabs={state.closerLookTabs}
           projects={state.projects}

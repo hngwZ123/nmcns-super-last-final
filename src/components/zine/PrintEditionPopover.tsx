@@ -100,8 +100,8 @@ export function PrintEditionPopover({
               </p>
               <p className="mt-0.5 text-[11px] leading-snug text-[#FFF7ED]/78">
                 {lang === 'vi'
-                  ? 'Giống chụp màn hình giao diện gốc (không hiệu ứng, không nhạc). Đủ 60 ảnh minh chứng, 12 bảng dữ liệu và tự tải tệp .pdf ngay.'
-                  : 'Captures the live dark design (no effects, no audio) with all 60 evidence images & 12 tables directly to .pdf.'}
+                  ? 'Chụp trọn bộ như ảnh màn hình theo giao diện hiện tại: Bìa gốc, Giới thiệu + Lộ trình + Heatmap, 7 Poster + Chòm sao, đủ 7 tuần + Ghi chú + 60 ảnh minh chứng + 12 bảng, Kết luận + 3 lớp mực + Thư tri ân, Thư mục 7 PDF & Mystery Box.'
+                  : 'Full screenshot-style capture matching your current theme: Cover, About + Roadmap + Heatmap, 7 Posters + Constellation, all 7 Weeks + Notes + 60 images + 12 tables, Conclusion + 3-Plate + Gratitude, 7-PDF Folder & Mystery Box.'}
               </p>
             </div>
           </button>
