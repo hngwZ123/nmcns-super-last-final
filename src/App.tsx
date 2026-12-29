@@ -750,11 +750,17 @@ function AppShell() {
               ? `Đã tải PDF (${res.totalPages} trang). Lưu ý: ${notes.join(', ')}.`
               : `Downloaded PDF (${res.totalPages} pages). Note: ${notes.join(', ')}.`,
           );
+        } else if (res.attachedPdfCount > 0) {
+          notify(
+            lang === 'vi'
+              ? `Đã tải xong ${res.fileName} (${res.totalPages} trang · ${res.webPages} trang web + ${res.attachedPdfCount} tệp PDF gốc, ${res.attachedPdfPages} trang)!`
+              : `Downloaded ${res.fileName} (${res.totalPages} pages · ${res.webPages} web + ${res.attachedPdfCount} original PDFs, ${res.attachedPdfPages} pages)!`,
+          );
         } else {
           notify(
             lang === 'vi'
-              ? `Đã tải xong ${res.fileName} (${res.totalPages} trang · ${res.webPages} trang web + nguyên bản ${res.attachedPdfCount} tệp PDF gốc, ${res.attachedPdfPages} trang)!`
-              : `Downloaded ${res.fileName} (${res.totalPages} pages · ${res.webPages} web + ${res.attachedPdfCount} original PDFs, ${res.attachedPdfPages} pages)!`,
+              ? `Đã tải xong ${res.fileName} (${res.totalPages} trang, trọn bộ mục Minh chứng & ${res.totalImages} ảnh)!`
+              : `Downloaded ${res.fileName} (${res.totalPages} pages, full Evidence sections & ${res.totalImages} images)!`,
           );
         }
       } catch (err) {

@@ -1,12 +1,16 @@
 import {
   AlertCircle,
+  AlignLeft,
   ArrowRight,
   CheckCircle2,
   FileArchive,
   FileText,
+  Flame,
   Lightbulb,
   Mail,
+  Maximize2,
   NotebookPen,
+  Printer,
   QrCode,
   Wrench,
 } from 'lucide-react';
@@ -456,27 +460,29 @@ function StaticCopperFolder({ isDark }: { isDark: boolean }) {
 
 function CaptureTable({ table }: { table: EvidenceTable }) {
   return (
-    <div className="my-3 overflow-hidden rounded-md border border-[#1C100D]/20 bg-white">
-      <table className="w-full border-collapse text-left text-[11px] leading-[1.45] text-[#0B0F17]">
-        <thead>
-          <tr className="bg-[#1C100D] text-[#FFF7ED]">
-            {table.headers.map((header, i) => (
-              <th
-                key={i}
-                className="border-r border-[#FFF7ED]/15 px-2.5 py-2 font-mono-tabular text-[9.5px] font-bold uppercase tracking-wider last:border-r-0"
-              >
-                {header}
-              </th>
-            ))}
-          </tr>
-        </thead>
+    <div className="pt-1">
+      <table className="w-full border-collapse border border-[#0B0F17]/30 text-left text-[11.5px] leading-[1.55] text-[#0B0F17]">
+        {table.headers.length > 0 && (
+          <thead>
+            <tr className="bg-[#F1F5F9]">
+              {table.headers.map((head, hIdx) => (
+                <th
+                  key={hIdx}
+                  className="border border-[#0B0F17]/30 px-2.5 py-2 align-top font-bold whitespace-pre-wrap"
+                >
+                  {head}
+                </th>
+              ))}
+            </tr>
+          </thead>
+        )}
         <tbody>
           {table.rows.map((row, rIdx) => (
-            <tr key={rIdx} className={rIdx % 2 === 1 ? 'bg-[#FFF8EE]' : 'bg-white'}>
+            <tr key={rIdx} className={rIdx % 2 === 1 ? 'bg-[#F8FAFC]' : 'bg-white'}>
               {row.map((cell, cIdx) => (
                 <td
                   key={cIdx}
-                  className="border-t border-r border-[#1C100D]/12 px-2.5 py-2 align-top whitespace-pre-wrap last:border-r-0"
+                  className="border border-[#0B0F17]/25 px-2.5 py-2 align-top whitespace-pre-wrap"
                 >
                   {cell}
                 </td>
@@ -496,25 +502,21 @@ function CaptureImages({
   images: EvidenceImage[];
   fallbackAlt: string;
 }) {
-  const isGrid = images.length >= 2;
   return (
-    <div className={`my-2.5 grid gap-3 ${isGrid ? 'grid-cols-2' : 'grid-cols-1'}`}>
+    <div className="space-y-3 pt-1">
       {images.map((img, i) => (
-        <figure
-          key={`${img.src}-${i}`}
-          className="overflow-hidden rounded-md border border-[#1C100D]/15 bg-[#FAF7F2] p-2"
-        >
-          <img
-            src={safeAssetUrl(img.src)}
-            alt={img.caption || fallbackAlt}
-            loading="eager"
-            decoding="sync"
-            className={`mx-auto block h-auto w-auto max-w-full rounded-[2px] object-contain ${
-              isGrid ? 'max-h-[420px]' : 'max-h-[620px]'
-            }`}
-          />
+        <figure key={`${img.src}-${i}`} className="space-y-1">
+          <div className="mx-auto block w-fit max-w-full overflow-hidden rounded border border-[#0B0F17]/15 bg-[#0B0F17]">
+            <img
+              src={safeAssetUrl(img.src)}
+              alt={img.caption || fallbackAlt}
+              loading="eager"
+              decoding="sync"
+              className="block h-auto max-w-full"
+            />
+          </div>
           {img.caption && (
-            <figcaption className="mt-1.5 text-center font-mono-tabular text-[10px] leading-snug text-[#78350F]">
+            <figcaption className="text-center text-[11.5px] italic text-[#0B0F17]/60">
               {img.caption}
             </figcaption>
           )}
@@ -525,16 +527,18 @@ function CaptureImages({
 }
 
 /**
- * Keeps each EvidencePage intact where possible, splitting image-heavy pages (> 6 images)
- * into clean balanced chunks so no screenshot is ever cramped or clipped.
+ * Splits image-heavy evidence pages into balanced chunks (max 3 full-width screenshots
+ * per slide) so every screenshot stays sharp, full-width, uncropped, and comfortably
+ * inside browser canvas capture limits.
  */
 function chunkEvidencePage(page: EvidencePage): EvidenceItem[][] {
   const items = page.items ?? [];
   if (items.length === 0) return [];
 
+  const MAX_IMGS_PER_CHUNK = 3;
   let totalImages = 0;
   for (const item of items) totalImages += item.images?.length ?? 0;
-  if (totalImages <= 6) {
+  if (totalImages <= MAX_IMGS_PER_CHUNK) {
     return [items];
   }
 
@@ -544,13 +548,13 @@ function chunkEvidencePage(page: EvidencePage): EvidenceItem[][] {
 
   for (const item of items) {
     const imgCount = item.images?.length ?? 0;
-    if (current.length > 0 && currentImages + imgCount > 4) {
+    if (current.length > 0 && imgCount > 0 && currentImages + imgCount > MAX_IMGS_PER_CHUNK) {
       chunks.push(current);
       current = [];
       currentImages = 0;
     }
 
-    if (imgCount > 4 && item.images) {
+    if (imgCount > MAX_IMGS_PER_CHUNK && item.images) {
       if (item.text || item.subLines?.length || item.table) {
         current.push({
           text: item.text,
@@ -562,8 +566,8 @@ function chunkEvidencePage(page: EvidencePage): EvidenceItem[][] {
         current = [];
         currentImages = 0;
       }
-      for (let i = 0; i < item.images.length; i += 4) {
-        chunks.push([{ images: item.images.slice(i, i + 4) }]);
+      for (let i = 0; i < item.images.length; i += MAX_IMGS_PER_CHUNK) {
+        chunks.push([{ images: item.images.slice(i, i + MAX_IMGS_PER_CHUNK) }]);
       }
       continue;
     }
@@ -1637,13 +1641,6 @@ export function FullWebCaptureDeck({
               data-capture-page="true"
               data-capture-bg={pageBg}
               data-capture-label={`${formatWeekLabel(project.index, lang)} · ${category}`}
-              data-attach-pdf-url={project.evidencePdfUrl ? safeAssetUrl(project.evidencePdfUrl) : undefined}
-              data-attach-pdf-label={
-                project.evidencePdfUrl
-                  ? project.evidencePdfName ||
-                    `Bài tập tuần ${Number(project.index)} - ${profile.fullName}.pdf`
-                  : undefined
-              }
               className={slideBase}
               style={slideStyle}
             >
@@ -1882,141 +1879,231 @@ export function FullWebCaptureDeck({
               </div>
             </section>
 
-            {/* ORIGINAL PDF IS APPENDED UNTOUCHED VIA pdf-lib copyPages(); HTML evidencePages remain only as fallback if a week has no PDF */}
-            {!project.evidencePdfUrl && project.evidencePages.map((ep) => {
-              const chunks = chunkEvidencePage(ep);
-              if (chunks.length === 0) {
-                return (
-                  <section
-                    key={`${project.id}-ep-${ep.pageNumber}`}
-                    data-capture-page="true"
-                    data-capture-bg={pageBg}
-                    data-capture-label={`Tuần ${project.index} · Minh chứng tr.${ep.pageNumber}`}
-                    className={slideBase}
-                    style={slideStyle}
-                  >
-                    <div
-                      className="overflow-hidden rounded-2xl border"
-                      style={{ backgroundColor: sheetBg, borderColor: borderStrong }}
-                    >
-                      <div
-                        className="flex items-center justify-between border-b px-6 py-3 font-mono-tabular text-[10.5px]"
-                        style={{
-                          backgroundColor: isDark ? '#1A0F0B' : '#FEF3C7',
-                          borderColor: borderMain,
-                          color: goldSoft,
-                        }}
-                      >
-                        <span>
-                          TUẦN {project.index} · {project.evidenceDocLabel || title}
-                        </span>
-                        <span>MINH CHỨNG · TR. {ep.pageNumber}</span>
-                      </div>
-                      <div className="p-6" style={{ backgroundColor: isDark ? '#1B1210' : '#EFE7DD' }}>
-                        <article className="rounded-md bg-white p-7 text-[#0B0F17]">
-                          <h3 className="font-serif-accent text-xl font-bold text-[#1C100D]">
-                            {ep.heading}
-                          </h3>
-                          <div className="mt-3 space-y-2 text-[12.5px] leading-[1.72]">
-                            {ep.lines.map((line, i) => (
-                              <p key={i} className="whitespace-pre-wrap">
-                                {line}
-                              </p>
-                            ))}
-                          </div>
-                          {ep.note && (
-                            <p className="mt-4 border-t border-[#1C100D]/15 pt-3 text-[11px] italic text-[#78350F]">
-                              {ep.note}
-                            </p>
-                          )}
-                        </article>
-                      </div>
-                    </div>
-                  </section>
-                );
+            {/* ALL MINH CHỨNG ĐÍNH KÈM — Exact replica of ProjectDetailView.tsx "Toàn bộ (.docx)" viewer */}
+            {(() => {
+              let weekImageCount = 0;
+              for (const ep of project.evidencePages) {
+                for (const it of ep.items ?? []) {
+                  weekImageCount += it.images?.length ?? 0;
+                }
               }
+              const docLabel =
+                project.evidenceDocLabel ||
+                `Bài tập tuần ${Number(project.index)} - ${profile.fullName}.docx`;
+              const detailT = UI_TEXT[lang].detail;
 
-              return chunks.map((items, cIdx) => (
-                <section
-                  key={`${project.id}-ep-${ep.pageNumber}-c${cIdx}`}
-                  data-capture-page="true"
-                  data-capture-bg={pageBg}
-                  data-capture-label={`Tuần ${project.index} · Minh chứng tr.${ep.pageNumber}${chunks.length > 1 ? ` (${cIdx + 1}/${chunks.length})` : ''}`}
-                  className={slideBase}
-                  style={slideStyle}
-                >
-                  <div
-                    className="overflow-hidden rounded-2xl border"
-                    style={{ backgroundColor: sheetBg, borderColor: borderStrong }}
-                  >
+              let renderedFirstHeader = false;
+              const renderMinhChungTopChrome = () => (
+                <div className="mb-4 space-y-3">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h3
+                      className="font-serif-accent text-2xl font-bold tracking-tight"
+                      style={{ color: textPrimary }}
+                    >
+                      {detailT.evidenceLabel}
+                    </h3>
                     <div
-                      className="flex items-center justify-between gap-4 border-b px-6 py-3 font-mono-tabular text-[10.5px]"
+                      className="inline-flex items-center rounded-full border p-0.5"
                       style={{
-                        backgroundColor: isDark ? '#1A0F0B' : '#FEF3C7',
+                        backgroundColor: isDark ? 'rgba(22,12,9,0.92)' : 'rgba(255,255,255,0.9)',
                         borderColor: borderMain,
-                        color: goldSoft,
                       }}
                     >
-                      <span className="truncate pr-4">
-                        TUẦN {project.index} · {ep.heading || project.evidenceDocLabel || title}
+                      <span
+                        className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold"
+                        style={{
+                          backgroundColor: isDark ? '#F59E0B' : '#1C100D',
+                          color: isDark ? '#070403' : '#FFF7ED',
+                        }}
+                      >
+                        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                        Toàn bộ (.docx)
                       </span>
-                      <span className="shrink-0 whitespace-nowrap">
-                        TR. {ep.pageNumber}
-                        {chunks.length > 1 ? ` · PHẦN ${cIdx + 1}/${chunks.length}` : ''}
+                      <span
+                        className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold"
+                        style={{ color: textMuted }}
+                      >
+                        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                        Chia trang ({project.evidencePages.length})
                       </span>
-                    </div>
-
-                    <div className="p-6" style={{ backgroundColor: isDark ? '#1B1210' : '#EFE7DD' }}>
-                      <article className="rounded-md bg-white px-7 py-6 text-[#0B0F17]">
-                        {cIdx === 0 && ep.heading && (
-                          <h3 className="mb-3 border-b border-[#B45309]/30 pb-2 font-serif-accent text-xl font-bold text-[#1C100D]">
-                            {ep.heading}
-                          </h3>
-                        )}
-
-                        <div className="space-y-2.5 text-[12px] leading-[1.66]">
-                          {items.map((item, iIdx) => (
-                            <div key={iIdx}>
-                              {item.text && (
-                                <p
-                                  className={`whitespace-pre-wrap ${
-                                    item.bold ? 'font-bold text-[#1C100D]' : 'text-[#0B0F17]/90'
-                                  }`}
-                                >
-                                  {item.text}
-                                </p>
-                              )}
-                              {item.subLines && item.subLines.length > 0 && (
-                                <ul className="mt-1 list-disc space-y-1 pl-4 text-[11.5px] text-[#0B0F17]/82">
-                                  {item.subLines.map((sub, sIdx) => (
-                                    <li key={sIdx} className="whitespace-pre-wrap">
-                                      {sub}
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
-                              {item.table && <CaptureTable table={item.table} />}
-                              {item.images && item.images.length > 0 && (
-                                <CaptureImages
-                                  images={item.images}
-                                  fallbackAlt={`${title} — Minh chứng`}
-                                />
-                              )}
-                            </div>
-                          ))}
-                        </div>
-
-                        {cIdx === chunks.length - 1 && ep.note && (
-                          <p className="mt-4 border-t border-[#1C100D]/15 pt-2.5 text-[10.5px] italic text-[#78350F]">
-                            {ep.note}
-                          </p>
-                        )}
-                      </article>
+                      <span
+                        className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold"
+                        style={{ color: textMuted }}
+                      >
+                        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                        PDF gốc
+                      </span>
                     </div>
                   </div>
-                </section>
-              ));
-            })}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div
+                      className="inline-flex h-[34px] items-center rounded-full border px-1 font-mono-tabular text-[11px] font-semibold"
+                      style={{
+                        backgroundColor: isDark ? 'rgba(22,12,9,0.92)' : 'rgba(255,255,255,0.9)',
+                        borderColor: borderMain,
+                        color: textPrimary,
+                      }}
+                    >
+                      <span className="inline-flex h-7 w-7 items-center justify-center opacity-80">A-</span>
+                      <span
+                        className="inline-flex h-7 items-center justify-center px-2"
+                        style={{ color: goldLabel }}
+                      >
+                        A
+                      </span>
+                      <span className="inline-flex h-7 w-7 items-center justify-center opacity-80">A+</span>
+                    </div>
+                    <span
+                      className="inline-flex h-[34px] items-center gap-1 rounded-full border px-3 font-mono-tabular text-[11px] font-semibold"
+                      style={{ borderColor: borderStrong, color: textMuted }}
+                    >
+                      <AlignLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      Full
+                    </span>
+                    <span
+                      className="inline-flex h-[34px] items-center rounded-full border px-3 font-mono-tabular text-[11px] font-semibold"
+                      style={{ borderColor: borderStrong, color: textMuted }}
+                    >
+                      Aa+
+                    </span>
+                    <span
+                      className="inline-flex h-[34px] items-center gap-1 rounded-full border px-3 font-mono-tabular text-[11px] font-semibold"
+                      style={{ borderColor: borderStrong, color: textMuted }}
+                    >
+                      <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                      {lang === 'vi' ? 'Dịu mắt' : 'Amber'}
+                    </span>
+                    <span className="inline-flex h-[34px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#991B1B] to-[#D97706] px-4 text-xs font-semibold text-[#FFF7ED]">
+                      <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                      {detailT.printSingle}
+                    </span>
+                  </div>
+                </div>
+              );
+
+              return project.evidencePages.map((ep) => {
+                const chunks = chunkEvidencePage(ep);
+                const pageChunks: Array<{ items: EvidenceItem[] | null; cIdx: number; total: number }> =
+                  chunks.length === 0
+                    ? [{ items: null, cIdx: 0, total: 1 }]
+                    : chunks.map((items, cIdx) => ({ items, cIdx, total: chunks.length }));
+
+                return pageChunks.map(({ items, cIdx, total }) => {
+                  const showFullTop = !renderedFirstHeader;
+                  renderedFirstHeader = true;
+
+                  return (
+                    <section
+                      key={`${project.id}-ep-${ep.pageNumber}-c${cIdx}`}
+                      data-capture-page="true"
+                      data-capture-bg={pageBg}
+                      data-capture-label={`Tuần ${project.index} · Minh chứng tr.${ep.pageNumber}${total > 1 ? ` (${cIdx + 1}/${total})` : ''}`}
+                      className={slideBase}
+                      style={slideStyle}
+                    >
+                      <div
+                        className="overflow-hidden rounded-2xl border px-9 py-7"
+                        style={sheetStyle}
+                      >
+                        {showFullTop && renderMinhChungTopChrome()}
+
+                        {/* Exact .docx Document Header Bar matching ProjectDetailView.tsx */}
+                        <div
+                          className="flex items-center justify-between gap-3 rounded-t-xl border px-4 py-2.5 text-xs"
+                          style={{
+                            backgroundColor: isDark ? '#160C09' : '#FEF3C7',
+                            borderColor: isDark ? 'rgba(245,158,11,0.22)' : 'rgba(180,83,9,0.25)',
+                            color: isDark ? 'rgba(255,247,237,0.85)' : '#1C100D',
+                          }}
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded bg-[#D97706] text-[9px] font-black text-[#070403]">
+                              W
+                            </span>
+                            <span className="truncate font-semibold">{docLabel}</span>
+                            <span
+                              className="shrink-0 font-mono-tabular text-[10px] font-medium uppercase tracking-wider"
+                              style={{ color: isDark ? 'rgba(253,230,138,0.8)' : '#78350F' }}
+                            >
+                              ·{' '}
+                              {weekImageCount > 0
+                                ? `DOCX · ${weekImageCount} ảnh minh chứng`
+                                : 'DOCX'}
+                              {!showFullTop && ` · TR. ${ep.pageNumber}`}
+                              {total > 1 ? ` (${cIdx + 1}/${total})` : ''}
+                            </span>
+                          </div>
+                          <span
+                            className="inline-flex shrink-0 items-center gap-1 font-semibold"
+                            style={{ color: isDark ? '#FDE68A' : '#92400E' }}
+                          >
+                            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            {lang === 'vi' ? 'Phóng to' : 'Expand'}
+                          </span>
+                        </div>
+
+                        {/* Dark viewport frame + crisp white Word-style paper sheet */}
+                        <div
+                          className="rounded-b-xl border border-t-0 p-6"
+                          style={{
+                            backgroundColor: isDark ? '#1B1210' : '#EFE7DD',
+                            borderColor: isDark ? 'rgba(245,158,11,0.2)' : 'rgba(180,83,9,0.22)',
+                          }}
+                        >
+                          <article className="mx-auto max-w-[920px] rounded-[4px] border border-[#0B0F17]/20 bg-white p-9 text-[#0B0F17] shadow-md">
+                            {items === null ? (
+                              <div className="space-y-2.5 text-[14px] leading-[1.85] text-[#0B0F17]">
+                                {ep.heading && (
+                                  <h4 className="mb-2 font-bold text-[#0B0F17]">{ep.heading}</h4>
+                                )}
+                                {ep.lines.map((line, i) => (
+                                  <p key={i} className="whitespace-pre-wrap">
+                                    {line}
+                                  </p>
+                                ))}
+                              </div>
+                            ) : (
+                              <div className="space-y-4">
+                                {items.map((item, iIdx) => (
+                                  <div key={iIdx} className="space-y-2.5">
+                                    {item.text && (
+                                      <p
+                                        className={`whitespace-pre-wrap text-[14px] leading-[1.75] text-[#0B0F17] ${
+                                          item.bold ? 'font-bold' : ''
+                                        }`}
+                                      >
+                                        {item.text}
+                                      </p>
+                                    )}
+                                    {item.subLines && item.subLines.length > 0 && (
+                                      <div className="space-y-1.5 text-[14px] leading-[1.75] text-[#0B0F17]">
+                                        {item.subLines.map((sub, sIdx) => (
+                                          <p key={sIdx} className="whitespace-pre-wrap">
+                                            {sub}
+                                          </p>
+                                        ))}
+                                      </div>
+                                    )}
+                                    {item.table && <CaptureTable table={item.table} />}
+                                    {item.images && item.images.length > 0 && (
+                                      <CaptureImages
+                                        images={item.images}
+                                        fallbackAlt={`${title} — Minh chứng`}
+                                      />
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </article>
+                        </div>
+                      </div>
+                    </section>
+                  );
+                });
+              });
+            })()}
           </div>
         );
       })}

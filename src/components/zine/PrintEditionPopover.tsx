@@ -100,8 +100,8 @@ export function PrintEditionPopover({
               </p>
               <p className="mt-0.5 text-[11px] leading-snug text-[#FFF7ED]/78">
                 {lang === 'vi'
-                  ? 'Chụp trọn bộ giao diện web như ảnh màn hình (Bìa, Giới thiệu + Lộ trình + Heatmap, 7 Poster + Chòm sao, Tổng quan 7 tuần, Kết luận + 3 lớp mực + Thư tri ân, Thư mục 7 PDF & Mystery Box) và ghép nguyên bản 100% cả 7 tệp PDF bài tập gốc (81 trang, không chỉnh sửa).'
-                  : 'Screenshot-style capture of every web section (Cover, About + Roadmap + Heatmap, 7 Posters + Constellation, 7 Week Overviews, Conclusion + 3-Plate + Gratitude, 7-PDF Folder & Mystery Box) merged with all 7 original untouched assignment PDFs (81 pages).'}
+                  ? 'Chụp trọn bộ như ảnh màn hình theo giao diện web: Bìa, Giới thiệu + Lộ trình + Heatmap, 7 Poster + Chòm sao, Tổng quan 7 tuần + nguyên mục Minh chứng đính kèm (đầy đủ chữ, 12 bảng & 60 ảnh nét nguyên cỡ), Kết luận + 3 lớp mực + Thư tri ân, Thư mục 7 PDF & Mystery Box.'
+                  : 'Screenshot-style capture matching your live site: Cover, About + Roadmap + Heatmap, 7 Posters + Constellation, 7 Week Overviews + full Evidence Viewer sections (all text, 12 tables & 60 full-size screenshots), Conclusion + 3-Plate + Gratitude, 7-PDF Folder & Mystery Box.'}
               </p>
             </div>
           </button>
