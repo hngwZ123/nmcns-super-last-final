@@ -21,7 +21,21 @@ export default class Objects
         this.container.matrixAutoUpdate = false
 
         this.items = []
+        this.dynamicItems = []
         this.floorShadows = []
+
+        this.time.on('tick', () =>
+        {
+            for(let i = 0; i < this.dynamicItems.length; i++)
+            {
+                const item = this.dynamicItems[i]
+                const body = item.collision.body
+                if(body.sleepState === 2 && item._syncedOnce) continue
+                item.container.position.copy(body.position)
+                item.container.quaternion.copy(body.quaternion)
+                item._syncedOnce = true
+            }
+        })
 
         this.setParsers()
         this.setMerge()
@@ -342,14 +356,11 @@ export default class Objects
             this.shadows.add(object.container, _options.shadow)
         }
 
-        // Time tick event
+        // Register in batched dynamic sync loop (skips sleeping bodies)
         if(_options.mass > 0)
         {
-            this.time.on('tick', () =>
-            {
-                object.container.position.copy(object.collision.body.position)
-                object.container.quaternion.copy(object.collision.body.quaternion)
-            })
+            object._syncedOnce = false
+            this.dynamicItems.push(object)
         }
 
         // Save

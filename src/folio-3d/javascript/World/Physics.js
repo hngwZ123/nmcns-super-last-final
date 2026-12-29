@@ -2,6 +2,18 @@ import CANNON from 'cannon'
 import * as THREE from 'three'
 import { webAudioSynth } from '../../utils/webAudioSynth'
 
+const FIXED_DT = 1 / 60
+const FIXED_DT_MS = 1000 / 60
+const _posDelta = new CANNON.Vec3()
+const _localForward = new CANNON.Vec3(1, 0, 0)
+const _localUp = new CANNON.Vec3(0, 0, 1)
+const _worldUp = new CANNON.Vec3()
+const _worldFwdTmp = new CANNON.Vec3()
+const _slowDownForce = new CANNON.Vec3()
+const _wheelFlipQuat = new CANNON.Quaternion()
+_wheelFlipQuat.setFromAxisAngle(new CANNON.Vec3(0, 0, 1), Math.PI)
+const _upAxisCannon = new CANNON.Vec3(0, 0, 1)
+
 export default class Physics
 {
     constructor(_options)
@@ -26,9 +38,29 @@ export default class Physics
         this.setFloor()
         this.setCar()
 
+        this.debugBodies = []
+
         this.time.on('tick', () =>
         {
-            this.world.step(this.time.delta / 1000)
+            this.world.step(FIXED_DT, Math.min(this.time.delta, 50) / 1000, 3)
+
+            if (this.models.container.visible && this.debugBodies.length > 0)
+            {
+                for (let i = 0; i < this.debugBodies.length; i++)
+                {
+                    const item = this.debugBodies[i]
+                    item.model.container.position.set(item.body.position.x, item.body.position.y, item.body.position.z)
+                    item.model.container.quaternion.set(item.body.quaternion.x, item.body.quaternion.y, item.body.quaternion.z, item.body.quaternion.w)
+                    if (item.dynamic)
+                    {
+                        const mat = item.body.sleepState === 2 ? this.models.materials.dynamicSleeping : this.models.materials.dynamic
+                        for (const _mesh of item.model.container.children)
+                        {
+                            _mesh.material = mat
+                        }
+                    }
+                }
+            }
         })
     }
 
@@ -37,7 +69,9 @@ export default class Physics
         this.world = new CANNON.World()
         this.world.gravity.set(0, 0, - 3.25 * 4)
         this.world.allowSleep = true
-        // this.world.broadphase = new CANNON.SAPBroadphase(this.world)
+        this.world.broadphase = new CANNON.SAPBroadphase(this.world)
+        this.world.broadphase.axisIndex = 1
+        this.world.broadphase.useBoundingBoxes = true
         this.world.defaultContactMaterial.friction = 0
         this.world.defaultContactMaterial.restitution = 0.2
 
@@ -323,14 +357,12 @@ export default class Physics
             const fallen = body.position.z < -4 || !Number.isFinite(body.position.x)
             if (fallen) {
                 body.position.set(0, -1.2, 2.2)
-                body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -Math.PI * 0.5)
+                body.quaternion.setFromAxisAngle(_upAxisCannon, -Math.PI * 0.5)
             } else {
-                const fwd = new CANNON.Vec3(1, 0, 0)
-                const worldFwd = new CANNON.Vec3()
-                body.vectorToWorldFrame(fwd, worldFwd)
-                const yaw = Math.atan2(worldFwd.y, worldFwd.x)
+                body.vectorToWorldFrame(_localForward, _worldFwdTmp)
+                const yaw = Math.atan2(_worldFwdTmp.y, _worldFwdTmp.x)
                 body.position.set(body.position.x, body.position.y, 1.8)
-                body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), yaw)
+                body.quaternion.setFromAxisAngle(_upAxisCannon, yaw)
             }
             body.velocity.set(0, 0, 0)
             body.angularVelocity.set(0, 0, 0)
@@ -377,39 +409,42 @@ export default class Physics
          */
         this.world.addEventListener('postStep', () =>
         {
-            // Update speed
-            let positionDelta = new CANNON.Vec3()
-            positionDelta = positionDelta.copy(this.car.chassis.body.position)
-            positionDelta = positionDelta.vsub(this.car.oldPosition)
+            if (!this.car?.chassis?.body) return
+            const chassisBody = this.car.chassis.body
 
-            this.car.oldPosition.copy(this.car.chassis.body.position)
-            this.car.speed = positionDelta.length() / this.time.delta
+            // Update speed (zero per-substep allocations, normalized to fixed 60Hz step)
+            _posDelta.copy(chassisBody.position)
+            _posDelta.vsub(this.car.oldPosition, _posDelta)
+
+            this.car.oldPosition.copy(chassisBody.position)
+            this.car.speed = _posDelta.length() / FIXED_DT_MS
 
             // Update forward
-            const localForward = new CANNON.Vec3(1, 0, 0)
-            this.car.chassis.body.vectorToWorldFrame(localForward, this.car.worldForward)
+            chassisBody.vectorToWorldFrame(_localForward, this.car.worldForward)
             this.car.angle = Math.atan2(this.car.worldForward.y, this.car.worldForward.x)
 
-            this.car.forwardSpeed = this.car.worldForward.dot(positionDelta)
+            this.car.forwardSpeed = this.car.worldForward.dot(_posDelta)
             this.car.goingForward = this.car.forwardSpeed > 0
 
-            // Updise down
-            const localUp = new CANNON.Vec3(0, 0, 1)
-            const worldUp = new CANNON.Vec3()
-            this.car.chassis.body.vectorToWorldFrame(localUp, worldUp)
+            // Upside down check
+            chassisBody.vectorToWorldFrame(_localUp, _worldUp)
 
-            if(worldUp.dot(localUp) < 0.5)
+            if(_worldUp.dot(_localUp) < 0.5)
             {
                 if(this.car.upsideDown.state === 'watching')
                 {
                     this.car.upsideDown.state = 'pending'
+                    if (this.car.upsideDown.pendingTimeout) window.clearTimeout(this.car.upsideDown.pendingTimeout)
                     this.car.upsideDown.pendingTimeout = window.setTimeout(() =>
                     {
+                        this.car.upsideDown.pendingTimeout = null
                         this.car.upsideDown.state = 'turning'
-                        this.car.jump(true)
+                        if (this.car?.chassis?.body) this.car.jump(true)
 
+                        if (this.car.upsideDown.turningTimeout) window.clearTimeout(this.car.upsideDown.turningTimeout)
                         this.car.upsideDown.turningTimeout = window.setTimeout(() =>
                         {
+                            this.car.upsideDown.turningTimeout = null
                             this.car.upsideDown.state = 'watching'
                         }, 1000)
                     }, 1000)
@@ -421,6 +456,7 @@ export default class Physics
                 {
                     this.car.upsideDown.state = 'watching'
                     window.clearTimeout(this.car.upsideDown.pendingTimeout)
+                    this.car.upsideDown.pendingTimeout = null
                 }
             }
 
@@ -430,31 +466,27 @@ export default class Physics
                 this.car.vehicle.updateWheelTransform(i)
 
                 const transform = this.car.vehicle.wheelInfos[i].worldTransform
-                this.car.wheels.bodies[i].position.copy(transform.position)
-                this.car.wheels.bodies[i].quaternion.copy(transform.quaternion)
+                const wheelBody = this.car.wheels.bodies[i]
+                wheelBody.position.copy(transform.position)
+                wheelBody.quaternion.copy(transform.quaternion)
 
-                // Rotate the wheels on the right
+                // Rotate the wheels on the right in-place without allocating quaternions
                 if(i === 1 || i === 3)
                 {
-                    const rotationQuaternion = new CANNON.Quaternion(0, 0, 0, 1)
-                    rotationQuaternion.setFromAxisAngle(new CANNON.Vec3(0, 0, 1), Math.PI)
-                    this.car.wheels.bodies[i].quaternion = this.car.wheels.bodies[i].quaternion.mult(rotationQuaternion)
+                    wheelBody.quaternion.mult(_wheelFlipQuat, wheelBody.quaternion)
                 }
             }
 
-            // Slow down back
+            // Slow down when coasting
             if(!this.controls.actions.up && !this.controls.actions.down)
             {
-                let slowDownForce = this.car.worldForward.clone()
-
+                _slowDownForce.copy(this.car.worldForward)
                 if(this.car.goingForward)
                 {
-                    slowDownForce = slowDownForce.negate()
+                    _slowDownForce.negate(_slowDownForce)
                 }
-
-                slowDownForce = slowDownForce.scale(this.car.chassis.body.velocity.length() * 0.1)
-
-                this.car.chassis.body.applyImpulse(slowDownForce, this.car.chassis.body.position)
+                _slowDownForce.scale(chassisBody.velocity.length() * 0.1, _slowDownForce)
+                chassisBody.applyImpulse(_slowDownForce, chassisBody.position)
             }
         })
 
@@ -821,19 +853,11 @@ export default class Physics
         collision.origin.quaternion = collision.body.quaternion.clone()
         collision.origin.sleep = _options.sleep
 
-        // Time tick update
-        this.time.on('tick', () =>
-        {
-            collision.model.container.position.set(collision.body.position.x, collision.body.position.y, collision.body.position.z)
-            collision.model.container.quaternion.set(collision.body.quaternion.x, collision.body.quaternion.y, collision.body.quaternion.z, collision.body.quaternion.w)
-
-            if(this.models.container.visible && _options.mass > 0)
-            {
-                for(const _mesh of collision.model.container.children)
-                {
-                    _mesh.material = collision.body.sleepState === 2 ? this.models.materials.dynamicSleeping : this.models.materials.dynamic
-                }
-            }
+        // Register in batched debug wireframe list (only updated when models.container.visible is true)
+        this.debugBodies.push({
+            body: collision.body,
+            model: collision.model,
+            dynamic: _options.mass > 0,
         })
 
         // Reset
@@ -849,5 +873,18 @@ export default class Physics
         }
 
         return collision
+    }
+
+    destroy()
+    {
+        if (this.car?.upsideDown?.pendingTimeout) {
+            window.clearTimeout(this.car.upsideDown.pendingTimeout)
+            this.car.upsideDown.pendingTimeout = null
+        }
+        if (this.car?.upsideDown?.turningTimeout) {
+            window.clearTimeout(this.car.upsideDown.turningTimeout)
+            this.car.upsideDown.turningTimeout = null
+        }
+        this.debugBodies.length = 0
     }
 }

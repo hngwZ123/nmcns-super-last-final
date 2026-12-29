@@ -1,6 +1,11 @@
 import * as THREE from 'three'
 import ShadowMaterial from '../Materials/Shadow.js'
 
+const _sunOffset = new THREE.Vector3()
+const _rotVec = new THREE.Vector3()
+const _projVec = new THREE.Vector3()
+const _upVec = new THREE.Vector3(0, 0, 1)
+
 export default class Shadows
 {
     constructor(_options)
@@ -56,41 +61,74 @@ export default class Shadows
         this.setMaterials()
         this.setGeometry()
 
-        // Time tick
+        this._lastAlpha = -1
+        this._lastSunX = NaN
+        this._lastSunY = NaN
+
+        // Time tick (zero GC allocations + skip unchanged shadows)
         this.time.on('tick', () =>
         {
+            const globalAlpha = this.alpha
+            if (globalAlpha <= 0.001 && this._lastAlpha <= 0.001) return
+
+            const globalChanged =
+                globalAlpha !== this._lastAlpha ||
+                this.sun.vector.x !== this._lastSunX ||
+                this.sun.vector.y !== this._lastSunY
+            this._lastAlpha = globalAlpha
+            this._lastSunX = this.sun.vector.x
+            this._lastSunY = this.sun.vector.y
+
             for(const _shadow of this.items)
             {
-                // Position
-                const z = Math.max(_shadow.reference.position.z + _shadow.offsetZ, 0)
-                const sunOffset = this.sun.vector.clone().multiplyScalar(z)
+                const pos = _shadow.reference.position
+                const quat = _shadow.reference.quaternion
 
-                _shadow.mesh.position.x = _shadow.reference.position.x + sunOffset.x
-                _shadow.mesh.position.y = _shadow.reference.position.y + sunOffset.y
+                if (
+                    !globalChanged &&
+                    _shadow._lx === pos.x &&
+                    _shadow._ly === pos.y &&
+                    _shadow._lz === pos.z &&
+                    _shadow._qx === quat.x &&
+                    _shadow._qy === quat.y &&
+                    _shadow._qz === quat.z &&
+                    _shadow._qw === quat.w
+                ) {
+                    continue
+                }
+                _shadow._lx = pos.x
+                _shadow._ly = pos.y
+                _shadow._lz = pos.z
+                _shadow._qx = quat.x
+                _shadow._qy = quat.y
+                _shadow._qz = quat.z
+                _shadow._qw = quat.w
+
+                // Position
+                const z = Math.max(pos.z + _shadow.offsetZ, 0)
+                _sunOffset.copy(this.sun.vector).multiplyScalar(z)
+
+                _shadow.mesh.position.x = pos.x + _sunOffset.x
+                _shadow.mesh.position.y = pos.y + _sunOffset.y
 
                 // Angle
-                // Project the rotation as a vector on a plane and extract the angle
-                const rotationVector = new THREE.Vector3(1, 0, 0)
-                rotationVector.applyQuaternion(_shadow.reference.quaternion)
-                // const planeVector = new THREE.Vector3(0, 0, 1)
-                // planeVector.normalize()
-                const projectedRotationVector = rotationVector.clone().projectOnPlane(new THREE.Vector3(0, 0, 1))
+                _rotVec.set(1, 0, 0).applyQuaternion(quat)
+                _projVec.copy(_rotVec).projectOnPlane(_upVec)
 
-                let orientationAlpha = Math.abs(rotationVector.angleTo(new THREE.Vector3(0, 0, 1)) - Math.PI * 0.5) / (Math.PI * 0.5)
+                let orientationAlpha = Math.abs(_rotVec.angleTo(_upVec) - Math.PI * 0.5) / (Math.PI * 0.5)
                 orientationAlpha /= 0.5
                 orientationAlpha -= 1 / 0.5
                 orientationAlpha = Math.abs(orientationAlpha)
                 orientationAlpha = Math.min(Math.max(orientationAlpha, 0), 1)
 
-                const angle = Math.atan2(projectedRotationVector.y, projectedRotationVector.x)
-                _shadow.mesh.rotation.z = angle
+                _shadow.mesh.rotation.z = Math.atan2(_projVec.y, _projVec.x)
 
                 // Alpha
                 let alpha = (this.maxDistance - z) / this.maxDistance
                 alpha = Math.min(Math.max(alpha, 0), 1)
                 alpha = Math.pow(alpha, this.distancePower)
 
-                _shadow.material.uniforms.uAlpha.value = this.alpha * _shadow.alpha * orientationAlpha * alpha
+                _shadow.material.uniforms.uAlpha.value = globalAlpha * _shadow.alpha * orientationAlpha * alpha
             }
         })
     }

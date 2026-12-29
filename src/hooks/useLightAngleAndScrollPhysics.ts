@@ -22,11 +22,24 @@ export function useLightAngleAndScrollPhysics(enabled: boolean, perfTier: PerfTi
       return;
     }
 
+    const isSuspended = () =>
+      document.hidden || document.body?.dataset?.folio3dActive === '1';
+
     let rafPointer: number | null = null;
+    let rafScroll: number | null = null;
     let targetAngle = 0;
     let currentAngle = 0;
+    let cachedMaxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+
+    const onResize = () => {
+      cachedMaxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+    };
 
     const tickAngle = () => {
+      if (isSuspended()) {
+        rafPointer = null;
+        return;
+      }
       currentAngle += (targetAngle - currentAngle) * 0.12;
       root.style.setProperty('--light-angle', `${currentAngle.toFixed(2)}deg`);
       root.style.setProperty('--light-angle-num', currentAngle.toFixed(2));
@@ -38,7 +51,7 @@ export function useLightAngleAndScrollPhysics(enabled: boolean, perfTier: PerfTi
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (perfTier === 'eco') return;
+      if (perfTier === 'eco' || isSuspended()) return;
       const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
       targetAngle = Math.max(-18, Math.min(18, nx * 18));
       if (rafPointer === null) {
@@ -50,11 +63,12 @@ export function useLightAngleAndScrollPhysics(enabled: boolean, perfTier: PerfTi
     let lastTime = performance.now();
     let skewResetTimer: number | null = null;
 
-    const onScroll = () => {
+    const flushScroll = () => {
+      rafScroll = null;
+      if (isSuspended()) return;
       const y = window.scrollY;
       const now = performance.now();
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const progress = Math.max(0, Math.min(1, y / maxScroll));
+      const progress = Math.max(0, Math.min(1, y / cachedMaxScroll));
 
       // #08 Kelvin temperature interpolation: 3200K warm gold -> 2400K rich amber -> 1800K tungsten crimson
       root.style.setProperty('--kelvin-progress', progress.toFixed(3));
@@ -81,13 +95,21 @@ export function useLightAngleAndScrollPhysics(enabled: boolean, perfTier: PerfTi
       lastTime = now;
     };
 
+    const onScroll = () => {
+      if (isSuspended() || rafScroll !== null) return;
+      rafScroll = window.requestAnimationFrame(flushScroll);
+    };
+
+    window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    flushScroll();
 
     return () => {
       if (rafPointer !== null) window.cancelAnimationFrame(rafPointer);
+      if (rafScroll !== null) window.cancelAnimationFrame(rafScroll);
       if (skewResetTimer !== null) window.clearTimeout(skewResetTimer);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('scroll', onScroll);
     };

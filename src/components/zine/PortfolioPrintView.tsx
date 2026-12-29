@@ -114,9 +114,17 @@ export function PortfolioPrintView({
           <p className="font-mono-tabular text-[11px] uppercase tracking-[0.26em] text-[#B45309]">
             {UI_TEXT[lang].cover.subtitleLine1} {UI_TEXT[lang].cover.subtitleLine2}
           </p>
-          <h1 className="mt-6 font-serif-accent text-7xl font-bold leading-tight tracking-tight text-[#1C100D]">
-            Portfolio
-          </h1>
+          <h1 className="sr-only">Portfolio</h1>
+          <img
+            src="/assets/portfolio-script-demo.png"
+            alt="Portfolio"
+            loading="eager"
+            decoding="sync"
+            className="mx-auto mt-5 block h-auto w-[138mm] max-w-full object-contain"
+            style={{
+              filter: 'brightness(0.24) sepia(0.85) saturate(2.1) contrast(1.4)',
+            }}
+          />
           <div className="mx-auto mt-6 h-[2px] w-24 bg-[#B45309]" />
           <p className="mt-6 font-serif-accent text-2xl italic text-[#78350F]">
             {profile.fullName}

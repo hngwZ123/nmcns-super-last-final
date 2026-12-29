@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
  * Scoped CSS keyframes for the hero script wordmark cinematic effects.
  * Respects prefers-reduced-motion automatically.
  */
-function HeroScriptFxStyles() {
+export function HeroScriptFxStyles() {
   return (
     <style>{`
       @keyframes hswSpecularSweep {

@@ -12,8 +12,10 @@ export default class Areas {
         this.time = _options.time
         this.debug = _options.debug
         this.signal = _options.signal
+        this.isPaused = _options.isPaused
 
         this.items = []
+        this.mouseMeshes = []
         this.container = new THREE.Object3D()
         this.container.matrixAutoUpdate = false
 
@@ -47,8 +49,7 @@ export default class Areas {
                 this.mouse.coordinates.x = (e.clientX / window.innerWidth) * 2 - 1
                 this.mouse.coordinates.y = -(e.clientY / window.innerHeight) * 2 + 1
                 this.mouse.raycaster.setFromCamera(this.mouse.coordinates, this.camera.instance)
-                const objects = this.items.map((_area) => _area.mouseMesh)
-                const intersects = this.mouse.raycaster.intersectObjects(objects)
+                const intersects = this.mouse.raycaster.intersectObjects(this.mouseMeshes)
                 if (intersects.length) {
                     const hitArea = this.items.find((_area) => _area.mouseMesh === intersects[0].object)
                     hitArea?.interact(false)
@@ -60,8 +61,10 @@ export default class Areas {
         this.renderer.domElement.addEventListener(
             'touchstart',
             (_event) => {
-                this.mouse.coordinates.x = (_event.changedTouches[0].clientX / window.innerWidth) * 2 - 1
-                this.mouse.coordinates.y = -(_event.changedTouches[0].clientY / window.innerHeight) * 2 + 1
+                const touch = _event.changedTouches?.[0]
+                if (!touch) return
+                this.mouse.coordinates.x = (touch.clientX / window.innerWidth) * 2 - 1
+                this.mouse.coordinates.y = -(touch.clientY / window.innerHeight) * 2 + 1
                 this.mouse.needsUpdate = true
                 this.time.on('tick.areaTouch', () => {
                     this.time.off('tick.areaTouch')
@@ -77,8 +80,7 @@ export default class Areas {
             if (this.mouse.needsUpdate) {
                 this.mouse.needsUpdate = false
                 this.mouse.raycaster.setFromCamera(this.mouse.coordinates, this.camera.instance)
-                const objects = this.items.map((_area) => _area.mouseMesh)
-                const intersects = this.mouse.raycaster.intersectObjects(objects)
+                const intersects = this.mouse.raycaster.intersectObjects(this.mouseMeshes)
 
                 if (intersects.length) {
                     const area = this.items.find((_area) => _area.mouseMesh === intersects[0].object)
@@ -107,6 +109,7 @@ export default class Areas {
             sounds: this.sounds,
             time: this.time,
             signal: this.signal,
+            isPaused: this.isPaused,
             hasKey: true,
             testCar: true,
             active: true,
@@ -114,6 +117,9 @@ export default class Areas {
         })
         this.container.add(area.container)
         this.items.push(area)
+        if (area.mouseMesh) {
+            this.mouseMeshes.push(area.mouseMesh)
+        }
         return area
     }
 }

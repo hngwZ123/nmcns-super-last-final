@@ -23,6 +23,7 @@ export default class Area extends EventEmitter {
         this.testCar = _options.testCar
         this.active = _options.active
         this.signal = _options.signal
+        this.isPaused = _options.isPaused
 
         this.isIn = false
 
@@ -96,7 +97,9 @@ export default class Area extends EventEmitter {
         this.container.add(this.fence.mesh)
 
         this.time.on('tick', () => {
-            this.fence.material.uniforms.uTime.value = this.time.elapsed
+            if (this.fence.mesh.position.z > -this.fence.depth + 0.001) {
+                this.fence.material.uniforms.uTime.value = this.time.elapsed
+            }
         })
     }
 
@@ -246,7 +249,18 @@ export default class Area extends EventEmitter {
         window.addEventListener(
             'keydown',
             (_event) => {
-                if ((_event.key === 'f' || _event.key === 'e' || _event.key === 'Enter') && this.isIn) {
+                if (!this.isIn || this.isPaused?.()) return
+                const target = _event.target
+                if (
+                    target &&
+                    (target.tagName === 'INPUT' ||
+                        target.tagName === 'TEXTAREA' ||
+                        target.tagName === 'SELECT' ||
+                        target.isContentEditable)
+                ) {
+                    return
+                }
+                if (_event.key === 'f' || _event.key === 'e' || _event.key === 'Enter') {
                     this.interact()
                 }
             },

@@ -5,10 +5,10 @@ export default class Time extends EventEmitter {
         super()
         this.isSoftwareGl = Boolean(_options.isSoftwareGl)
         this.getRenderer = _options.getRenderer || null
-        this.start = Date.now()
+        this.start = performance.now()
         this.current = this.start
         this.elapsed = 0
-        this.delta = 16
+        this.delta = 16.6667
         this.stopped = false
         this.rafId = 0
         this.timeoutId = 0
@@ -48,13 +48,16 @@ export default class Time extends EventEmitter {
 
     tick() {
         if (this.stopped) return
-        const current = Date.now()
-        this.delta = current - this.current
+        const current = performance.now()
+        let delta = current - this.current
+        if (!Number.isFinite(delta) || delta < 1) {
+            delta = 1
+        } else if (delta > 50) {
+            delta = 50
+        }
+        this.delta = delta
         this.elapsed = current - this.start
         this.current = current
-        if (this.delta > 60) {
-            this.delta = 60
-        }
         this.trigger('tick')
         this.scheduleNext()
     }

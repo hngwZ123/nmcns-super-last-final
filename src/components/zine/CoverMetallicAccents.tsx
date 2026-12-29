@@ -1,8 +1,10 @@
-import { memo, type CSSProperties } from 'react';
+import { memo, useId, type CSSProperties } from 'react';
 
 interface CoverMetallicAccentsProps {
   effectsEnabled: boolean;
   perfTier?: 'full' | 'eco';
+  /** Omit CSS contain: layout paint when mounted inside offscreen PDF capture slides. */
+  disableContain?: boolean;
 }
 
 interface ChainLinkSpec {
@@ -52,12 +54,20 @@ const RIGHT_BALANCING_CHAIN: ChainLinkSpec[] = [
  * Heavy forged-steel/oxidized-copper 3D chain link with clean non-filtered AO shadow,
  * beveled cylindrical ridge, and bounce rim-lighting facing the central wordmark.
  */
-function ForgedChainLink({ link, idx }: { link: ChainLinkSpec; idx: number }) {
+function ForgedChainLink({
+  link,
+  idx,
+  idPrefix,
+}: {
+  link: ChainLinkSpec;
+  idx: number;
+  idPrefix: string;
+}) {
   const s = link.scale ?? 1;
   const rx = link.face === 'front' ? 14 : 6.2;
   const ry = link.face === 'front' ? 23 : 21;
   const bodyStroke = link.face === 'front' ? 8.2 : 6.6;
-  const rimGrad = link.lightSide === 'right' ? 'chainRimRight' : 'chainRimLeft';
+  const rimGrad = link.lightSide === 'right' ? `${idPrefix}-chainRimRight` : `${idPrefix}-chainRimLeft`;
   const rimOffsetX = link.lightSide === 'right' ? 2.1 : -2.1;
 
   return (
@@ -84,7 +94,11 @@ function ForgedChainLink({ link, idx }: { link: ChainLinkSpec; idx: number }) {
         rx={rx}
         ry={ry}
         fill="none"
-        stroke={link.face === 'front' ? 'url(#forgedSteelFront)' : 'url(#forgedSteelSide)'}
+        stroke={
+          link.face === 'front'
+            ? `url(#${idPrefix}-forgedSteelFront)`
+            : `url(#${idPrefix}-forgedSteelSide)`
+        }
         strokeWidth={bodyStroke}
       />
 
@@ -107,7 +121,7 @@ function ForgedChainLink({ link, idx }: { link: ChainLinkSpec; idx: number }) {
         rx={rx + 0.8}
         ry={ry + 0.4}
         fill="none"
-        stroke="url(#oxidizedCopperBevel)"
+        stroke={`url(#${idPrefix}-oxidizedCopperBevel)`}
         strokeWidth={link.face === 'front' ? 2.4 : 1.8}
         strokeOpacity="0.6"
         strokeDasharray={link.face === 'front' ? '34 52' : '22 38'}
@@ -140,7 +154,10 @@ function ForgedChainLink({ link, idx }: { link: ChainLinkSpec; idx: number }) {
 export const CoverMetallicAccents = memo(function CoverMetallicAccents({
   effectsEnabled,
   perfTier = 'full',
+  disableContain = false,
 }: CoverMetallicAccentsProps) {
+  const rawId = useId();
+  const idPrefix = `cma-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const parallaxOn = effectsEnabled && perfTier === 'full';
   const shardLeftStyle: CSSProperties | undefined = parallaxOn
     ? { transform: 'translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -14px), 0) rotate(calc(var(--light-angle-num, 0) * 0.14deg))' }
@@ -166,12 +183,12 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-[18] overflow-hidden"
-      style={{ contain: 'layout paint' }}
+      style={disableContain ? undefined : { contain: 'layout paint' }}
     >
       {/* Shared forged-metal & faceted-crystal SVG defs (zero SVG blur/drop-shadow filters) */}
       <svg className="absolute h-0 w-0" aria-hidden="true">
         <defs>
-          <linearGradient id="forgedSteelFront" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id={`${idPrefix}-forgedSteelFront`} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#1A1412" />
             <stop offset="28%" stopColor="#3A261C" />
             <stop offset="56%" stopColor="#1A1412" />
@@ -179,74 +196,74 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
             <stop offset="100%" stopColor="#0D0907" />
           </linearGradient>
 
-          <linearGradient id="forgedSteelSide" x1="100%" y1="0%" x2="0%" y2="100%">
+          <linearGradient id={`${idPrefix}-forgedSteelSide`} x1="100%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#3A261C" />
             <stop offset="35%" stopColor="#1A1412" />
             <stop offset="72%" stopColor="#52301E" />
             <stop offset="100%" stopColor="#0D0907" />
           </linearGradient>
 
-          <linearGradient id="oxidizedCopperBevel" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id={`${idPrefix}-oxidizedCopperBevel`} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#B45309" stopOpacity="0.9" />
             <stop offset="48%" stopColor="#5C2D18" stopOpacity="0.5" />
             <stop offset="100%" stopColor="#0D0907" stopOpacity="0" />
           </linearGradient>
 
-          <linearGradient id="chainRimRight" x1="100%" y1="10%" x2="0%" y2="90%">
+          <linearGradient id={`${idPrefix}-chainRimRight`} x1="100%" y1="10%" x2="0%" y2="90%">
             <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.98" />
             <stop offset="45%" stopColor="#F59E0B" stopOpacity="0.92" />
             <stop offset="100%" stopColor="#EA580C" stopOpacity="0" />
           </linearGradient>
 
-          <linearGradient id="chainRimLeft" x1="0%" y1="15%" x2="100%" y2="85%">
+          <linearGradient id={`${idPrefix}-chainRimLeft`} x1="0%" y1="15%" x2="100%" y2="85%">
             <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.96" />
             <stop offset="45%" stopColor="#F59E0B" stopOpacity="0.88" />
             <stop offset="100%" stopColor="#EA580C" stopOpacity="0" />
           </linearGradient>
 
-          <linearGradient id="shardFaceCore" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id={`${idPrefix}-shardFaceCore`} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.95" />
             <stop offset="20%" stopColor="#D97706" />
             <stop offset="52%" stopColor="#3A1A0D" />
             <stop offset="100%" stopColor="#0B0604" />
           </linearGradient>
 
-          <linearGradient id="shardFaceShadow" x1="100%" y1="0%" x2="0%" y2="100%">
+          <linearGradient id={`${idPrefix}-shardFaceShadow`} x1="100%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#2E1912" />
             <stop offset="55%" stopColor="#140A07" />
             <stop offset="100%" stopColor="#070403" />
           </linearGradient>
 
-          <linearGradient id="shardFaceWarm" x1="0%" y1="100%" x2="100%" y2="0%">
+          <linearGradient id={`${idPrefix}-shardFaceWarm`} x1="0%" y1="100%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#4A210F" />
             <stop offset="50%" stopColor="#92400E" />
             <stop offset="100%" stopColor="#FBBF24" />
           </linearGradient>
 
-          <linearGradient id="shardFaceCrimson" x1="100%" y1="100%" x2="0%" y2="0%">
+          <linearGradient id={`${idPrefix}-shardFaceCrimson`} x1="100%" y1="100%" x2="0%" y2="0%">
             <stop offset="0%" stopColor="#0B0504" />
             <stop offset="55%" stopColor="#450A0A" />
             <stop offset="100%" stopColor="#B45309" />
           </linearGradient>
 
           {/* #10 Prismatic edge-light dispersion: warm gold facing core -> subtle copper-violet on far bevels */}
-          <linearGradient id="shardMoltenEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id={`${idPrefix}-shardMoltenEdge`} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#FFFBEB" stopOpacity="0.92" />
             <stop offset="38%" stopColor="#FDE68A" stopOpacity="0.9" />
             <stop offset="72%" stopColor="#EA580C" stopOpacity="0.68" />
             <stop offset="100%" stopColor="#581C87" stopOpacity="0.32" />
           </linearGradient>
 
-          <linearGradient id="shardSheenSweep" x1="0%" y1="0%" x2="100%" y2="0%">
+          <linearGradient id={`${idPrefix}-shardSheenSweep`} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#FFF7ED" stopOpacity="0" />
             <stop offset="50%" stopColor="#FFF7ED" stopOpacity="0.65" />
             <stop offset="100%" stopColor="#FDE68A" stopOpacity="0" />
           </linearGradient>
 
-          <clipPath id="clipShardLeft">
+          <clipPath id={`${idPrefix}-clipShardLeft`}>
             <path d="M22 128 L58 54 L148 12 L106 86 L74 146 Z" />
           </clipPath>
-          <clipPath id="clipShardRight">
+          <clipPath id={`${idPrefix}-clipShardRight`}>
             <path d="M168 14 L124 94 L112 132 L18 106 L94 42 Z" />
           </clipPath>
         </defs>
@@ -266,20 +283,20 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
             viewBox="0 0 165 160"
             className="neon-shard-glow relative h-24 w-24 md:h-32 md:w-32 lg:h-36 lg:w-36"
           >
-            <path d="M22 128 L58 54 L148 12 L106 86 L74 146 Z" fill="url(#shardFaceShadow)" />
+            <path d="M22 128 L58 54 L148 12 L106 86 L74 146 Z" fill={`url(#${idPrefix}-shardFaceShadow)`} />
             <path d="M22 128 L58 54 L76 74 L74 146 Z" fill="#170D0A" />
-            <path d="M58 54 L148 12 L76 74 Z" fill="url(#shardFaceWarm)" />
-            <path d="M76 74 L148 12 L106 86 Z" fill="url(#shardFaceCore)" />
-            <path d="M76 74 L106 86 L74 146 Z" fill="url(#shardFaceCrimson)" />
+            <path d="M58 54 L148 12 L76 74 Z" fill={`url(#${idPrefix}-shardFaceWarm)`} />
+            <path d="M76 74 L148 12 L106 86 Z" fill={`url(#${idPrefix}-shardFaceCore)`} />
+            <path d="M76 74 L106 86 L74 146 Z" fill={`url(#${idPrefix}-shardFaceCrimson)`} />
 
             {effectsEnabled && (
-              <g clipPath="url(#clipShardLeft)">
+              <g clipPath={`url(#${idPrefix}-clipShardLeft)`}>
                 <rect
                   x="-120"
                   y="0"
                   width="64"
                   height="180"
-                  fill="url(#shardSheenSweep)"
+                  fill={`url(#${idPrefix}-shardSheenSweep)`}
                   className="shard-specular-sweep"
                 />
               </g>
@@ -288,7 +305,7 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
             <path
               d="M58 54 L148 12 L106 86 L74 146"
               fill="none"
-              stroke="url(#shardMoltenEdge)"
+              stroke={`url(#${idPrefix}-shardMoltenEdge)`}
               strokeWidth="1.45"
               strokeLinejoin="round"
             />
@@ -317,20 +334,20 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
             viewBox="0 0 185 150"
             className="neon-shard-glow relative h-24 w-28 lg:h-32 lg:w-36"
           >
-            <path d="M168 14 L124 94 L112 132 L18 106 L94 42 Z" fill="url(#shardFaceShadow)" />
-            <path d="M18 106 L94 42 L92 84 Z" fill="url(#shardFaceCore)" />
-            <path d="M94 42 L168 14 L92 84 Z" fill="url(#shardFaceWarm)" opacity="0.86" />
-            <path d="M92 84 L168 14 L124 94 L112 132 Z" fill="url(#shardFaceCrimson)" />
+            <path d="M168 14 L124 94 L112 132 L18 106 L94 42 Z" fill={`url(#${idPrefix}-shardFaceShadow)`} />
+            <path d="M18 106 L94 42 L92 84 Z" fill={`url(#${idPrefix}-shardFaceCore)`} />
+            <path d="M94 42 L168 14 L92 84 Z" fill={`url(#${idPrefix}-shardFaceWarm)`} opacity="0.86" />
+            <path d="M92 84 L168 14 L124 94 L112 132 Z" fill={`url(#${idPrefix}-shardFaceCrimson)`} />
             <path d="M18 106 L92 84 L112 132 Z" fill="#1F0D09" />
 
             {effectsEnabled && (
-              <g clipPath="url(#clipShardRight)">
+              <g clipPath={`url(#${idPrefix}-clipShardRight)`}>
                 <rect
                   x="-120"
                   y="0"
                   width="64"
                   height="170"
-                  fill="url(#shardSheenSweep)"
+                  fill={`url(#${idPrefix}-shardSheenSweep)`}
                   className="shard-specular-sweep-delayed"
                 />
               </g>
@@ -339,7 +356,7 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
             <path
               d="M168 14 L94 42 L18 106 L112 132"
               fill="none"
-              stroke="url(#shardMoltenEdge)"
+              stroke={`url(#${idPrefix}-shardMoltenEdge)`}
               strokeWidth="1.35"
               strokeLinejoin="round"
             />
@@ -361,9 +378,9 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
       >
         <div className={effectsEnabled ? 'shard-buoyant-c' : ''}>
           <svg viewBox="0 0 92 92" className="h-14 w-14">
-            <path d="M12 72 L46 10 L80 42 L44 80 Z" fill="url(#shardFaceShadow)" />
-            <path d="M12 72 L46 10 L46 46 Z" fill="url(#shardFaceWarm)" />
-            <path d="M46 10 L80 42 L46 46 Z" fill="url(#shardFaceCrimson)" />
+            <path d="M12 72 L46 10 L80 42 L44 80 Z" fill={`url(#${idPrefix}-shardFaceShadow)`} />
+            <path d="M12 72 L46 10 L46 46 Z" fill={`url(#${idPrefix}-shardFaceWarm)`} />
+            <path d="M46 10 L80 42 L46 46 Z" fill={`url(#${idPrefix}-shardFaceCrimson)`} />
             <path
               d="M12 72 L46 10 L80 42"
               fill="none"
@@ -386,7 +403,7 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
         >
           <svg viewBox="0 0 130 140" className="h-32 w-28 overflow-visible">
             {UPPER_LEFT_BG_CHAIN.map((link, idx) => (
-              <ForgedChainLink key={`ul-${idx}`} link={link} idx={idx} />
+              <ForgedChainLink key={`ul-${idx}`} link={link} idx={idx} idPrefix={idPrefix} />
             ))}
           </svg>
         </div>
@@ -403,7 +420,7 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
         >
           <svg viewBox="0 0 190 165" className="h-44 w-44 overflow-visible xl:h-52 xl:w-52">
             {RIGHT_BALANCING_CHAIN.map((link, idx) => (
-              <ForgedChainLink key={`rb-${idx}`} link={link} idx={idx} />
+              <ForgedChainLink key={`rb-${idx}`} link={link} idx={idx} idPrefix={idPrefix} />
             ))}
           </svg>
         </div>
@@ -423,7 +440,7 @@ export const CoverMetallicAccents = memo(function CoverMetallicAccents({
             className="h-48 w-44 overflow-visible md:h-60 md:w-56 lg:h-72 lg:w-68"
           >
             {LEFT_HEAVY_CHAIN.map((link, idx) => (
-              <ForgedChainLink key={`lh-${idx}`} link={link} idx={idx} />
+              <ForgedChainLink key={`lh-${idx}`} link={link} idx={idx} idPrefix={idPrefix} />
             ))}
           </svg>
         </div>

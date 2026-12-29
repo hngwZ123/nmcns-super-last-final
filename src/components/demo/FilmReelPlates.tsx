@@ -1,9 +1,10 @@
-import { memo, useState } from 'react';
+import { memo, useId, useState } from 'react';
 import { ArrowRight, FileText, Sparkles } from 'lucide-react';
 import heroBg from '../../assets/images/obsidian_amber_hero_bg_1798224110557.jpg';
 import { SEED_ZINE } from '../../data/seedZine';
-import type { Lang } from '../../i18n/translations';
-import { SignatureSvg } from '../zine/SignatureSvg';
+import { UI_TEXT, type Lang } from '../../i18n/translations';
+import { CoverMetallicAccents } from '../zine/CoverMetallicAccents';
+import { HeroScriptFxStyles } from '../zine/HeroScriptWordmark';
 
 export interface FilmReelPlateSpec {
   id: string;
@@ -187,7 +188,11 @@ export const FILM_REEL_INTERMEDIATE_PLATES: FilmReelPlateSpec[] = [
 ];
 
 export function getAllFilmReelImageUrls(): string[] {
-  const urls = new Set<string>([heroBg, SEED_ZINE.profile.photoUrl]);
+  const urls = new Set<string>([
+    heroBg,
+    '/assets/portfolio-script-demo.png',
+    SEED_ZINE.profile.photoUrl,
+  ]);
   for (const plate of FILM_REEL_INTERMEDIATE_PLATES) {
     if (plate.imageUrl) urls.add(plate.imageUrl);
   }
@@ -197,50 +202,37 @@ export function getAllFilmReelImageUrls(): string[] {
   return Array.from(urls);
 }
 
-/** Local collision-proof silky-white glint helper (unique `fr-` gradient IDs). */
-function FrSilkyGlint({
-  d,
-  baseWidth = 1.05,
-  baseOpacity = 0.3,
-  coreWidth = 1.5,
-  durationSec,
-  delaySec,
-  active,
-}: {
-  d: string;
-  baseWidth?: number;
-  baseOpacity?: number;
-  coreWidth?: number;
-  durationSec: number;
-  delaySec: number;
-  active: boolean;
-}) {
-  const animStyle = active
-    ? { animationDuration: `${durationSec}s`, animationDelay: `${delaySec}s` }
-    : undefined;
+function FrFourPointStar({ className }: { className?: string }) {
   return (
-    <g fill="none" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision">
-      <path d={d} stroke="#FDE68A" strokeWidth={baseWidth} strokeOpacity={baseOpacity} />
-      {active && (
-        <>
-          <path
-            d={d}
-            pathLength={100}
-            stroke="rgba(255,255,255,0.34)"
-            strokeWidth={coreWidth + 1.8}
-            className="wm-white-glint"
-            style={animStyle}
-          />
-          <path
-            d={d}
-            pathLength={100}
-            stroke="url(#fr-sweepWhiteCoreGrad)"
-            strokeWidth={coreWidth}
-            className="wm-white-glint"
-            style={animStyle}
-          />
-        </>
-      )}
+    <svg viewBox="0 0 32 32" aria-hidden="true" className={className}>
+      <path
+        d="M16 1 C17.1 10.6 21.4 14.9 31 16 C21.4 17.1 17.1 21.4 16 31 C14.9 21.4 10.6 17.1 1 16 C10.6 14.9 14.9 10.6 16 1 Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function FrDiamondGlint({
+  x,
+  y,
+  size,
+  className,
+}: {
+  x: number;
+  y: number;
+  size: number;
+  className?: string;
+}) {
+  const s = size;
+  const i = size * 0.22;
+  return (
+    <g transform={`translate(${x}, ${y})`}>
+      <path
+        d={`M 0 ${-s} C ${i} ${-i}, ${i} ${-i}, ${s} 0 C ${i} ${i}, ${i} ${i}, 0 ${s} C ${-i} ${i}, ${-i} ${i}, ${-s} 0 C ${-i} ${-i}, ${-i} ${-i}, 0 ${-s} Z`}
+        fill="#FFF8DF"
+        className={className}
+      />
     </g>
   );
 }
@@ -254,9 +246,12 @@ interface CoverPlateProps {
 }
 
 /**
- * Faithful Cover/Hero Plate (`i = 0`) reusing exact Portfolio wordmark geometry,
- * 6 silky-white glints, crimson `i` dot, `2026`, restored 6-stroke SignatureSvg,
- * and glowing bottom bar CTA. All SVG `<defs>` IDs are prefixed `fr-`.
+ * Faithful Cover/Hero Plate (`i = 0`) synced 1:1 with live `CoverView.tsx`:
+ * - Obsidian-amber fiery backdrop + volumetric light cones + corner wisps
+ * - 3D forged-steel/oxidized-copper chains & faceted obsidian/bronze shards
+ * - Calligraphic `/assets/portfolio-script-demo.png` wordmark + tapered golden flourish
+ *   + 3 diamond glint stars + ground-plane contact shadow & floor reflection
+ * - Matching header & bottom dark glass bar (unique `useId()` SVG defs to avoid collisions)
  */
 export const FilmReelCoverPlate = memo(function FilmReelCoverPlate({
   lang,
@@ -265,369 +260,264 @@ export const FilmReelCoverPlate = memo(function FilmReelCoverPlate({
   disableCta = false,
   fullBleed = false,
 }: CoverPlateProps) {
+  const rawId = useId();
+  const idPrefix = `fr-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const { profile } = SEED_ZINE;
-  const sub1 =
-    lang === 'vi'
-      ? '( NHẬP MÔN CÔNG NGHỆ SỐ VÀ'
-      : '( INTRODUCTION TO DIGITAL';
-  const sub2 =
-    lang === 'vi'
-      ? 'ỨNG DỤNG TRÍ TUỆ NHÂN TẠO )'
-      : 'TECHNOLOGY & AI APPLICATIONS )';
-  const greeting = lang === 'vi' ? 'CHÀO MỪNG ĐẾN VỚI HỒ SƠ CỦA' : 'WELCOME TO THE PORTFOLIO OF';
-  const enterLabel = lang === 'vi' ? 'VÀO XEM PORTFOLIO' : 'ENTER PORTFOLIO';
+  const coverT = UI_TEXT[lang].cover;
+  const greeting = lang === 'vi' ? 'Chào mừng bạn ·' : 'Welcome ·';
 
   return (
     <div
-      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#070403] text-[#FFF7ED]"
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#060302] text-[#FFF7ED]"
       style={{ contain: 'layout paint style' }}
     >
-      {/* Atmospheric backdrop + 70% Fire radial core wash */}
-      <img
-        src={heroBg}
-        alt=""
-        aria-hidden="true"
-        decoding="async"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-72"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_56%_at_46%_46%,rgba(245,158,11,0.28)_0%,rgba(234,88,12,0.22)_28%,rgba(127,29,29,0.26)_52%,rgba(7,4,3,0.88)_84%)]"
-      />
+      {effectsEnabled && <HeroScriptFxStyles />}
+      {/* Background: Deep smoky obsidian-black illuminated by crimson-amber fiery haze */}
+      <div aria-hidden="true" className="pointer-events-none absolute -inset-8 overflow-hidden">
+        <img
+          src={heroBg}
+          alt=""
+          decoding="async"
+          className="h-full w-full object-cover object-center opacity-90"
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_24%_52%,rgba(234,88,12,0.26)_0%,rgba(153,27,27,0.18)_34%,rgba(8,4,3,0.72)_72%,rgba(5,2,2,0.92)_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_38%,rgba(245,158,11,0.2)_0%,rgba(185,28,28,0.14)_36%,transparent_66%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#060302]/72 via-transparent to-[#060302]/96" />
+      </div>
 
-      {/* Subtle obsidian corner shards */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
-      >
-        <polygon points="0,0 190,0 92,165 0,240" fill="#090504" />
-        <polygon points="1440,0 1230,0 1355,148 1440,220" fill="#0a0605" />
-        <polygon points="0,900 155,900 220,760 0,690" fill="#080504" />
-        <polygon points="1440,900 1265,900 1340,740 1440,665" fill="#090504" />
-        {/* Faint corner chain silhouettes */}
-        <g fill="none" stroke="rgba(253,230,138,0.16)" strokeWidth="2.2">
-          <ellipse cx="64" cy="118" rx="18" ry="10" transform="rotate(-38 64 118)" />
-          <ellipse cx="86" cy="136" rx="18" ry="10" transform="rotate(-38 86 136)" />
-          <ellipse cx="108" cy="154" rx="18" ry="10" transform="rotate(-38 108 154)" />
-          <ellipse cx="1376" cy="118" rx="18" ry="10" transform="rotate(38 1376 118)" />
-          <ellipse cx="1354" cy="136" rx="18" ry="10" transform="rotate(38 1354 136)" />
-          <ellipse cx="1332" cy="154" rx="18" ry="10" transform="rotate(38 1332 154)" />
-        </g>
-      </svg>
+      {/* Volumetric light cones matching live CoverView */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="volumetric-core" />
+        <div className="volumetric-cone-left" />
+        <div className="volumetric-cone-right" />
+        <div className="volumetric-horizon-haze" />
+      </div>
 
-      {/* Lightweight ambient drifting fire embers inside Cover Frame 00A */}
-      {effectsEnabled && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          {[
-            { left: '16%', bottom: '18%', size: 3, dur: '6.2s', delay: '0s', bg: '#FDE68A' },
-            { left: '28%', bottom: '24%', size: 2.5, dur: '7.4s', delay: '1.1s', bg: '#F59E0B' },
-            { left: '42%', bottom: '16%', size: 3.5, dur: '5.8s', delay: '0.6s', bg: '#FBBF24' },
-            { left: '58%', bottom: '22%', size: 2.5, dur: '6.8s', delay: '1.9s', bg: '#EA580C' },
-            { left: '71%', bottom: '19%', size: 3, dur: '7.1s', delay: '0.3s', bg: '#FDE68A' },
-            { left: '84%', bottom: '26%', size: 2, dur: '6.4s', delay: '1.5s', bg: '#F59E0B' },
-          ].map((e, i) => (
-            <span
-              key={i}
-              className="absolute rounded-full opacity-75"
-              style={{
-                left: e.left,
-                bottom: e.bottom,
-                width: e.size,
-                height: e.size,
-                backgroundColor: e.bg,
-                boxShadow: `0 0 8px ${e.bg}`,
-                animationDuration: e.dur,
-                animationDelay: e.delay,
-              }}
-            />
-          ))}
-        </div>
-      )}
+      {/* Static fiery glowing corner wisps matching CoverView depth */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -left-24 -bottom-10 h-[82%] w-[480px] rounded-full bg-[radial-gradient(ellipse_at_35%_68%,rgba(234,88,12,0.4)_0%,rgba(153,27,27,0.26)_36%,rgba(245,158,11,0.1)_58%,transparent_76%)] opacity-80" />
+        <div className="absolute -right-24 -bottom-10 h-[80%] w-[480px] rounded-full bg-[radial-gradient(ellipse_at_65%_68%,rgba(234,88,12,0.38)_0%,rgba(127,29,29,0.24)_36%,rgba(253,230,138,0.1)_58%,transparent_76%)] opacity-75" />
+        <div className="absolute right-[10%] top-[10%] h-60 w-[460px] rounded-full bg-[radial-gradient(ellipse_at_50%_50%,rgba(245,158,11,0.24)_0%,rgba(185,28,28,0.14)_46%,transparent_74%)] opacity-65" />
+      </div>
 
-      {/* Subtle Hero top nav bar echoing Giới Thiệu so Cover ↔ About feel visually matched */}
+      {/* Soft anamorphic lens vignette */}
+      <div aria-hidden="true" className="anamorphic-vignette pointer-events-none absolute inset-0 z-[28]" />
+
+      {/* 3D forged-steel/oxidized-copper interlocked chains & faceted obsidian/bronze shards */}
+      <CoverMetallicAccents effectsEnabled={effectsEnabled} perfTier="eco" />
+
+      {/* Top Header matching live CoverView */}
       <header
-        className={`relative z-10 flex items-center justify-between border-b border-[#F59E0B]/12 px-[3.5%] ${
-          fullBleed ? 'pt-4 pb-3' : 'pt-[50px] pb-2.5'
+        className={`relative z-30 flex items-center justify-between gap-2 px-4 font-mono-tabular text-[10px] font-medium uppercase tracking-[0.18em] text-[#FFF7ED]/88 sm:px-10 sm:text-[11px] sm:tracking-[0.22em] ${
+          fullBleed ? 'py-5 sm:py-6' : 'pt-[50px] pb-3'
         }`}
+        style={fullBleed ? { paddingTop: 'max(1.25rem, env(safe-area-inset-top))' } : undefined}
       >
-        <span className="font-mono text-[10px] tracking-[0.26em] text-[#FDE68A]/74 uppercase">
-          ULIS-VNU · QH2026
-        </span>
-        <nav
-          aria-hidden="true"
-          className="hidden items-center gap-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[#FFF7ED]/52 sm:flex"
-        >
-          <span>{lang === 'vi' ? 'Giới Thiệu' : 'About'}</span>
-          <span>{lang === 'vi' ? 'Dự Án' : 'Projects'}</span>
-          <span>{lang === 'vi' ? 'Kết Luận' : 'Conclusion'}</span>
-          <span>{lang === 'vi' ? 'Tệp Bài Tập' : 'Files'}</span>
-        </nav>
-        <span className="font-mono text-[10px] tracking-[0.22em] text-[#FFF7ED]/52 uppercase">
-          EDITION · 2026
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <FrFourPointStar className="h-3 w-3 shrink-0 text-[#F59E0B]" />
+          <span className="whitespace-nowrap">{coverT.topLeft}</span>
+        </div>
+
+        <div className="hidden whitespace-nowrap text-center md:block">
+          <span className="text-[#FFF7ED]">{coverT.topCenterName}</span>
+        </div>
+
+        <div className="flex shrink-0 items-center justify-end gap-2">
+          <span className="hidden whitespace-nowrap text-[#FFF7ED]/88 sm:inline">
+            {coverT.topRight}
+          </span>
+          <span className="hidden h-3 w-px bg-[#F59E0B]/30 sm:inline-block" aria-hidden="true" />
+          <span className="inline-flex h-8 items-center rounded-full border border-[#F59E0B]/35 bg-black/55 px-2.5 font-mono-tabular text-[10px] font-bold tracking-wider text-[#FFF7ED]">
+            <span className={lang === 'vi' ? 'text-[#FBBF24]' : 'opacity-45'}>VI</span>
+            <span className="mx-1 opacity-40">|</span>
+            <span className={lang === 'en' ? 'text-[#FBBF24]' : 'opacity-45'}>EN</span>
+          </span>
+        </div>
       </header>
 
-      {/* Centerpiece: Exact Portfolio Wordmark + 6 silky-white glints + Signature */}
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-[4%]">
-        <div className="relative w-full max-w-[92%]">
-          <svg
-            viewBox="0 0 1200 470"
-            className="block h-auto w-full overflow-visible"
-            aria-label="Portfolio"
-          >
-            <defs>
-              <linearGradient id="fr-sweepWhiteCoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#FFFBEB" stopOpacity="0.1" />
-                <stop offset="28%" stopColor="#FFFBEB" stopOpacity="0.92" />
-                <stop offset="52%" stopColor="#FFFFFF" stopOpacity="1" />
-                <stop offset="76%" stopColor="#FFFBEB" stopOpacity="0.9" />
-                <stop offset="100%" stopColor="#FFFBEB" stopOpacity="0.1" />
-              </linearGradient>
-              <linearGradient id="fr-ivoryAmberFill" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FFFFFF" />
-                <stop offset="56%" stopColor="#FFF7ED" />
-                <stop offset="86%" stopColor="#FDE68A" />
-                <stop offset="100%" stopColor="#F59E0B" />
-              </linearGradient>
-              <linearGradient id="fr-pLoopStroke" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.4" />
-                <stop offset="30%" stopColor="#FFFFFF" />
-                <stop offset="72%" stopColor="#FFF7ED" />
-                <stop offset="100%" stopColor="#FDE68A" />
-              </linearGradient>
-              <linearGradient id="fr-heroSlashGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#DC2626" stopOpacity="0" />
-                <stop offset="18%" stopColor="#FDE68A" stopOpacity="0.78" />
-                <stop offset="44%" stopColor="#FFFFFF" stopOpacity="1" />
-                <stop offset="76%" stopColor="#FFF7ED" stopOpacity="0.82" />
-                <stop offset="100%" stopColor="#DC2626" stopOpacity="0" />
-              </linearGradient>
-              <filter id="fr-amberBloom" x="-20%" y="-20%" width="140%" height="140%">
-                <feColorMatrix
-                  in="SourceGraphic"
-                  type="matrix"
-                  values="1 0 0 0 0.04  0 0.98 0 0 0.02  0 0 0.95 0 0  0 0 0 1 0"
-                />
-              </filter>
-              <filter id="fr-wireNeonBloom" x="-20%" y="-20%" width="140%" height="140%">
-                <feColorMatrix
-                  in="SourceGraphic"
-                  type="matrix"
-                  values="1 0 0 0 0.04  0 0.98 0 0 0.02  0 0 0.96 0 0  0 0 0 1 0"
-                />
-              </filter>
-              <filter id="fr-recNeonBloom" x="-20%" y="-20%" width="140%" height="140%">
-                <feColorMatrix
-                  in="SourceGraphic"
-                  type="matrix"
-                  values="1 0 0 0 0.08  0 0.9 0 0 0  0 0 0.9 0 0  0 0 0 1 0"
-                />
-              </filter>
-              <radialGradient id="fr-firePoolP" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#EA580C" stopOpacity="0.46" />
-                <stop offset="54%" stopColor="#991B1B" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#070403" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="fr-firePoolCenter" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.38" />
-                <stop offset="56%" stopColor="#C2410C" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="#070403" stopOpacity="0" />
-              </radialGradient>
-              <mask id="fr-finalOCutMask">
-                <rect x="-120" y="-120" width="240" height="240" fill="white" />
-                <polygon points="-74,40 72,-80 76,-76 -70,44" fill="black" />
-              </mask>
-            </defs>
+      {/* Centerpiece: Calligraphic "Portfolio" wordmark synced 1:1 with live CoverView */}
+      <div className="relative z-[24] flex flex-1 flex-col items-center justify-center px-3 sm:px-8">
+        <div className="relative w-full max-w-[1180px]">
+          {/* Ambient neon halo behind wordmark */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-[4%] -inset-y-[6%] rounded-full bg-[radial-gradient(ellipse_56%_50%_at_44%_50%,rgba(251,191,36,0.32)_0%,rgba(234,88,12,0.24)_36%,rgba(153,27,27,0.16)_58%,transparent_78%)]"
+          />
 
-            <ellipse cx="320" cy="222" rx="280" ry="155" fill="url(#fr-firePoolP)" />
-            <ellipse cx="640" cy="252" rx="255" ry="145" fill="url(#fr-firePoolCenter)" />
-            <ellipse cx="960" cy="204" rx="210" ry="125" fill="url(#fr-firePoolCenter)" />
-
-            {/* 1. P */}
-            <g transform="translate(285, 220) skewX(-10) translate(-285, -220)">
-              <g filter="url(#fr-amberBloom)">
-                <path
-                  d="M 118 202 C 138 92, 276 38, 444 58 C 562 74, 594 134, 536 192 C 488 240, 372 252, 274 240 C 334 236, 440 224, 484 182 C 522 146, 502 104, 412 88 C 292 68, 178 108, 134 202 Q 126 210 118 202 Z"
-                  fill="url(#fr-ivoryAmberFill)"
-                />
-                <path
-                  d="M 314 96 C 288 176, 250 274, 198 338 C 164 380, 112 394, 92 368 C 78 348, 96 322, 120 328 C 140 332, 146 352, 132 362 C 152 370, 182 346, 210 302 C 254 232, 282 162, 306 94 Z"
-                  fill="url(#fr-ivoryAmberFill)"
-                />
-              </g>
-              <path
-                d="M 134 188 C 178 106, 308 66, 464 88 C 538 100, 566 146, 508 196"
-                fill="none"
-                stroke="url(#fr-pLoopStroke)"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                opacity="0.92"
-              />
-            </g>
-
-            {/* 2. First 'o' */}
-            <g transform="translate(362, 314) skewX(-10)">
-              <ellipse cx="0" cy="0" rx="47" ry="71" fill="none" stroke="rgba(220,38,38,0.42)" strokeWidth="9" />
-              <g filter="url(#fr-wireNeonBloom)">
-                <ellipse cx="0" cy="0" rx="47" ry="71" fill="none" stroke="#FFFFFF" strokeWidth="3" />
-                <ellipse cx="0" cy="0" rx="39" ry="61" fill="none" stroke="rgba(253,230,138,0.8)" strokeWidth="1.35" />
-              </g>
-            </g>
-
-            {/* 3. 'r' -> 't' */}
-            <g transform="translate(508, 290) skewX(-10) translate(-508, -290)">
-              <g filter="url(#fr-wireNeonBloom)" fill="none" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M 422 222 L 436 222" stroke="#FDE68A" strokeWidth="1.9" />
-                <path d="M 432 222 L 432 328" stroke="#FFFFFF" strokeWidth="3.2" />
-                <path d="M 420 328 L 446 328" stroke="#FDE68A" strokeWidth="1.9" />
-                <path d="M 432 260 C 440 226, 466 216, 488 228 C 502 236, 508 250, 532 250" stroke="#FFFFFF" strokeWidth="2.8" />
-                <circle cx="487" cy="227" r="2.6" fill="#FFFFFF" />
-                <path d="M 540 202 C 532 252, 526 304, 524 336 C 523 354, 536 362, 554 355 C 566 350, 576 340, 586 328" stroke="#FFFFFF" strokeWidth="4.4" />
-              </g>
-              <g filter="url(#fr-wireNeonBloom)">
-                <path d="M 454 252 L 534 247 L 786 296 L 786 297.6 L 534 254.2 L 454 253.2 Z" fill="url(#fr-heroSlashGrad)" opacity="0.98" />
-                <circle cx="534" cy="250.5" r="3.2" fill="#FFFFFF" />
-              </g>
-            </g>
-
-            {/* 4. 'f' */}
-            <g transform="translate(620, 240) skewX(-10) translate(-620, -240)">
-              <text x="582" y="262" fontFamily="'Playfair Display', Georgia, serif" fontWeight="700" fontSize="216" fill="url(#fr-ivoryAmberFill)" filter="url(#fr-amberBloom)">
-                f
-              </text>
-            </g>
-
-            {/* 5. Second 'o' */}
-            <g transform="translate(730, 232) skewX(-10)">
-              <ellipse cx="0" cy="0" rx="42" ry="54" fill="none" stroke="rgba(220,38,38,0.38)" strokeWidth="9" />
-              <g filter="url(#fr-wireNeonBloom)">
-                <ellipse cx="0" cy="0" rx="42" ry="54" fill="none" stroke="#FFFFFF" strokeWidth="3.2" />
-                <ellipse cx="0" cy="0" rx="28" ry="41" fill="none" stroke="rgba(253,230,138,0.72)" strokeWidth="1.25" />
-                <g stroke="#FFFFFF" strokeWidth="1.4" strokeLinecap="round" opacity="0.96">
-                  <line x1="0" y1="-64" x2="0" y2="-56" />
-                  <line x1="46" y1="0" x2="54" y2="0" />
-                  <line x1="0" y1="56" x2="0" y2="64" />
-                  <line x1="-54" y1="0" x2="-46" y2="0" />
-                </g>
-              </g>
-            </g>
-
-            {/* 6. 'l' */}
-            <g transform="translate(836, 240) skewX(-10) translate(-836, -240)">
-              <text x="836" y="240" textAnchor="middle" fontFamily="'Playfair Display', Georgia, serif" fontWeight="700" fontSize="212" fill="url(#fr-ivoryAmberFill)" filter="url(#fr-amberBloom)">
-                l
-              </text>
-            </g>
-
-            {/* 7. 'i' + crimson REC dot */}
-            <g transform="translate(926, 224) skewX(-10)">
-              <g filter="url(#fr-amberBloom)">
-                <path d="M -6 -58 C -2 -60, 4 -60, 7 -58 L 6 24 C 3 26, -2 26, -6 24 Z" fill="url(#fr-ivoryAmberFill)" />
-                <path d="M -15 -56 Q 0 -61 10 -57" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
-                <path d="M -14 24 Q 0 28 15 22" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
-              </g>
-              <g transform="translate(0, -92)">
-                <circle cx="0" cy="0" r="13" fill="rgba(220,38,38,0.44)" filter="url(#fr-recNeonBloom)" />
-                <g className={effectsEnabled ? 'hero-rec-pulse' : ''}>
-                  <circle cx="0" cy="0" r="14" fill="rgba(239,68,68,0.28)" />
-                  <circle cx="0" cy="0" r="9.5" fill="rgba(220,38,38,0.68)" />
-                  <circle cx="0" cy="0" r="6.8" fill="#FF3B30" />
-                  <circle cx="-1.6" cy="-1.7" r="2.2" fill="#FFFFFF" opacity="0.98" />
-                </g>
-              </g>
-            </g>
-
-            {/* 8. Final solid 'o' with diagonal prism cut */}
-            <g transform="translate(1042, 186) skewX(-10)">
-              <g mask="url(#fr-finalOCutMask)" filter="url(#fr-amberBloom)">
-                <text x="0" y="52" textAnchor="middle" fontFamily="'Playfair Display', Georgia, serif" fontWeight="800" fontSize="198" fill="url(#fr-ivoryAmberFill)">
-                  o
-                </text>
-              </g>
-              <g mask="url(#fr-finalOCutMask)">
-                <line x1="-44" y1="20" x2="46" y2="-56" stroke="#FFFFFF" strokeWidth="1.25" opacity="0.86" strokeLinecap="round" />
-              </g>
-            </g>
-
-            {/* 2026 stamp */}
-            <text
-              x="1044"
-              y="114"
-              textAnchor="middle"
-              fontFamily="'JetBrains Mono', 'IBM Plex Mono', monospace"
-              fontSize="10"
-              letterSpacing="0.24em"
-              fill="#FDE68A"
-              opacity="0.72"
+          <div className="relative mx-auto w-full">
+            <svg
+              viewBox="0 0 1200 470"
+              className="relative block h-auto w-full overflow-visible"
+              aria-label="Portfolio"
             >
-              2026
-            </text>
-
-            {/* All 6 silky-white traveling glints */}
-            <g>
-              <g transform="translate(285, 220) skewX(-10) translate(-285, -220)">
-                <FrSilkyGlint d="M 272 224 C 336 222, 404 214, 452 186" baseWidth={1.15} baseOpacity={0.34} coreWidth={1.55} durationSec={4.6} delaySec={0} active={effectsEnabled} />
-                {effectsEnabled && (
-                  <path
-                    d="M 134 188 C 178 106, 308 66, 464 88 C 538 100, 566 146, 508 196"
-                    fill="none"
-                    stroke="#FFFFFF"
-                    strokeWidth="4.4"
-                    strokeLinecap="round"
-                    strokeDasharray="62 560"
-                    className="p-arc-glint"
+              <defs>
+                <filter id={`${idPrefix}-amberBloom`} x="-26%" y="-26%" width="152%" height="152%">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="3.8" result="blur1" />
+                  <feColorMatrix
+                    in="blur1"
+                    type="matrix"
+                    values="1 0 0 0 0.98  0 0.72 0 0 0.34  0 0 0.24 0 0.06  0 0 0 0.92 0"
+                    result="amberGlow"
                   />
-                )}
-              </g>
-              <g transform="translate(362, 314) skewX(-10)">
-                <FrSilkyGlint d="M 0 -71 A 47 71 0 1 1 0 71 A 47 71 0 1 1 0 -71" baseWidth={1.05} baseOpacity={0.28} coreWidth={1.5} durationSec={5.0} delaySec={0.45} active={effectsEnabled} />
-              </g>
-              <g transform="translate(508, 290) skewX(-10) translate(-508, -290)">
-                <FrSilkyGlint d="M 454 252.5 L 534 250.5 L 786 296.8" baseWidth={1.05} baseOpacity={0.36} coreWidth={1.65} durationSec={4.4} delaySec={0.85} active={effectsEnabled} />
-              </g>
-              <FrSilkyGlint d="M 578 352 C 632 372, 708 378, 846 376" baseWidth={1.05} baseOpacity={0.3} coreWidth={1.45} durationSec={4.8} delaySec={1.35} active={effectsEnabled} />
-              <g transform="translate(730, 232) skewX(-10)">
-                <FrSilkyGlint d="M 0 -54 A 42 54 0 1 1 0 54 A 42 54 0 1 1 0 -54" baseWidth={1.0} baseOpacity={0.28} coreWidth={1.45} durationSec={5.2} delaySec={1.15} active={effectsEnabled} />
-              </g>
-              <g transform="translate(1042, 186) skewX(-10)">
-                <FrSilkyGlint d="M 46 -56 L -44 20" baseWidth={1.05} baseOpacity={0.38} coreWidth={1.6} durationSec={4.2} delaySec={1.85} active={effectsEnabled} />
-              </g>
-            </g>
-          </svg>
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="11" result="blur2" />
+                  <feColorMatrix
+                    in="blur2"
+                    type="matrix"
+                    values="1 0 0 0 0.92  0 0.34 0 0 0.08  0 0 0.12 0 0.02  0 0 0 0.7 0"
+                    result="crimsonGlow"
+                  />
+                  <feMerge>
+                    <feMergeNode in="crimsonGlow" />
+                    <feMergeNode in="amberGlow" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
 
-          {/* Restored 6-stroke cursive signature + course subtitle */}
-          <div className="pointer-events-none mt-2 flex flex-col items-center gap-1 sm:absolute sm:bottom-[1%] sm:right-[2%] sm:mt-0 sm:w-[46%] sm:items-end">
-            <div className="-rotate-1">
-              <SignatureSvg
-                variant="gold"
-                showReplay={false}
-                immediate
-                effectsEnabled={effectsEnabled}
-                startDelayMs={180}
-                intensity="hero"
-                svgClassName="h-8 w-auto sm:h-10 lg:h-12"
+                <filter id={`${idPrefix}-silhouetteAura`} x="-30%" y="-35%" width="160%" height="170%">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="softMid" />
+                  <feColorMatrix
+                    in="softMid"
+                    type="matrix"
+                    values="0 0 0 0 0.96  0 0 0 0 0.48  0 0 0 0 0.08  0 0 0 0.78 0"
+                    result="amberAura"
+                  />
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="32" result="softWide" />
+                  <feColorMatrix
+                    in="softWide"
+                    type="matrix"
+                    values="0 0 0 0 0.85  0 0 0 0 0.22  0 0 0 0 0.05  0 0 0 0.56 0"
+                    result="crimsonAura"
+                  />
+                  <feMerge>
+                    <feMergeNode in="crimsonAura" />
+                    <feMergeNode in="amberAura" />
+                  </feMerge>
+                </filter>
+
+                <linearGradient id={`${idPrefix}-flourishGrad`} x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#F59E0B" stopOpacity="0" />
+                  <stop offset="22%" stopColor="#FDE68A" stopOpacity="0.85" />
+                  <stop offset="65%" stopColor="#FFF7ED" stopOpacity="0.92" />
+                  <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+                </linearGradient>
+
+                {effectsEnabled && (
+                  <>
+                    <mask
+                      id={`${idPrefix}-letterMask`}
+                      maskUnits="userSpaceOnUse"
+                      x="0"
+                      y="0"
+                      width="1200"
+                      height="470"
+                      style={{ maskType: 'alpha' }}
+                    >
+                      <image
+                        href="/assets/portfolio-script-demo.png"
+                        x="18"
+                        y="4"
+                        width="1164"
+                        height="458"
+                        preserveAspectRatio="xMidYMid meet"
+                      />
+                    </mask>
+                    <linearGradient id={`${idPrefix}-sheenGrad`} x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#FFF7D6" stopOpacity="0" />
+                      <stop offset="32%" stopColor="#FDE68A" stopOpacity="0.35" />
+                      <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.95" />
+                      <stop offset="68%" stopColor="#FDE68A" stopOpacity="0.38" />
+                      <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+                    </linearGradient>
+                  </>
+                )}
+              </defs>
+
+              {/* Soft silhouette heat aura behind letterforms */}
+              <g opacity={0.86}>
+                <image
+                  href="/assets/portfolio-script-demo.png"
+                  x="18"
+                  y="4"
+                  width="1164"
+                  height="458"
+                  preserveAspectRatio="xMidYMid meet"
+                  filter={`url(#${idPrefix}-silhouetteAura)`}
+                />
+              </g>
+
+              {/* Tapered golden calligraphic flourish strictly below "ortfolio" */}
+              <path
+                d="M 296 426 Q 665 376, 1086 244 Q 665 381, 296 427.5 Z"
+                fill={`url(#${idPrefix}-flourishGrad)`}
+                opacity={0.48}
               />
+
+              {/* Exact crisp "Portfolio" calligraphic letterforms */}
+              <image
+                href="/assets/portfolio-script-demo.png"
+                x="18"
+                y="4"
+                width="1164"
+                height="458"
+                preserveAspectRatio="xMidYMid meet"
+                filter={`url(#${idPrefix}-amberBloom)`}
+              />
+
+              {/* Optional specular sweep clipped strictly inside letterforms */}
+              {effectsEnabled && (
+                <g mask={`url(#${idPrefix}-letterMask)`} style={{ mixBlendMode: 'screen' }}>
+                  <rect
+                    x="0"
+                    y="-40"
+                    width="210"
+                    height="560"
+                    fill={`url(#${idPrefix}-sheenGrad)`}
+                    opacity={0.72}
+                    className="hsw-specular-sweep"
+                  />
+                </g>
+              )}
+
+              {/* Three delicate 4-point diamond glint stars matching live CoverView */}
+              <g opacity={0.92} filter={`url(#${idPrefix}-amberBloom)`}>
+                <FrDiamondGlint x={166} y={398} size={9.5} className={effectsEnabled ? 'hsw-star-a' : ''} />
+                <FrDiamondGlint x={614} y={96} size={8} className={effectsEnabled ? 'hsw-star-b' : ''} />
+                <FrDiamondGlint x={918} y={92} size={10.5} className={effectsEnabled ? 'hsw-star-c' : ''} />
+              </g>
+            </svg>
+
+            {/* Ground-plane contact shadow + ambient floor reflection */}
+            <div
+              aria-hidden="true"
+              className="mx-auto -mt-2 h-6 w-[62%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.62)_0%,rgba(69,10,10,0.22)_45%,transparent_75%)]"
+            />
+            <div
+              aria-hidden="true"
+              className="wordmark-floor-reflection mx-auto -mt-5 h-10 w-[78%] sm:-mt-6 sm:h-14"
+            />
+
+            {/* Right-aligned course subtitle matching live CoverView (no legacy floating signature) */}
+            <div className="mt-5 flex flex-col items-center gap-1.5 px-2 sm:absolute sm:bottom-[3%] sm:right-[3%] sm:mt-0 sm:w-[48%] sm:items-end sm:gap-1 sm:px-0 md:gap-2">
+              <p className="text-center font-sans text-[10px] font-medium uppercase leading-relaxed tracking-[0.16em] text-[#FFF7ED]/94 sm:pr-1 sm:text-right sm:text-[11px] sm:tracking-[0.21em]">
+                <span>{coverT.subtitleLine1}</span>
+                <br />
+                <span>{coverT.subtitleLine2}</span>
+              </p>
             </div>
-            <p className="text-center font-sans text-[9px] font-medium uppercase leading-relaxed tracking-[0.18em] text-[#FFF7ED]/90 sm:text-right sm:text-[10px] sm:tracking-[0.21em]">
-              <span>{sub1}</span>
-              <br />
-              <span>{sub2}</span>
-            </p>
           </div>
         </div>
       </div>
 
-      {/* Bottom Cover bar */}
-      <div
-        className={`relative z-10 border-t border-[#F59E0B]/22 bg-[#0b0705]/92 px-[3.5%] pt-3.5 ${
-          fullBleed ? 'pb-6' : 'pb-[118px]'
+      {/* Bottom dark glass footer bar matching live CoverView */}
+      <footer
+        className={`relative z-30 border-t border-[#F59E0B]/22 bg-[#0b0705]/92 px-6 sm:px-10 ${
+          fullBleed ? 'py-5 sm:py-6' : 'pt-4 pb-[118px]'
         }`}
+        style={fullBleed ? { paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' } : undefined}
       >
-        <div className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[#F59E0B]/60 bg-[#0B0605] sm:h-12 sm:w-12">
+        <div className="mx-auto grid w-full max-w-[1320px] grid-cols-1 items-center gap-5 md:grid-cols-12">
+          <div className="order-2 flex flex-col items-center text-center md:order-1 md:col-span-5 md:flex-row md:items-center md:gap-4 md:text-left">
+            <div className="relative mb-2 h-14 w-14 shrink-0 overflow-hidden rounded-full border border-[#F59E0B]/60 bg-[#0B0605] shadow-[0_0_24px_rgba(234,88,12,0.4)] md:mb-0 sm:h-16 sm:w-16">
               <img
                 src={profile.photoUrl}
                 alt={profile.fullName}
@@ -635,27 +525,39 @@ export const FilmReelCoverPlate = memo(function FilmReelCoverPlate({
               />
             </div>
             <div>
-              <p className="text-[9px] font-medium tracking-[0.14em] text-[#FFF7ED]/68">{greeting}</p>
-              <p className="font-serif-accent text-lg font-bold leading-tight text-[#FFF7ED] sm:text-xl">
+              <p className="text-[11px] font-medium tracking-wider text-[#FFF7ED]/72">{greeting}</p>
+              <p className="font-serif-accent text-xl font-bold leading-tight tracking-tight text-[#FFF7ED] sm:text-2xl">
                 {profile.fullName}
               </p>
-              <p className="font-mono text-[10px] tracking-[0.14em] text-[#FBBF24]/92">
+              <p className="mt-0.5 whitespace-nowrap font-mono-tabular text-[11px] font-medium tracking-[0.14em] text-[#FBBF24]/92">
                 MSSV {profile.studentId} · ULIS-VNU
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            disabled={disableCta}
-            onClick={onEnter}
-            className="inline-flex min-h-[44px] items-center gap-2.5 whitespace-nowrap rounded-full border border-[#FDE68A]/55 bg-gradient-to-r from-[#991B1B] via-[#C2410C] to-[#D97706] px-6 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#FFF7ED] shadow-[0_0_24px_rgba(234,88,12,0.44)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#FFF7ED] hover:shadow-[0_0_34px_rgba(245,158,11,0.68)] disabled:cursor-wait disabled:opacity-65 cursor-pointer"
-          >
-            <span>{enterLabel}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+          <div className="order-1 text-center md:order-2 md:col-span-4">
+            <p className="text-xs font-medium tracking-wide text-[#FFF7ED]/85 sm:text-sm">
+              {coverT.welcomePrefix}{' '}
+              <span className="font-serif-accent italic text-[#FBBF24]">
+                {coverT.welcomeHighlight}
+              </span>
+              {coverT.welcomeSuffix ? ` ${coverT.welcomeSuffix}` : ''}
+            </p>
+          </div>
+
+          <div className="order-3 flex justify-center md:col-span-3 md:justify-end">
+            <button
+              type="button"
+              disabled={disableCta}
+              onClick={onEnter}
+              className="inline-flex min-h-[46px] items-center gap-2.5 whitespace-nowrap rounded-full border border-[#FDE68A]/55 bg-gradient-to-r from-[#991B1B] via-[#C2410C] to-[#D97706] px-6 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#FFF7ED] shadow-[0_0_26px_rgba(234,88,12,0.46)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#FFF7ED] hover:shadow-[0_0_40px_rgba(245,158,11,0.72)] disabled:cursor-wait disabled:opacity-65 cursor-pointer"
+            >
+              <span>{coverT.enterBtn}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
-      </div>
+      </footer>
     </div>
   );
 });

@@ -2,6 +2,11 @@ import * as THREE from 'three'
 import CANNON from 'cannon'
 import { webAudioSynth } from '../../utils/webAudioSynth'
 
+const _carMoveSpeed = new THREE.Vector3()
+const _carZAxis = new THREE.Vector3(0, 0, 1)
+const _antenaPos = new THREE.Vector2()
+const _antenaOrigin = new THREE.Vector2()
+
 export default class Car
 {
     constructor(_options)
@@ -81,15 +86,15 @@ export default class Car
         // Time tick
         this.time.on('tick', () =>
         {
-            // Movement
-            const movementSpeed = new THREE.Vector3()
-            movementSpeed.copy(this.chassis.object.position).sub(this.chassis.oldPosition)
-            movementSpeed.multiplyScalar(1 / this.time.delta * 17)
-            this.movement.acceleration = movementSpeed.clone().sub(this.movement.speed)
-            this.movement.speed.copy(movementSpeed)
+            // Movement (zero per-frame allocations)
+            const dt = Math.max(this.time.delta, 1)
+            _carMoveSpeed.copy(this.chassis.object.position).sub(this.chassis.oldPosition)
+            _carMoveSpeed.multiplyScalar(17 / dt)
+            this.movement.acceleration.copy(_carMoveSpeed).sub(this.movement.speed)
+            this.movement.speed.copy(_carMoveSpeed)
 
-            this.movement.localSpeed = this.movement.speed.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), - this.chassis.object.rotation.z)
-            this.movement.localAcceleration = this.movement.acceleration.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), - this.chassis.object.rotation.z)
+            this.movement.localSpeed.copy(this.movement.speed).applyAxisAngle(_carZAxis, - this.chassis.object.rotation.z)
+            this.movement.localAcceleration.copy(this.movement.acceleration).applyAxisAngle(_carZAxis, - this.chassis.object.rotation.z)
 
             // Sound
             this.sounds.engine.speed = this.movement.localSpeed.x
@@ -118,7 +123,7 @@ export default class Car
         this.time.on('tick', () =>
         {
             // Save old position for movement calculation
-            this.chassis.oldPosition = this.chassis.object.position.clone()
+            this.chassis.oldPosition.copy(this.chassis.object.position)
 
             // Update physics transform
             this.chassis.object.position.copy(this.physics.car.chassis.body.position).add(this.chassis.offset)
@@ -153,24 +158,28 @@ export default class Car
         // Time tick
         this.time.on('tick', () =>
         {
+            const dtScale = Math.min(this.time.delta, 50) / 16.6667
             const max = 1
             const accelerationX = Math.min(Math.max(this.movement.acceleration.x, - max), max)
             const accelerationY = Math.min(Math.max(this.movement.acceleration.y, - max), max)
 
-            this.antena.speed.x -= accelerationX * this.antena.speedStrength
-            this.antena.speed.y -= accelerationY * this.antena.speedStrength
+            this.antena.speed.x -= accelerationX * this.antena.speedStrength * dtScale
+            this.antena.speed.y -= accelerationY * this.antena.speedStrength * dtScale
 
-            const position = this.antena.absolutePosition.clone()
-            const pullBack = position.negate().multiplyScalar(position.length() * this.antena.pullBackStrength)
-            this.antena.speed.add(pullBack)
+            _antenaPos.copy(this.antena.absolutePosition)
+            const pullBackMag = _antenaPos.length() * this.antena.pullBackStrength * dtScale
+            _antenaPos.negate().multiplyScalar(pullBackMag)
+            this.antena.speed.add(_antenaPos)
 
-            this.antena.speed.x *= 1 - this.antena.damping
-            this.antena.speed.y *= 1 - this.antena.damping
+            const dampFactor = Math.pow(1 - this.antena.damping, dtScale)
+            this.antena.speed.x *= dampFactor
+            this.antena.speed.y *= dampFactor
 
-            this.antena.absolutePosition.add(this.antena.speed)
+            this.antena.absolutePosition.x += this.antena.speed.x * dtScale
+            this.antena.absolutePosition.y += this.antena.speed.y * dtScale
 
             this.antena.localPosition.copy(this.antena.absolutePosition)
-            this.antena.localPosition.rotateAround(new THREE.Vector2(), - this.chassis.object.rotation.z)
+            this.antena.localPosition.rotateAround(_antenaOrigin, - this.chassis.object.rotation.z)
 
             this.antena.object.rotation.y = this.antena.localPosition.x * 0.1
             this.antena.object.rotation.x = this.antena.localPosition.y * 0.1

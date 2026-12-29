@@ -2,6 +2,9 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import gsap from 'gsap'
 
+const _angleDir = new THREE.Vector3()
+const dampAlpha = (baseEasing, dtMs) => 1 - Math.pow(1 - Math.min(Math.max(baseEasing, 0.001), 0.999), Math.min(dtMs, 50) / 16.6667)
+
 export default class Camera
 {
     constructor(_options)
@@ -92,12 +95,14 @@ export default class Camera
         {
             if(!this.orbitControls.enabled)
             {
-                this.targetEased.x += (this.target.x - this.targetEased.x) * this.easing
-                this.targetEased.y += (this.target.y - this.targetEased.y) * this.easing
-                this.targetEased.z += (this.target.z - this.targetEased.z) * this.easing
+                const alpha = dampAlpha(this.easing, this.time.delta)
+                this.targetEased.x += (this.target.x - this.targetEased.x) * alpha
+                this.targetEased.y += (this.target.y - this.targetEased.y) * alpha
+                this.targetEased.z += (this.target.z - this.targetEased.z) * alpha
 
-                // Apply zoom
-                this.instance.position.copy(this.targetEased).add(this.angle.value.clone().normalize().multiplyScalar(this.zoom.distance))
+                // Apply zoom (zero per-frame allocations)
+                _angleDir.copy(this.angle.value).normalize().multiplyScalar(this.zoom.distance)
+                this.instance.position.copy(this.targetEased).add(_angleDir)
 
                 // Look at target
                 this.instance.lookAt(this.targetEased)
@@ -136,29 +141,36 @@ export default class Camera
         {
             if(_event.touches.length === 2)
             {
-                this.zoom.touch.startDistance = Math.hypot(_event.touches[0].clientX - _event.touches[1].clientX, _event.touches[0].clientX - _event.touches[1].clientX)
+                this.zoom.touch.startDistance = Math.hypot(
+                    _event.touches[0].clientX - _event.touches[1].clientX,
+                    _event.touches[0].clientY - _event.touches[1].clientY,
+                )
                 this.zoom.touch.startValue = this.zoom.targetValue
             }
-        })
+        }, { passive: true, signal: this.signal })
 
         this.renderer.domElement.addEventListener('touchmove', (_event) =>
         {
-            if(_event.touches.length === 2)
+            if(_event.touches.length === 2 && this.zoom.touch.startDistance > 0)
             {
                 _event.preventDefault()
 
-                const distance = Math.hypot(_event.touches[0].clientX - _event.touches[1].clientX, _event.touches[0].clientX - _event.touches[1].clientX)
+                const distance = Math.hypot(
+                    _event.touches[0].clientX - _event.touches[1].clientX,
+                    _event.touches[0].clientY - _event.touches[1].clientY,
+                )
                 const ratio = distance / this.zoom.touch.startDistance
 
                 this.zoom.targetValue = this.zoom.touch.startValue - (ratio - 1)
                 this.zoom.targetValue = Math.min(Math.max(this.zoom.targetValue, 0), 1)
             }
-        })
+        }, { passive: false, signal: this.signal })
 
         // Time tick event
         this.time.on('tick', () =>
         {
-            this.zoom.value += (this.zoom.targetValue - this.zoom.value) * this.zoom.easing
+            const alpha = dampAlpha(this.zoom.easing, this.time.delta)
+            this.zoom.value += (this.zoom.targetValue - this.zoom.value) * alpha
             this.zoom.distance = this.zoom.minDistance + this.zoom.amplitude * this.zoom.value
         })
     }
@@ -289,7 +301,7 @@ export default class Camera
             {
                 this.pan.down(_event.touches[0].clientX, _event.touches[0].clientY)
             }
-        })
+        }, { passive: true, signal: this.signal })
 
         this.renderer.domElement.addEventListener('touchmove', (_event) =>
         {
@@ -297,12 +309,12 @@ export default class Camera
             {
                 this.pan.move(_event.touches[0].clientX, _event.touches[0].clientY)
             }
-        })
+        }, { passive: true, signal: this.signal })
 
         this.renderer.domElement.addEventListener('touchend', () =>
         {
             this.pan.up()
-        })
+        }, { passive: true, signal: this.signal })
 
         // Time tick event
         this.time.on('tick', () =>
@@ -325,9 +337,10 @@ export default class Camera
                 this.pan.needsUpdate = false
             }
 
-            // Update value and apply easing
-            this.pan.value.x += (this.pan.targetValue.x - this.pan.value.x) * this.pan.easing
-            this.pan.value.y += (this.pan.targetValue.y - this.pan.value.y) * this.pan.easing
+            // Update value and apply frame-rate independent easing
+            const panAlpha = dampAlpha(this.pan.easing, this.time.delta)
+            this.pan.value.x += (this.pan.targetValue.x - this.pan.value.x) * panAlpha
+            this.pan.value.y += (this.pan.targetValue.y - this.pan.value.y) * panAlpha
         })
     }
 

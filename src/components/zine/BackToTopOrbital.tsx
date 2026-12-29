@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { UI_TEXT, type Lang } from '../../i18n/translations';
 
@@ -16,15 +16,28 @@ interface BackToTopOrbitalProps {
  */
 export function BackToTopOrbital({ lang, shiftUp = false }: BackToTopOrbitalProps) {
   const [visible, setVisible] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const visibleRef = useRef(false);
+  const ringRef = useRef<SVGCircleElement | null>(null);
 
   useEffect(() => {
     let rafId: number | null = null;
+    let maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+    const measure = () => {
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    };
+
     const update = () => {
       const y = window.scrollY;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setVisible(y > 320);
-      setProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
+      const nextVisible = y > 320;
+      if (nextVisible !== visibleRef.current) {
+        visibleRef.current = nextVisible;
+        setVisible(nextVisible);
+      }
+      const p = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
+      if (ringRef.current) {
+        ringRef.current.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - p));
+      }
       rafId = null;
     };
 
@@ -32,17 +45,30 @@ export function BackToTopOrbital({ lang, shiftUp = false }: BackToTopOrbitalProp
       if (rafId === null) rafId = window.requestAnimationFrame(update);
     };
 
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
+
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            measure();
+            onScroll();
+          })
+        : null;
+    ro?.observe(document.documentElement);
+
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
+      ro?.disconnect();
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, []);
-
-  const strokeDashoffset = CIRCUMFERENCE * (1 - progress);
 
   return (
     <button
@@ -69,6 +95,7 @@ export function BackToTopOrbital({ lang, shiftUp = false }: BackToTopOrbitalProp
           strokeWidth="2"
         />
         <circle
+          ref={ringRef}
           cx="25"
           cy="25"
           r={RADIUS}
@@ -77,7 +104,7 @@ export function BackToTopOrbital({ lang, shiftUp = false }: BackToTopOrbitalProp
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeDasharray={CIRCUMFERENCE}
-          strokeDashoffset={strokeDashoffset}
+          strokeDashoffset={CIRCUMFERENCE}
         />
         <defs>
           <linearGradient id="orbitalAmber" x1="0%" y1="0%" x2="100%" y2="100%">

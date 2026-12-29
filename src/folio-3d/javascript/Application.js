@@ -62,9 +62,8 @@ export default class Application {
         this.renderer.toneMapping = THREE.NoToneMapping
         this.renderer.toneMappingExposure = 1.0
         this.renderer.setClearColor('#f5883c', 1)
-        this.renderer.setPixelRatio(
-            this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2),
-        )
+        this.pixelRatio = this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
+        this.renderer.setPixelRatio(this.pixelRatio)
         this.renderer.setSize(this.sizes.viewport.width, this.sizes.viewport.height)
         this.renderer.autoClear = false
         this.renderer.shadowMap.enabled = !this.isSoftwareGl
@@ -175,6 +174,7 @@ export default class Application {
 
         try {
             this.passes.composer = new EffectComposer(this.renderer)
+            this.passes.composer.setPixelRatio(this.pixelRatio)
             this.passes.renderPass = new RenderPass(this.scene, this.camera.instance)
 
             this.passes.horizontalBlurPass = new ShaderPass(BlurPass)
@@ -238,6 +238,9 @@ export default class Application {
 
             this.sizes.on('resize', () => {
                 if (composerFailed) return
+                this.pixelRatio = this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
+                this.renderer.setPixelRatio(this.pixelRatio)
+                this.passes.composer.setPixelRatio(this.pixelRatio)
                 this.passes.composer.setSize(this.sizes.viewport.width, this.sizes.viewport.height)
                 this.passes.horizontalBlurPass.material.uniforms.uResolution.value.set(
                     this.sizes.viewport.width,
@@ -270,6 +273,7 @@ export default class Application {
             callbacks: this.callbacks,
             signal: this.abortController.signal,
             mountContainer: this.mountContainer,
+            isSoftwareGl: this.isSoftwareGl,
         })
         this.scene.add(this.world.container)
     }

@@ -111,11 +111,13 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
   const [showPdfPreview, setShowPdfPreview] = useState(false);
   const [activeModal, setActiveModal] = useState<'about' | 'conclusion' | null>(null);
   const [socialPrompt, setSocialPrompt] = useState<{ label: string; url: string } | null>(null);
-  const [hud, setHud] = useState<HudTelemetry>({
+  const carArrowRef = useRef<SVGGElement | null>(null);
+  const lastHudRef = useRef<HudTelemetry>({
     carX: 0,
     carY: -0.6,
     carAngle: -Math.PI * 0.5,
   });
+  const minimapSizeRef = useRef(128);
 
   const callbacksRef = useRef({
     onMarkViewed,
@@ -142,17 +144,19 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
       );
     };
     checkTouch();
-    window.addEventListener('resize', checkTouch);
+    window.addEventListener('resize', checkTouch, { passive: true });
     return () => window.removeEventListener('resize', checkTouch);
   }, []);
 
-  // Lock page scroll strictly while mounted; ALWAYS clear to '' on exit so wheel scrolling works!
+  // Lock page scroll strictly while mounted and signal background optics hooks to yield to WebGL
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
+    document.body.dataset.folio3dActive = '1';
     return () => {
       document.body.style.overflow = '';
       document.documentElement.style.overflow = '';
+      delete document.body.dataset.folio3dActive;
     };
   }, []);
 
@@ -259,7 +263,14 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
             if (!cancelled) callbacksRef.current.onExit();
           },
           onHudUpdate: (nextHud: HudTelemetry) => {
-            if (!cancelled) setHud(nextHud);
+            if (cancelled) return;
+            lastHudRef.current = nextHud;
+            const g = carArrowRef.current;
+            if (g) {
+              const pt = projectToMinimap(nextHud.carX, nextHud.carY, minimapSizeRef.current);
+              const deg = (-nextHud.carAngle * 180) / Math.PI + 90;
+              g.setAttribute('transform', `translate(${pt.mx.toFixed(1)}, ${pt.my.toFixed(1)}) rotate(${deg.toFixed(1)})`);
+            }
           },
           onMuteChange: (nextMuted: boolean) => {
             if (!cancelled) setMuted(nextMuted);
@@ -322,8 +333,9 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
 
   const percent = Math.round(progress * 100);
   const minimapSize = isTouchViewport ? 104 : 128;
-  const carMapPos = projectToMinimap(hud.carX, hud.carY, minimapSize);
-  const carMapDeg = (-hud.carAngle * 180) / Math.PI + 90;
+  minimapSizeRef.current = minimapSize;
+  const initialCarPos = projectToMinimap(lastHudRef.current.carX, lastHudRef.current.carY, minimapSize);
+  const initialCarDeg = (-lastHudRef.current.carAngle * 180) / Math.PI + 90;
 
   return (
     <div
@@ -398,7 +410,7 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
 
             {!hasOverlayOpen && (
               <div
-                className="overflow-hidden rounded-2xl border border-[#F59E0B]/35 bg-[#140906]/78 p-1 shadow-xl backdrop-blur-md"
+                className="overflow-hidden rounded-2xl border border-[#F59E0B]/35 bg-[#140906]/90 p-1 shadow-xl"
                 aria-label="Bản đồ thu nhỏ"
               >
                 <svg
@@ -439,7 +451,10 @@ export const Folio3DApp: React.FC<Folio3DAppProps> = ({
                       </g>
                     );
                   })}
-                  <g transform={`translate(${carMapPos.mx}, ${carMapPos.my}) rotate(${carMapDeg})`}>
+                  <g
+                    ref={carArrowRef}
+                    transform={`translate(${initialCarPos.mx.toFixed(1)}, ${initialCarPos.my.toFixed(1)}) rotate(${initialCarDeg.toFixed(1)})`}
+                  >
                     <polygon
                       points="0,-6 4.5,4.5 0,2 -4.5,4.5"
                       fill="#FFFFFF"

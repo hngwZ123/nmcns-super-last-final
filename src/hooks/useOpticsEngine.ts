@@ -102,8 +102,11 @@ export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
       opticsLiveBus.irisDip *= Math.pow(0.18, dt);
     };
 
+    const isSuspended = () =>
+      document.hidden || document.body?.dataset?.folio3dActive === '1';
+
     const tick = (now: number) => {
-      if (document.hidden) {
+      if (isSuspended()) {
         rafId = null;
         sleeping = true;
         return;
@@ -188,7 +191,7 @@ export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
     };
 
     const wake = () => {
-      if (!activePhysics || document.hidden) return;
+      if (!activePhysics || isSuspended()) return;
       if (sleeping) {
         sleeping = false;
         lastTime = performance.now();
@@ -202,7 +205,7 @@ export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (!finePointer || !activePhysics) return;
+      if (!finePointer || !activePhysics || isSuspended()) return;
       const w = cachedInnerWidth;
       const h = cachedInnerHeight;
       opticsLiveBus.targetPx = (e.clientX / w - 0.5) * 2;
@@ -225,6 +228,7 @@ export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
     };
 
     const onScroll = () => {
+      if (isSuspended()) return;
       const now = performance.now();
       const y = window.scrollY;
       const dy = y - scrollLastY;
@@ -282,7 +286,9 @@ export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
           )
         : null;
 
+    let moTimer: number | null = null;
     const observeCards = () => {
+      if (isSuspended()) return;
       needsBoundsMeasure = true;
       if (!io) return;
       document.querySelectorAll('.optics-card').forEach((node) => io.observe(node));
@@ -304,7 +310,13 @@ export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
 
     const mo =
       io && typeof MutationObserver !== 'undefined'
-        ? new MutationObserver(() => observeCards())
+        ? new MutationObserver(() => {
+            if (isSuspended() || moTimer !== null) return;
+            moTimer = window.setTimeout(() => {
+              moTimer = null;
+              observeCards();
+            }, 150);
+          })
         : null;
     if (mo) {
       mo.observe(document.body, { childList: true, subtree: true });
@@ -313,6 +325,7 @@ export function useOpticsEngine(effectsEnabled: boolean): OpticsEngineState {
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (cooldownTimer !== null) window.clearTimeout(cooldownTimer);
+      if (moTimer !== null) window.clearTimeout(moTimer);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('scroll', onScroll);

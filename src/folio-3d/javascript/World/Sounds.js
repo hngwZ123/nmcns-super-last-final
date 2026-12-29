@@ -383,18 +383,23 @@ export default class Sounds
         // Smooth triangle crossfade helper
         const tri = (x, center, halfWidth) => Math.max(0, 1 - Math.abs(x - center) / halfWidth)
 
+        let lastEngineUpdate = 0
         this.time.on('tick', () =>
         {
-            if (this.destroyed || !this.unlocked) return
+            if (this.destroyed || !this.unlocked || this.muted || document.hidden) return
+            const now = performance.now()
+            if (now - lastEngineUpdate < 50) return
+            const dtScale = Math.min(now - lastEngineUpdate, 100) / 16.6667
+            lastEngineUpdate = now
 
             let targetProgress =
                 Math.abs(this.engine.speed) * this.engine.speedMultiplier +
                 Math.max(this.engine.acceleration, 0) * this.engine.accelerationMultiplier
             targetProgress = Math.min(Math.max(targetProgress, 0), 1)
 
-            this.engine.progress +=
-                (targetProgress - this.engine.progress) *
-                this.engine[targetProgress > this.engine.progress ? 'progressEasingUp' : 'progressEasingDown']
+            const baseEasing = this.engine[targetProgress > this.engine.progress ? 'progressEasingUp' : 'progressEasingDown']
+            const alpha = 1 - Math.pow(1 - Math.min(baseEasing, 0.99), dtScale)
+            this.engine.progress += (targetProgress - this.engine.progress) * alpha
 
             const p = this.engine.progress
             const onThrottle = Math.min(Math.max(this.engine.acceleration * 1.4, 0), 1)
@@ -415,8 +420,16 @@ export default class Sounds
             for (const layer of this.engine.layers) {
                 if (!layer.loaded || layer.failed) continue
                 const w = weights[layer.key] ?? 0
-                layer.sound.volume(baseGain * w)
-                layer.sound.rate(layer.rateMin + (layer.rateMax - layer.rateMin) * p)
+                const nextVol = baseGain * w
+                const nextRate = layer.rateMin + (layer.rateMax - layer.rateMin) * p
+                if (layer._lastVol === undefined || Math.abs(nextVol - layer._lastVol) > 0.004) {
+                    layer._lastVol = nextVol
+                    layer.sound.volume(nextVol)
+                }
+                if (layer._lastRate === undefined || Math.abs(nextRate - layer._lastRate) > 0.004) {
+                    layer._lastRate = nextRate
+                    layer.sound.rate(nextRate)
+                }
             }
         })
 

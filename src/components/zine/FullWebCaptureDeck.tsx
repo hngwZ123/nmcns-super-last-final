@@ -44,6 +44,7 @@ import {
 } from '../../utils/formatters';
 import { getAccentHexOnDark, getSurfaceForTheme } from '../../utils/zine';
 import { safeAssetUrl } from '../../utils/zipDownload';
+import { CoverMetallicAccents } from './CoverMetallicAccents';
 import { PDF_PAGE_COUNTS } from './FilesView';
 import { RisographPoster } from './RisographPoster';
 import { SIGNATURE_PATHS } from './SignatureSvg';
@@ -672,101 +673,233 @@ export function FullWebCaptureDeck({
         backgroundColor: pageBg,
       }}
     >
-      {/* 1. COVER — Mirroring live CoverView.tsx with real fire backdrop & calligraphic wordmark */}
+      {/* 1. COVER — Full screenshot-faithful replica of live CoverView.tsx */}
       <section
         data-capture-page="true"
         data-capture-bg="#060302"
         data-capture-label={lang === 'vi' ? 'Trang bìa' : 'Cover'}
         className="relative box-border flex h-[760px] w-[1180px] flex-col justify-between overflow-hidden bg-[#060302] font-sans text-[#FFF7ED]"
       >
-        <img
-          src={heroBg}
-          alt=""
-          loading="eager"
-          decoding="sync"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-90"
-        />
+        {/* Fiery obsidian-amber backdrop */}
+        <div className="pointer-events-none absolute -inset-4 overflow-hidden">
+          <img
+            src={heroBg}
+            alt=""
+            loading="eager"
+            decoding="sync"
+            className="h-full w-full object-cover object-center opacity-90"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage:
+                'radial-gradient(ellipse at 24% 52%, rgba(234,88,12,0.26) 0%, rgba(153,27,27,0.18) 34%, rgba(8,4,3,0.72) 72%, rgba(5,2,2,0.92) 100%), radial-gradient(ellipse at 78% 38%, rgba(245,158,11,0.2) 0%, rgba(185,28,28,0.14) 36%, transparent 66%), linear-gradient(180deg, rgba(6,3,2,0.72) 0%, transparent 45%, rgba(6,3,2,0.96) 100%)',
+            }}
+          />
+        </div>
+
+        {/* Volumetric light cones & horizon haze (explicit px/percent sizing for 1180×760 slide) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className="absolute left-1/2 top-[44%] h-[88%] w-[118%] -translate-x-1/2 -translate-y-1/2"
+            style={{
+              background:
+                'radial-gradient(ellipse 54% 48% at 50% 50%, rgba(245,158,11,0.22) 0%, rgba(234,88,12,0.12) 38%, rgba(127,29,29,0.06) 62%, transparent 78%)',
+            }}
+          />
+          <div className="volumetric-cone-left" />
+          <div className="volumetric-cone-right" />
+          <div className="volumetric-horizon-haze" />
+        </div>
+
+        {/* Static fiery glowing corner wisps matching live CoverView */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className="absolute -left-24 -bottom-10 h-[82%] w-[460px] rounded-full opacity-82"
+            style={{
+              background:
+                'radial-gradient(ellipse at 35% 68%, rgba(234,88,12,0.42) 0%, rgba(153,27,27,0.28) 36%, rgba(245,158,11,0.12) 58%, transparent 76%)',
+            }}
+          />
+          <div
+            className="absolute -right-24 -bottom-10 h-[80%] w-[460px] rounded-full opacity-78"
+            style={{
+              background:
+                'radial-gradient(ellipse at 65% 68%, rgba(234,88,12,0.4) 0%, rgba(127,29,29,0.26) 36%, rgba(253,230,138,0.1) 58%, transparent 76%)',
+            }}
+          />
+          <div
+            className="absolute left-[18%] bottom-[8%] h-56 w-[500px] rounded-full opacity-68"
+            style={{
+              background:
+                'radial-gradient(ellipse at 50% 75%, rgba(234,88,12,0.3) 0%, rgba(153,27,27,0.18) 46%, transparent 74%)',
+            }}
+          />
+          <div
+            className="absolute right-[10%] top-[10%] h-56 w-[440px] rounded-full opacity-62"
+            style={{
+              background:
+                'radial-gradient(ellipse at 50% 50%, rgba(245,158,11,0.24) 0%, rgba(185,28,28,0.14) 46%, transparent 74%)',
+            }}
+          />
+        </div>
+
+        {/* Soft anamorphic lens vignette */}
         <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage:
-              'radial-gradient(ellipse at 24% 52%, rgba(234,88,12,0.28) 0%, rgba(153,27,27,0.2) 34%, rgba(8,4,3,0.72) 72%, rgba(5,2,2,0.94) 100%), radial-gradient(ellipse at 78% 38%, rgba(245,158,11,0.22) 0%, rgba(185,28,28,0.16) 36%, transparent 66%), linear-gradient(180deg, rgba(6,3,2,0.72) 0%, transparent 45%, rgba(6,3,2,0.96) 100%)',
-          }}
+          aria-hidden="true"
+          className="anamorphic-vignette pointer-events-none absolute inset-0 z-[28]"
         />
 
+        {/* 3D forged-steel/oxidized-copper interlocked chains & faceted obsidian/bronze shards */}
+        <CoverMetallicAccents effectsEnabled={false} perfTier="full" disableContain />
+
         {/* Top header bar */}
-        <header className="relative z-10 flex items-center justify-between px-10 py-6 font-mono-tabular text-[11px] font-medium uppercase tracking-[0.22em] text-[#FFF7ED]/90">
+        <header className="relative z-30 flex items-center justify-between px-10 py-6 font-mono-tabular text-[11px] font-medium uppercase tracking-[0.22em] text-[#FFF7ED]/90">
           <div className="flex items-center gap-2 whitespace-nowrap">
             <FourPointStar className="h-3 w-3 shrink-0" color="#F59E0B" />
             <span>{coverT.topLeft}</span>
           </div>
           <span className="whitespace-nowrap">{coverT.topCenterName}</span>
-          <div className="flex items-center gap-3 whitespace-nowrap">
+          <div className="flex items-center gap-2.5 whitespace-nowrap">
             <span>{coverT.topRight}</span>
-            <span className="rounded-full border border-[#F59E0B]/45 bg-black/55 px-2.5 py-0.5 text-[10px] font-bold text-[#FBBF24]">
-              {lang === 'vi' ? 'VI' : 'EN'}
+            <span className="inline-block h-3 w-px bg-[#F59E0B]/30" aria-hidden="true" />
+            <span className="inline-flex h-7 items-center rounded-full border border-[#F59E0B]/35 bg-black/55 px-2.5 text-[10px] font-bold tracking-wider">
+              <span className={lang === 'vi' ? 'text-[#FBBF24]' : 'opacity-45'}>VI</span>
+              <span className="mx-1 opacity-40">|</span>
+              <span className={lang === 'en' ? 'text-[#FBBF24]' : 'opacity-45'}>EN</span>
             </span>
           </div>
         </header>
 
-        {/* Centerpiece: Exact calligraphic "Portfolio" wordmark PNG */}
-        <div className="relative z-10 mx-auto my-auto flex w-full max-w-[960px] flex-col items-center px-10">
-          <div className="relative w-full">
+        {/* Centerpiece: Exact calligraphic "Portfolio" wordmark + flourish + diamond glints + reflection */}
+        <div className="relative z-[24] flex flex-1 flex-col items-center justify-center px-8">
+          <div className="relative w-full max-w-[980px]">
+            {/* Ambient neon hearth halo behind wordmark */}
             <div
-              className="pointer-events-none absolute -inset-x-[4%] -inset-y-[10%] rounded-full"
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-[4%] -inset-y-[6%] rounded-full"
               style={{
                 background:
-                  'radial-gradient(ellipse 56% 52% at 46% 50%, rgba(251,191,36,0.34) 0%, rgba(234,88,12,0.22) 38%, rgba(153,27,27,0.14) 60%, transparent 78%)',
+                  'radial-gradient(ellipse 56% 50% at 44% 50%, rgba(251,191,36,0.34) 0%, rgba(234,88,12,0.24) 36%, rgba(153,27,27,0.16) 58%, transparent 78%)',
               }}
             />
-            <img
-              src="/assets/portfolio-script-demo.png"
-              alt="Portfolio"
-              loading="eager"
-              decoding="sync"
-              className="relative mx-auto block h-auto w-[860px] max-w-full object-contain"
-              style={{
-                filter: 'drop-shadow(0 0 18px rgba(245,158,11,0.52)) drop-shadow(0 0 40px rgba(185,28,28,0.35))',
-              }}
-            />
-            <div className="mt-2 flex flex-col items-end pr-8">
-              <p className="text-right font-sans text-[11.5px] font-medium uppercase leading-relaxed tracking-[0.22em] text-[#FFF7ED]/95">
-                <span>{coverT.subtitleLine1}</span>
-                <br />
-                <span>{coverT.subtitleLine2}</span>
-              </p>
+
+            <div className="relative mx-auto w-full">
+              {/* Exact 1200×470 stage so flourish & diamond stars align pixel-for-pixel with letters */}
+              <div className="relative mx-auto aspect-[1200/470] w-[940px] max-w-full">
+                <img
+                  src="/assets/portfolio-script-demo.png"
+                  alt="Portfolio"
+                  loading="eager"
+                  decoding="sync"
+                  className="relative block h-full w-full object-contain"
+                  style={{
+                    padding: '0.85% 1.5% 1.7% 1.5%',
+                    boxSizing: 'border-box',
+                    filter:
+                      'drop-shadow(0 0 12px rgba(251,191,36,0.68)) drop-shadow(0 0 32px rgba(234,88,12,0.46)) drop-shadow(0 0 58px rgba(153,27,27,0.32))',
+                  }}
+                />
+
+                {/* Pure-vector overlay: tapered golden flourish + 3 diamond glint stars */}
+                <svg
+                  viewBox="0 0 1200 470"
+                  className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="cap-cover-flourishGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#F59E0B" stopOpacity="0" />
+                      <stop offset="22%" stopColor="#FDE68A" stopOpacity="0.88" />
+                      <stop offset="65%" stopColor="#FFF7ED" stopOpacity="0.94" />
+                      <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M 296 426 Q 665 376, 1086 244 Q 665 381, 296 427.5 Z"
+                    fill="url(#cap-cover-flourishGrad)"
+                    opacity={0.56}
+                  />
+                  <g opacity={0.95}>
+                    <g transform="translate(166, 398)">
+                      <path
+                        d="M 0 -9.5 C 2.09 -2.09, 2.09 -2.09, 9.5 0 C 2.09 2.09, 2.09 2.09, 0 9.5 C -2.09 2.09, -2.09 2.09, -9.5 0 C -2.09 -2.09, -2.09 -2.09, 0 -9.5 Z"
+                        fill="#FFF8DF"
+                      />
+                    </g>
+                    <g transform="translate(614, 96)">
+                      <path
+                        d="M 0 -8 C 1.76 -1.76, 1.76 -1.76, 8 0 C 1.76 1.76, 1.76 1.76, 0 8 C -1.76 1.76, -1.76 1.76, -8 0 C -1.76 -1.76, -1.76 -1.76, 0 -8 Z"
+                        fill="#FFF8DF"
+                      />
+                    </g>
+                    <g transform="translate(918, 92)">
+                      <path
+                        d="M 0 -10.5 C 2.31 -2.31, 2.31 -2.31, 10.5 0 C 2.31 2.31, 2.31 2.31, 0 10.5 C -2.31 2.31, -2.31 2.31, -10.5 0 C -2.31 -2.31, -2.31 -2.31, 0 -10.5 Z"
+                        fill="#FFF8DF"
+                      />
+                    </g>
+                  </g>
+                </svg>
+              </div>
+
+              {/* Ground-plane contact shadow + ambient floor reflection */}
+              <div
+                aria-hidden="true"
+                className="mx-auto -mt-2 h-6 w-[62%] rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at center, rgba(0,0,0,0.62) 0%, rgba(69,10,10,0.22) 45%, transparent 75%)',
+                }}
+              />
+              <div
+                aria-hidden="true"
+                className="wordmark-floor-reflection mx-auto -mt-5 h-12 w-[78%]"
+              />
+
+              {/* Right-aligned course subtitle matching live CoverView */}
+              <div className="absolute bottom-[6%] right-[3%] flex w-[48%] flex-col items-end">
+                <p className="pr-1 text-right font-sans text-[11px] font-medium uppercase leading-relaxed tracking-[0.21em] text-[#FFF7ED]/95">
+                  <span>{coverT.subtitleLine1}</span>
+                  <br />
+                  <span>{coverT.subtitleLine2}</span>
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom dark glass footer bar */}
-        <footer className="relative z-10 border-t border-[#F59E0B]/28 bg-[#0B0705]/92 px-10 py-5">
-          <div className="grid grid-cols-12 items-center gap-5">
+        {/* Bottom dark glass footer bar matching live CoverView */}
+        <footer className="relative z-30 border-t border-[#F59E0B]/28 bg-[#0B0705]/92 px-10 py-5">
+          <div className="mx-auto grid w-full max-w-[1320px] grid-cols-12 items-center gap-5">
             <div className="col-span-5 flex items-center gap-4">
-              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-[#F59E0B]/65 bg-[#0B0605]">
+              <div
+                className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-[#F59E0B]/65 bg-[#0B0605]"
+                style={{ boxShadow: '0 0 24px rgba(234,88,12,0.4)' }}
+              >
                 <img
                   src={safeAssetUrl(profile.photoUrl)}
                   alt={profile.fullName}
                   loading="eager"
                   decoding="sync"
-                  className="h-full w-full scale-[1.2] object-cover object-[48%_48%]"
+                  className="h-full w-full scale-[1.22] object-cover object-[48%_48%]"
                 />
               </div>
               <div>
                 <p className="text-[11px] font-medium tracking-wider text-[#FFF7ED]/72">
-                  {lang === 'vi' ? 'Hồ sơ năng lực số ·' : 'Digital Portfolio ·'}
+                  {lang === 'vi' ? 'Chào mừng bạn ·' : 'Welcome ·'}
                 </p>
-                <p className="font-serif-accent text-2xl font-bold leading-tight text-[#FFF7ED]">
+                <p className="font-serif-accent text-2xl font-bold leading-tight tracking-tight text-[#FFF7ED]">
                   {profile.fullName}
                 </p>
-                <p className="mt-0.5 whitespace-nowrap font-mono-tabular text-[11px] font-medium tracking-[0.14em] text-[#FBBF24]">
+                <p className="mt-0.5 whitespace-nowrap font-mono-tabular text-[11px] font-medium tracking-[0.14em] text-[#FBBF24]/92">
                   MSSV {profile.studentId} · ULIS-VNU
                 </p>
               </div>
             </div>
 
             <div className="col-span-4 text-center">
-              <p className="text-sm font-medium text-[#FFF7ED]/88">
+              <p className="text-sm font-medium tracking-wide text-[#FFF7ED]/86">
                 {coverT.welcomePrefix}{' '}
                 <span className="font-serif-accent italic text-[#FBBF24]">
                   {coverT.welcomeHighlight}
@@ -779,7 +912,13 @@ export function FullWebCaptureDeck({
             </div>
 
             <div className="col-span-3 flex justify-end">
-              <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#FDE68A]/55 bg-gradient-to-r from-[#991B1B] via-[#C2410C] to-[#D97706] px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[#FFF7ED]">
+              <span
+                className="inline-flex min-h-[46px] items-center gap-2.5 whitespace-nowrap rounded-full border border-[#FDE68A]/55 px-6 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#FFF7ED]"
+                style={{
+                  backgroundImage: 'linear-gradient(90deg, #991B1B 0%, #C2410C 50%, #D97706 100%)',
+                  boxShadow: '0 0 26px rgba(234,88,12,0.46)',
+                }}
+              >
                 <span>{coverT.enterBtn}</span>
                 <ArrowRight className="h-4 w-4" />
               </span>

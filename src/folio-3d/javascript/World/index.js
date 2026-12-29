@@ -35,6 +35,7 @@ export default class World {
         this.callbacks = _options.callbacks || {}
         this.signal = _options.signal
         this.mountContainer = _options.mountContainer
+        this.isSoftwareGl = Boolean(_options.isSoftwareGl)
         this.started = false
 
         this.container = new THREE.Object3D()
@@ -89,6 +90,10 @@ export default class World {
         safeRun('setSections', () => this.setSections())
         safeRun('setEasterEggs', () => this.setEasterEggs())
         safeRun('setMinimapTelemetry', () => this.setMinimapTelemetry())
+
+        if (!this.isSoftwareGl && this.renderer && this.scene && this.camera?.instance) {
+            safeRun('shaderPrewarm', () => this.renderer.compile(this.scene, this.camera.instance))
+        }
 
         this.callbacks.onStarted?.()
         window.setTimeout(() => {
@@ -254,6 +259,7 @@ export default class World {
             sounds: this.sounds,
             time: this.time,
             signal: this.signal,
+            isPaused: () => Boolean(this.controls?.paused),
         })
         this.container.add(this.areas.container)
     }
@@ -395,6 +401,7 @@ export default class World {
         this.sections?.information?.destroy?.()
         this.sections?.playground?.destroy?.()
         this.tiles?.destroy?.()
+        this.physics?.destroy?.()
         webAudioSynth.dispose()
         this.sounds?.destroy()
         this.controls?.destroy()

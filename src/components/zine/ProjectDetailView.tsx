@@ -321,20 +321,41 @@ export function ProjectDetailView({
 
   // Track reading progress for #25 remaining-time pill
   useEffect(() => {
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(() => {
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = docHeight > 0 ? Math.max(0, Math.min(1, window.scrollY / docHeight)) : 1;
-        setReadProgress(pct);
-        ticking = false;
-      });
+    let rafId: number | null = null;
+    let lastPct = -1;
+    let docHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+    const measure = () => {
+      docHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     };
-    onScroll();
+
+    const flush = () => {
+      rafId = null;
+      const pct = docHeight > 0 ? Math.max(0, Math.min(1, window.scrollY / docHeight)) : 1;
+      if (Math.abs(pct - lastPct) >= 0.015 || pct === 0 || pct === 1) {
+        lastPct = pct;
+        setReadProgress(pct);
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(flush);
+    };
+
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
+
+    flush();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
   }, [project.id]);
 
   // #24 Smart Scroll Position Memory (sessionStorage per assignment)
