@@ -2,8 +2,6 @@ import CANNON from 'cannon'
 import * as THREE from 'three'
 import { webAudioSynth } from '../../utils/webAudioSynth'
 
-const FIXED_DT = 1 / 60
-const FIXED_DT_MS = 1000 / 60
 const _posDelta = new CANNON.Vec3()
 const _localForward = new CANNON.Vec3(1, 0, 0)
 const _localUp = new CANNON.Vec3(0, 0, 1)
@@ -39,10 +37,13 @@ export default class Physics
         this.setCar()
 
         this.debugBodies = []
+        this.lastStepMs = 16.6667
 
         this.time.on('tick', () =>
         {
-            this.world.step(FIXED_DT, Math.min(this.time.delta, 50) / 1000, 3)
+            const dtSec = Math.min(Math.max(this.time.delta, 1), 33.333) / 1000
+            this.lastStepMs = dtSec * 1000
+            this.world.step(dtSec)
 
             if (this.models.container.visible && this.debugBodies.length > 0)
             {
@@ -69,9 +70,6 @@ export default class Physics
         this.world = new CANNON.World()
         this.world.gravity.set(0, 0, - 3.25 * 4)
         this.world.allowSleep = true
-        this.world.broadphase = new CANNON.SAPBroadphase(this.world)
-        this.world.broadphase.axisIndex = 1
-        this.world.broadphase.useBoundingBoxes = true
         this.world.defaultContactMaterial.friction = 0
         this.world.defaultContactMaterial.restitution = 0.2
 
@@ -412,12 +410,12 @@ export default class Physics
             if (!this.car?.chassis?.body) return
             const chassisBody = this.car.chassis.body
 
-            // Update speed (zero per-substep allocations, normalized to fixed 60Hz step)
+            // Update speed (zero per-step allocations, exact single-step duration)
             _posDelta.copy(chassisBody.position)
             _posDelta.vsub(this.car.oldPosition, _posDelta)
 
             this.car.oldPosition.copy(chassisBody.position)
-            this.car.speed = _posDelta.length() / FIXED_DT_MS
+            this.car.speed = _posDelta.length() / Math.max(this.lastStepMs, 1)
 
             // Update forward
             chassisBody.vectorToWorldFrame(_localForward, this.car.worldForward)

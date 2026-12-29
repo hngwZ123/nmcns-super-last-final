@@ -38,8 +38,8 @@ export default class Car
         }
 
         this.setModels()
-        this.setMovement()
         this.setChassis()
+        this.setMovement()
         this.setAntena()
         this.setBackLights()
         this.setWheels()
@@ -86,8 +86,8 @@ export default class Car
         // Time tick
         this.time.on('tick', () =>
         {
-            // Movement (zero per-frame allocations)
-            const dt = Math.max(this.time.delta, 1)
+            // Movement (zero per-frame allocations, matched to exact physics step duration)
+            const dt = Math.max(this.physics?.lastStepMs || this.time.delta, 1)
             _carMoveSpeed.copy(this.chassis.object.position).sub(this.chassis.oldPosition)
             _carMoveSpeed.multiplyScalar(17 / dt)
             this.movement.acceleration.copy(_carMoveSpeed).sub(this.movement.speed)

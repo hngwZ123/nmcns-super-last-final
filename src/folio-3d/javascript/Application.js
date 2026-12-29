@@ -37,6 +37,7 @@ export default class Application {
         this.setCamera()
         this.setPasses()
         this.setWorld()
+        this.startRenderLoop()
     }
 
     setConfig() {
@@ -62,7 +63,7 @@ export default class Application {
         this.renderer.toneMapping = THREE.NoToneMapping
         this.renderer.toneMappingExposure = 1.0
         this.renderer.setClearColor('#f5883c', 1)
-        this.pixelRatio = this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
+        this.pixelRatio = this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
         this.renderer.setPixelRatio(this.pixelRatio)
         this.renderer.setSize(this.sizes.viewport.width, this.sizes.viewport.height)
         this.renderer.autoClear = false
@@ -168,7 +169,7 @@ export default class Application {
 
         // On software WebGL (SwiftShader/llvmpipe), render directly for snappy interactive performance
         if (this.isSoftwareGl) {
-            this.time.on('tick', renderDirect)
+            this._renderTick = renderDirect
             return
         }
 
@@ -178,26 +179,22 @@ export default class Application {
             this.passes.renderPass = new RenderPass(this.scene, this.camera.instance)
 
             this.passes.horizontalBlurPass = new ShaderPass(BlurPass)
-            this.passes.horizontalBlurPass.strength = this.config.touch ? 0 : 0.35
+            this.passes.horizontalBlurPass.strength = 0
+            this.passes.horizontalBlurPass.enabled = false
             this.passes.horizontalBlurPass.material.uniforms.uResolution.value = new THREE.Vector2(
                 this.sizes.viewport.width,
                 this.sizes.viewport.height,
             )
-            this.passes.horizontalBlurPass.material.uniforms.uStrength.value = new THREE.Vector2(
-                this.passes.horizontalBlurPass.strength,
-                0,
-            )
+            this.passes.horizontalBlurPass.material.uniforms.uStrength.value = new THREE.Vector2(0, 0)
 
             this.passes.verticalBlurPass = new ShaderPass(BlurPass)
-            this.passes.verticalBlurPass.strength = this.config.touch ? 0 : 0.35
+            this.passes.verticalBlurPass.strength = 0
+            this.passes.verticalBlurPass.enabled = false
             this.passes.verticalBlurPass.material.uniforms.uResolution.value = new THREE.Vector2(
                 this.sizes.viewport.width,
                 this.sizes.viewport.height,
             )
-            this.passes.verticalBlurPass.material.uniforms.uStrength.value = new THREE.Vector2(
-                0,
-                this.passes.verticalBlurPass.strength,
-            )
+            this.passes.verticalBlurPass.material.uniforms.uStrength.value = new THREE.Vector2(0, 0)
 
             // Soft subtle pastel pink-peach glow matching original palette (linear before OutputPass)
             this.passes.glowsPass = new ShaderPass(GlowsPass)
@@ -208,7 +205,6 @@ export default class Application {
             this.passes.glowsPass.material.uniforms.uAlpha.value = 0.26
 
             // OutputPass converts linear HDR EffectComposer buffer -> sRGB exactly once
-            // so Matcap car/pins/trees/letters match the soft matte pastel original!
             this.passes.outputPass = new OutputPass()
 
             this.passes.composer.addPass(this.passes.renderPass)
@@ -218,27 +214,27 @@ export default class Application {
             this.passes.composer.addPass(this.passes.outputPass)
 
             let composerFailed = false
-            this.time.on('tick', () => {
+            this._renderTick = () => {
                 if (composerFailed) {
                     renderDirect()
                     return
                 }
                 try {
-                    this.passes.horizontalBlurPass.enabled =
-                        this.passes.horizontalBlurPass.material.uniforms.uStrength.value.x > 0
-                    this.passes.verticalBlurPass.enabled =
-                        this.passes.verticalBlurPass.material.uniforms.uStrength.value.y > 0
+                    const hx = this.passes.horizontalBlurPass.material.uniforms.uStrength.value.x
+                    const vy = this.passes.verticalBlurPass.material.uniforms.uStrength.value.y
+                    this.passes.horizontalBlurPass.enabled = hx > 0.001
+                    this.passes.verticalBlurPass.enabled = vy > 0.001
                     this.passes.composer.render()
                 } catch (err) {
                     composerFailed = true
                     console.warn('[Folio3D] Post-processing failed, falling back to direct render:', err)
                     renderDirect()
                 }
-            })
+            }
 
             this.sizes.on('resize', () => {
                 if (composerFailed) return
-                this.pixelRatio = this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
+                this.pixelRatio = this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
                 this.renderer.setPixelRatio(this.pixelRatio)
                 this.passes.composer.setPixelRatio(this.pixelRatio)
                 this.passes.composer.setSize(this.sizes.viewport.width, this.sizes.viewport.height)
@@ -254,7 +250,13 @@ export default class Application {
         } catch (err) {
             console.warn('[Folio3D] EffectComposer init failed, using direct render:', err)
             this.passes = {}
-            this.time.on('tick', renderDirect)
+            this._renderTick = renderDirect
+        }
+    }
+
+    startRenderLoop() {
+        if (this._renderTick) {
+            this.time.on('tick', this._renderTick)
         }
     }
 
