@@ -1,0 +1,22 @@
+Move the glowing handwritten signature from the upper-right area of the cover section into the "Nguyễn Tuấn Hưng" name in the bottom-left bar so it morphs from plain text into the animated signature on hover.
+
+Requirements:
+1. Remove from Upper Right (Signature ONLY):
+   - Remove the existing glowing golden signature component/SVG from the upper-right area of the hero section.
+   - KEEP the subtitle text "( NHẬP MÔN CÔNG NGHỆ SỐ VÀ ỨNG DỤNG TRÍ TUỆ NHÂN TẠO )" exactly where it is without deleting or breaking its layout/spacing.
+
+2. Move into the Bottom-Left Name ("Nguyễn Tuấn Hưng"):
+   - Keep the circular avatar, "Chào mừng bạn quay lại ·", and the "MSSV · ULIS VNU" line below it completely intact and stationary.
+   - Replace only the "Nguyễn Tuấn Hưng" text element with a hover wrapper (`inline-flex`, `position: relative`, `overflow: visible`) so the bottom bar width/height never shifts:
+     * Default state: shows the exact existing serif text "Nguyễn Tuấn Hưng" unchanged.
+     * Hover state (`onMouseEnter` / keyboard `:focus-visible`): smoothly fades/blurs out the plain text (~280ms) while smoothly fading in the EXACT moved signature SVG/component right in its place (scaled proportionally around `left: -6px`, `top: 50%`, `translateY(-50%)`, `height: ~170%`, `width: auto`, `max-width: none`, `pointer-events: none` so hover never flickers).
+     * Mouse leave state: smoothly fades the signature back out and restores the plain text "Nguyễn Tuấn Hưng".
+     * Ensure click-focus does NOT trap the signature in hover state (only trigger focus mode on `:focus-visible`).
+
+3. KEEP ALL SIGNATURE ANIMATIONS 100% INTACT:
+   - Reuse the EXACT original signature SVG paths, underline flourish, warm golden glow/drop-shadow, CSS `@keyframes`, and any Framer Motion / stroke-dashoffset animations.
+   - Increment a React `key` (`playKey`) each time hover starts from inactive state so ALL draw-on, underline, shimmer, and glow animations replay cleanly from frame 0 on every hover and continue looping normally while hovered.
+   - Ensure the bottom bar and its parent wrappers allow `overflow: visible` so the signature glow and underline are NOT clipped.
+
+4. Strict Scope:
+   - Do NOT alter the "Portfolio" hero title, any existing `TEMP_FONT_DEMO` toggle, the center greeting text, the "VÀO XEM PORTFOLIO →" button, audio controls, background effects, or the 3D folio.

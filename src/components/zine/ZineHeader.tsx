@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Flame, Keyboard, Moon, Search, Sun, Volume2, VolumeX } from 'lucide-react';
+import { Flame, Keyboard, Moon, Search, Sun } from 'lucide-react';
+import type { AudioControllerState } from '../../hooks/useAmbientSound';
+import { AudioControllerPopover } from '../common/AudioControllerPopover';
 import { UI_TEXT, type Lang } from '../../i18n/translations';
 import type { InkAccentKey, ThemeMode, ZinePage } from '../../types/zine';
 import { getAccentForTheme, INK_ACCENT_HEX } from '../../utils/zine';
@@ -14,6 +16,7 @@ interface ZineHeaderProps {
   cursorEnabled: boolean;
   effectsEnabled: boolean;
   isSoundEnabled: boolean;
+  audioController: AudioControllerState;
   lang: Lang;
   /** Keep navbar pinned visible (e.g. when a lightbox or dialog is open) */
   forceVisible?: boolean;
@@ -25,7 +28,6 @@ interface ZineHeaderProps {
   onToggleTheme: () => void;
   onToggleCursor: () => void;
   onToggleEffects: () => void;
-  onToggleSound: () => void;
   onToggleLang: () => void;
   printPreparing?: boolean;
   onDownloadPdf: (edition: PrintEdition) => void;
@@ -39,6 +41,7 @@ export function ZineHeader({
   cursorEnabled,
   effectsEnabled,
   isSoundEnabled,
+  audioController,
   lang,
   forceVisible = false,
   onNavigate,
@@ -49,7 +52,6 @@ export function ZineHeader({
   onToggleTheme,
   onToggleCursor,
   onToggleEffects,
-  onToggleSound,
   onToggleLang,
   printPreparing = false,
   onDownloadPdf,
@@ -245,23 +247,19 @@ export function ZineHeader({
               <span className={lang === 'en' ? 'text-[#B45309] dark:text-[#FBBF24]' : 'opacity-45'}>EN</span>
             </button>
 
-            {/* Ambient Sound Toggle (enabled by default) */}
-            <button
-              type="button"
-              onClick={onToggleSound}
-              aria-label={isSoundEnabled ? t.controls.soundOn : t.controls.soundOff}
-              aria-pressed={isSoundEnabled}
-              title={isSoundEnabled ? t.controls.soundOn : t.controls.soundOff}
-              data-testid="sound-toggle"
-              data-sound-control="true"
-              className={`inline-flex h-7 w-7 items-center justify-center rounded-full border transition-colors cursor-pointer xl:h-8 xl:w-8 ${
+            {/* Ambient Sound Controller Popover */}
+            <AudioControllerPopover
+              controller={audioController}
+              lang={lang}
+              testId="sound-toggle"
+              buttonAriaLabel={isSoundEnabled ? t.controls.soundOn : t.controls.soundOff}
+              buttonTitle={isSoundEnabled ? t.controls.soundOn : t.controls.soundOff}
+              buttonClassName={`inline-flex h-7 w-7 items-center justify-center rounded-full border transition-colors cursor-pointer xl:h-8 xl:w-8 ${
                 isSoundEnabled
                   ? 'border-[#B45309]/45 bg-[#FEF3C7] text-[#B45309] dark:border-[#F59E0B]/55 dark:bg-[#F59E0B]/15 dark:text-[#FBBF24]'
                   : 'border-[#1C100D]/20 bg-transparent text-[#1C100D]/45 hover:border-[#B45309] dark:border-white/15 dark:text-[#FFF7ED]/40 dark:hover:border-[#F59E0B]/50'
               }`}
-            >
-              {isSoundEnabled ? <Volume2 className="h-3.5 w-3.5" aria-hidden="true" /> : <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />}
-            </button>
+            />
 
             {/* Background Effects Toggle */}
             <button

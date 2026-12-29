@@ -1,0 +1,25 @@
+Lock in this exact currently selected demo font style from the attached screenshots (do NOT switch fonts and do NOT revert to the thin wireframe/serif glyphs). Fix ALL of the following issues together on this exact two-tier layout:
+
+1. Convert the 1st and 2nd "o" Letters to Match the Rest:
+   - 1st "o" (lower tier, tucked under "P"): Replace the thin hollow double-ellipse wireframe with the EXACT same solid filled cream-gold calligraphic "o" glyph (same font-family, slant angle, stroke weight, and warm outer glow) as the final "o". Keep the 4-point glowing star emblem cleanly scaled down and centered INSIDE the inner hole of this solid "o" so it enhances the letter without overlapping or replacing its shape (reduce outer ellipse rings so they don't clash with the thick stroke).
+   - 2nd "o" (upper tier, between "f" and "l"): Replace the thin hollow outline circle with the EXACT same solid filled cream-gold calligraphic "o" glyph (matching "f", "l", and the final "o"). Keep the 4 delicate crosshair tick marks positioned cleanly around the OUTSIDE perimeter of this solid "o" with slight clearance so they don't intersect the thick glyph stroke or touch "f"/"l".
+
+2. Fix the Final "o" (Right Side — from the zoomed-in screenshot):
+   - Remove the dark diagonal slash/strikethrough artifact cutting across the final "o" (it breaks up the thick glowing script stroke, shows a jagged thickness seam on the lower-left curve, and clashes with the right inner loop/exit tail). Render the final "o" as a clean, unbroken solid glowing calligraphic glyph matching the other letters.
+   - Reposition the tiny "2026" slightly higher and to the right so it has clean breathing room away from both the top curve of "o" and the floating dark crystal above it (keep it subtle and crisp).
+
+3. Fix All Spacing & Overlaps (Keep the Two-Tier Staggered Composition):
+   - Use relative/proportional units (`em`, `%`, or scaled SVG/viewBox coordinates) so gaps stay balanced across screen sizes.
+   - Keep capital "P" 100% untouched in size, shape, slant, and position.
+   - "P" ↔ 1st "o": Nudge the 1st "o" slightly down and right so its top curve and glow sit cleanly below "P"'s lower sweeping arch.
+   - 1st "o" ↔ "r" ↔ "t": Balance horizontal spacing evenly in the lower tier with no touching loops or halos.
+   - "t" ↔ "f" (main collision): Nudge "t" slightly lower/left and shift "f" slightly higher/right so "t"'s stem and crossbar clear "f"'s lower stroke and curved base.
+   - "f" ↔ 2nd "o" ↔ "l" ↔ "i" ↔ final "o": Widen spacing evenly across the upper-right tier — specifically give the final "o" slightly more horizontal clearance to the right of "i"'s upturned exit tail so "i" and "o" don't crowd each other.
+
+4. Layer the Light Streaks Behind the Letters:
+   - Move the glowing slanted light streak and thin curved underline accent strictly BEHIND the letter glyphs (`z-index` below the text) and soften their brightness behind "t" and "f" so they never look like strokes cutting across the letters.
+
+5. Strict Scope:
+   - Keep the floating crystals, chains, red/amber bokeh orbs, dark warm brown background, signature, subtitle, and bottom bar completely untouched.
+   - Do NOT add any new animations or effects.
+   - Keep `Original` available in `TEMP_FONT_DEMO` and wait for my approval before applying permanently or removing the switcher.

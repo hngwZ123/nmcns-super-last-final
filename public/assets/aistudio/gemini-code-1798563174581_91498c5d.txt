@@ -1,0 +1,21 @@
+First, DO NOT use "Great Vibes" and DO NOT replace the capital letter "P" in my "Portfolio" hero title. I need the rest of the word ("ortfolio") to strictly follow the EXISTING letter "P".
+
+Create a DEMO/PREVIEW ONLY — do NOT overwrite my original hero title until I explicitly approve.
+
+Step 1 — Inspect the letter "P" first:
+Check the exact code rendering the capital "P" (HTML/JSX, CSS, font-family, font-weight, font-style, or whether it is a custom <svg> path / image). Tell me in your reply exactly what "P" is currently using.
+
+Step 2 — Keep "P" completely untouched:
+Leave the exact capital "P" glyph/SVG/font, shape, slant, thickness, and position 100% unchanged in both Original and Demo modes.
+
+Step 3 — Temporary Demo Toggle (`// TEMP_FONT_DEMO - remove after approval`):
+Add a small floating switcher (bottom-left, dark minimal style) so I can preview without losing the original:
+- "Original" (default on load): renders my exact current "Portfolio" title untouched.
+- "Demo: Match P": keeps the exact original "P" and styles ONLY "ortfolio" to match it:
+  * If "P" uses a real font (CSS font-family / loaded font file): apply that EXACT same font-family, weight, and slant to "ortfolio" on a smooth continuous baseline aligned with "P".
+  * If "P" is a custom <svg>/image/script glyph that doesn't contain matching lowercase letters: match "ortfolio" strictly to "P"'s visual traits (steep forward slant, thick rounded stroke weight, smooth calligraphic curves, soft ball/teardrop terminals — do NOT use thin Victorian fonts like Great Vibes). Provide 2–3 labeled demo options inside the switcher (comparing the closest matching fonts or custom SVG lettering paired right next to the untouched original "P") so I can pick which matches best.
+
+Step 4 — Strict Scope:
+- Keep existing color, warm glow, background, particles, and all other sections untouched.
+- Do NOT add any new effects (no draw-on animation, aura, light sweep, or 3D tilt).
+- Stop after adding the preview toggle and wait for my approval before replacing the original title or removing `TEMP_FONT_DEMO`.

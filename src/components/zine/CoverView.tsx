@@ -1,5 +1,7 @@
 import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { ArrowRight, Flame, Keyboard, Moon, Sun, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Flame, Keyboard, Moon, Sun } from 'lucide-react';
+import type { AudioControllerState } from '../../hooks/useAmbientSound';
+import { AudioControllerPopover } from '../common/AudioControllerPopover';
 import { getTimeOfDayGreeting, UI_TEXT, type Lang } from '../../i18n/translations';
 import type { ThemeMode, ZineProfile } from '../../types/zine';
 import heroBg from '../../assets/images/obsidian_amber_hero_bg_1798224110557.jpg';
@@ -29,6 +31,7 @@ interface CoverViewProps {
   cursorEnabled: boolean;
   effectsEnabled: boolean;
   isSoundEnabled: boolean;
+  audioController: AudioControllerState;
   lang: Lang;
   isExiting: boolean;
   isPaused?: boolean;
@@ -36,7 +39,6 @@ interface CoverViewProps {
   onToggleTheme: () => void;
   onToggleCursor: () => void;
   onToggleEffects: () => void;
-  onToggleSound: () => void;
   onToggleLang: () => void;
   onOpenShortcuts?: () => void;
   onEnter: () => void;
@@ -125,6 +127,7 @@ export function CoverView({
   cursorEnabled,
   effectsEnabled,
   isSoundEnabled,
+  audioController,
   lang,
   isExiting,
   isPaused = false,
@@ -132,7 +135,6 @@ export function CoverView({
   onToggleTheme,
   onToggleCursor,
   onToggleEffects,
-  onToggleSound,
   onToggleLang,
   onOpenShortcuts,
   onEnter,
@@ -144,6 +146,11 @@ export function CoverView({
   const currentRef = useRef({ x: 0, y: 0 });
   const rafRef = useRef<number | null>(null);
   const [dofFocus, setDofFocus] = useState<'idle' | 'wordmark' | 'cta'>('idle');
+  // Bottom-left name hover-morph signature state
+  const [sigHovered, setSigHovered] = useState(false);
+  const [sigFocusVisible, setSigFocusVisible] = useState(false);
+  const [sigPlayKey, setSigPlayKey] = useState(0);
+  const sigActive = sigHovered || sigFocusVisible;
   const [isReturning] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -399,25 +406,17 @@ export function CoverView({
             <span className="mx-1 opacity-40">|</span>
             <span className={lang === 'en' ? 'text-[#FBBF24]' : 'opacity-45'}>EN</span>
           </button>
-          <button
-            type="button"
-            onClick={onToggleSound}
-            aria-label={isSoundEnabled ? t.controls.soundOn : t.controls.soundOff}
-            aria-pressed={isSoundEnabled}
-            title={isSoundEnabled ? t.controls.soundOn : t.controls.soundOff}
-            data-sound-control="true"
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+          <AudioControllerPopover
+            controller={audioController}
+            lang={lang}
+            buttonAriaLabel={isSoundEnabled ? t.controls.soundOn : t.controls.soundOff}
+            buttonTitle={isSoundEnabled ? t.controls.soundOn : t.controls.soundOff}
+            buttonClassName={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors cursor-pointer ${
               isSoundEnabled
                 ? 'border-[#F59E0B]/55 bg-[#F59E0B]/15 text-[#FBBF24] hover:bg-[#F59E0B]/25'
                 : 'border-white/20 bg-black/55 text-white/45 hover:border-[#F59E0B]/40 hover:text-white'
             }`}
-          >
-            {isSoundEnabled ? (
-              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </button>
+          />
           <button
             type="button"
             onClick={onToggleEffects}
@@ -961,20 +960,8 @@ export function CoverView({
               className={`${liveEffects ? 'optics-hearth-pulse' : ''} wordmark-floor-reflection mx-auto -mt-5 h-10 w-[78%] sm:-mt-6 sm:h-14`}
             />
 
-            {/* Restored original cursive "Nguyễn Tuấn Hưng" neon signature & subtitle */}
+            {/* Subtitle kept in its exact original upper-right/lower-right position (signature moved to bottom-left name hover) */}
             <div className="mt-5 flex flex-col items-center gap-1.5 px-2 sm:absolute sm:bottom-[3%] sm:right-[3%] sm:mt-0 sm:w-[48%] sm:items-end sm:gap-1 sm:px-0 md:gap-2">
-              <div className="pointer-events-none -rotate-1 opacity-98 sm:pr-1">
-                <SignatureSvg
-                  variant="gold"
-                  showReplay={false}
-                  immediate
-                  effectsEnabled={effectsEnabled}
-                  startDelayMs={260}
-                  intensity="hero"
-                  svgClassName="h-9 w-auto sm:h-10 md:h-12 lg:h-14"
-                  onComplete={onSignatureComplete}
-                />
-              </div>
               <p className="text-center font-sans text-[10px] font-medium uppercase leading-relaxed tracking-[0.16em] text-[#FFF7ED]/94 sm:pr-1 sm:text-right sm:text-[11px] sm:tracking-[0.21em]">
                 <span>{t.cover.subtitleLine1}</span>
                 <br />
@@ -991,15 +978,15 @@ export function CoverView({
       {/* Cover-only Dynamic Ember Mouse Trail (fine pointer only) */}
       <EmberMouseTrail active={liveEffects && perfTier === 'full'} />
 
-      {/* Solid translucent dark glass footer bar (zero stacked backdrop-blur overdraw) */}
+      {/* Solid translucent dark glass footer bar (overflow visible so hover signature glow is unclipped) */}
       <footer
         data-dof-layer="near"
         onMouseEnter={() => setDofFocus('cta')}
         onMouseLeave={() => setDofFocus('idle')}
         onFocusCapture={() => setDofFocus('cta')}
         onBlurCapture={() => setDofFocus('idle')}
-        className="dof-layer relative z-30 border-t border-[#F59E0B]/22 bg-[#0b0705]/92 px-6 py-5 sm:px-10 sm:py-6"
-        style={{ contain: 'layout paint', paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
+        className="dof-layer relative z-30 overflow-visible border-t border-[#F59E0B]/22 bg-[#0b0705]/92 px-6 py-5 sm:px-10 sm:py-6"
+        style={{ contain: 'layout', paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
       >
         {/* #15 Synchronized Bounce-Light Pool gliding softly along the Hero bottom bar seam */}
         {liveEffects && (
@@ -1008,9 +995,9 @@ export function CoverView({
             className="optics-bounce-seam pointer-events-none absolute -top-px left-1/2 h-[2px] w-[52%] -translate-x-1/2"
           />
         )}
-        <div className="mx-auto grid w-full max-w-[1320px] grid-cols-1 items-center gap-5 md:grid-cols-12">
-          {/* Left: Portrait + Greeting + Name + MSSV */}
-          <div className="order-2 flex flex-col items-center text-center md:order-1 md:col-span-5 md:flex-row md:items-center md:gap-4 md:text-left">
+        <div className="mx-auto grid w-full max-w-[1320px] grid-cols-1 items-center gap-5 overflow-visible md:grid-cols-12">
+          {/* Left: Portrait + Greeting + Name (morphs to animated signature on hover) + MSSV */}
+          <div className="order-2 flex flex-col items-center overflow-visible text-center md:order-1 md:col-span-5 md:flex-row md:items-center md:gap-4 md:text-left">
             <div className="relative mb-2 h-14 w-14 shrink-0 overflow-hidden rounded-full border border-[#F59E0B]/60 bg-[#0B0605] shadow-[0_0_24px_rgba(234,88,12,0.4)] md:mb-0 sm:h-16 sm:w-16">
               <img
                 src={profile.photoUrl}
@@ -1023,13 +1010,60 @@ export function CoverView({
                 className="h-full w-full scale-[1.22] object-cover object-[48%_48%]"
               />
             </div>
-            <div>
+            <div className="overflow-visible">
               <p className="text-[11px] font-medium tracking-wider text-[#FFF7ED]/72">
                 {greeting}
               </p>
-              <p className="font-serif-accent text-xl font-bold leading-tight tracking-tight text-[#FFF7ED] sm:text-2xl">
-                {profile.fullName}
-              </p>
+              <div
+                tabIndex={0}
+                onMouseEnter={() => {
+                  if (!sigActive) setSigPlayKey((k) => k + 1);
+                  setSigHovered(true);
+                }}
+                onMouseLeave={() => setSigHovered(false)}
+                onFocus={(e) => {
+                  let isFocusVisible = false;
+                  try {
+                    isFocusVisible = e.currentTarget.matches(':focus-visible');
+                  } catch {
+                    isFocusVisible = false;
+                  }
+                  if (isFocusVisible) {
+                    if (!sigActive) setSigPlayKey((k) => k + 1);
+                    setSigFocusVisible(true);
+                  }
+                }}
+                onBlur={() => setSigFocusVisible(false)}
+                className="relative inline-flex cursor-pointer items-center overflow-visible outline-none focus-visible:ring-1 focus-visible:ring-[#F59E0B]/60 focus-visible:ring-offset-4 focus-visible:ring-offset-[#0b0705]"
+              >
+                <span
+                  className={`font-serif-accent text-xl font-bold leading-tight tracking-tight text-[#FFF7ED] transition-[opacity,filter] duration-[280ms] ease-out sm:text-2xl ${
+                    sigActive ? 'opacity-0 blur-[3px]' : 'opacity-100 blur-0'
+                  }`}
+                >
+                  {profile.fullName}
+                </span>
+                <span
+                  aria-hidden={!sigActive}
+                  className={`pointer-events-none absolute left-[-4px] top-[52%] z-10 flex h-[120%] w-auto max-w-none -translate-y-1/2 items-center overflow-visible transition-opacity duration-[280ms] ease-out ${
+                    sigActive ? 'opacity-100' : 'opacity-0'
+                  }`}
+                >
+                  {sigPlayKey > 0 && (
+                    <SignatureSvg
+                      key={sigPlayKey}
+                      variant="gold"
+                      showReplay={false}
+                      immediate
+                      effectsEnabled={effectsEnabled}
+                      startDelayMs={0}
+                      intensity="hero"
+                      svgClassName="h-[30px] w-auto max-w-none sm:h-[36px]"
+                      onComplete={onSignatureComplete}
+                    />
+                  )}
+                </span>
+              </div>
               <p className="mt-0.5 whitespace-nowrap font-mono-tabular text-[11px] font-medium tracking-[0.14em] text-[#FBBF24]/92">
                 <ScrambleText text={`MSSV ${profile.studentId} · ULIS-VNU`} />
               </p>

@@ -1,0 +1,10 @@
+Create a DEMO/PREVIEW ONLY for the "Portfolio" hero title font change — DO NOT overwrite, replace, or delete my existing hero title code yet. I will review it first and approve before you apply it permanently.
+
+Requirements:
+1. Keep Original as Default: Leave the current "Portfolio" title, styling, overlays, layout, and effects completely untouched as the default view on load.
+2. Temporary Demo Toggle: Add a tiny, clearly marked, easy-to-remove floating switcher (e.g., bottom-left corner, subtle dark style) with two modes:
+   - "Original" (default): renders the exact current hero title untouched.
+   - "Demo: Great Vibes": renders the entire "Portfolio" wordmark using a single Google Font ("Great Vibes") so every letter ("P-o-r-t-f-o-l-i-o") matches the calligraphy style of the capital "P" on the same baseline (adjusting only font-size, line-height, and letter-spacing/kerning without clipping). Keep existing color, glow, background, and particles unchanged.
+3. No New Effects: Do NOT add any draw-on animation, aura, light sweep, or 3D tilt.
+4. Isolated & Easy to Clean Up: Keep the demo logic in a clearly labeled block/component (`// TEMP_FONT_DEMO - remove after approval`). Do NOT modify any other sections, audio controls, or unrelated files.
+5. Wait for Approval: Stop after building the preview and wait for my explicit confirmation before replacing the original title or removing the demo toggle.

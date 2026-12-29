@@ -1,0 +1,25 @@
+Fix the existing `TEMP_FONT_DEMO` switcher (`Original | MATCH P: Playball | Yellowtail | Lobster`). In the previous demo, you collapsed "ortfolio" into one flat connected script line and deleted the decorative elements. I want to KEEP THE EXACT ORIGINAL LAYOUT AND COMPOSITION from my first attached screenshot — ONLY change the font/letterform style of the text characters so they match the capital "P".
+
+Strict Requirements (DEMO ONLY — do NOT overwrite Original yet):
+1. Freeze the Exact Original Layout (NO merging into one string):
+   - Copy the EXACT DOM structure, coordinates (`top`/`left`/transforms/SVG positions), font-size scale, slant angle, baseline stagger, and layering from the `Original` hero title.
+   - Keep the two-tier staggered composition intact:
+     * Capital "P": 100% untouched in its exact size, shape, and position.
+     * Lower tier (`o`, `r`, `t`): keep tucked LOW beneath the sweeping arch of "P" at their exact original coordinates.
+     * Upper-right stepping tier (`f`, `o`, `l`, `i`, `o`): keep elevated higher and stepping upward/rightward at their exact original coordinates.
+
+2. Keep ALL Original Graphic Details & Accents Intact:
+   - First "o" (lower tier): KEEP the glowing double elliptical ring and 4-point star emblem inside.
+   - Second "o" (upper tier): KEEP the thin glowing hollow outline ring and its 4 crosshair tick marks.
+   - Final "o" (far right): KEEP the diagonal slash across it and the tiny "2026" text above it.
+   - KEEP the glowing slanted light/axis line running from under "P"'s lower curve through "t", "f", and the second "o", plus the subtle thin curved line underneath "t"/"f".
+
+3. ONLY Swap the Letterform Font to Match "P" (`Playball`, `Yellowtail`, `Lobster` tabs):
+   - Apply the selected demo font (`Playball`, `Yellowtail`, or `Lobster`) ONLY to the individual letter glyphs (`r`, `t`, `f`, `l`, `i`, and the solid body of the final `o` underneath the slash), keeping each letter positioned individually inside its exact Original slot — NEVER merge them into a single `<span>`.
+   - Match "P"'s warm ivory-gold fill, thick-stroke visual weight, slight forward slant, and soft outer glow.
+   - Because standalone cursive glyphs can have awkward entry/exit connecting tails when separated, slightly adjust each letter's individual `transform`/`margin` (or clip stray hairlines if needed) so every letter sits naturally in its exact original spot without colliding into neighboring accents.
+   - Keep the `Original` tab completely unchanged as default.
+
+4. Strict Scope:
+   - Do NOT move or edit the signature, subtitle "( NHẬP MÔN CÔNG NGHỆ SỐ VÀ ỨNG DỤNG TRÍ TUỆ NHÂN TẠO )", floating crystals, chain, background particles, or bottom bar.
+   - Keep the `TEMP_FONT_DEMO` switcher and wait for my approval before replacing the original hero title.

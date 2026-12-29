@@ -431,15 +431,16 @@ function AppShell() {
     );
   }, []);
 
-  // Ambient background music (enabled/ON by default) + procedural micro foley (#11)
+  // Ambient background music (3 tracks, centralized controller) + auto-stop in 3D Folio
   const {
     isSoundEnabled,
     toggleSound,
+    audioController,
     playShutterClick,
     playPaperRustle,
     playTabClick,
     playSignatureChime,
-  } = useAmbientSound();
+  } = useAmbientSound({ suspended: folio3dOpen });
 
   // Interactive camera shutter flash & FIG. 01 portrait lightbox
   const [shutterFlash, setShutterFlash] = useState(false);
@@ -979,6 +980,7 @@ function AppShell() {
               cursorEnabled={cursorEnabled}
               effectsEnabled={effectsEnabled}
               isSoundEnabled={isSoundEnabled}
+              audioController={audioController}
               lang={lang}
               isExiting={coverExiting}
               isPaused={liveReelActive}
@@ -986,7 +988,6 @@ function AppShell() {
               onToggleTheme={() => setThemeMode((prev) => toggleThemeMode(prev))}
               onToggleCursor={() => setCursorEnabled((prev) => !prev)}
               onToggleEffects={handleToggleEffects}
-              onToggleSound={toggleSound}
               onToggleLang={handleToggleLang}
               onOpenShortcuts={() => setShortcutsOpen(true)}
               onEnter={handleEnterFromCover}
@@ -1006,6 +1007,7 @@ function AppShell() {
                 cursorEnabled={cursorEnabled}
                 effectsEnabled={effectsEnabled}
                 isSoundEnabled={isSoundEnabled}
+                audioController={audioController}
                 lang={lang}
                 forceVisible={portraitLightboxOpen || detailLightboxOpen || feedbackOpen || commandPaletteOpen}
                 onNavigate={handleNavigate}
@@ -1016,7 +1018,6 @@ function AppShell() {
                 onToggleTheme={() => setThemeMode((prev) => toggleThemeMode(prev))}
                 onToggleCursor={() => setCursorEnabled((prev) => !prev)}
                 onToggleEffects={handleToggleEffects}
-                onToggleSound={toggleSound}
                 onToggleLang={handleToggleLang}
                 printPreparing={printPreparing}
                 onDownloadPdf={handlePrintPortfolio}

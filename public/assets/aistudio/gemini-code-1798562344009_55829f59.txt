@@ -1,0 +1,13 @@
+Upgrade the existing circular gold audio button (matching the attached button screenshot) into a compact audio controller popover without changing the button's position, size, or brown-and-gold styling.
+
+Requirements:
+1. Inspect & Reuse Existing Audio: Check how the current speaker button plays sound and replace/extend it with a single centralized audio controller (avoid creating duplicate audio players).
+2. 3 Placeholder Music Tracks: Create a single easy-to-edit `AUDIO_TRACKS` config array at the top of the audio module with 3 slots pointing to `/audio/track-1.mp3`, `/audio/track-2.mp3`, and `/audio/track-3.mp3` (with placeholder titles like "Nhạc 1", "Nhạc 2", "Nhạc 3"). Loop the active track seamlessly. Handle missing files gracefully (catch load/play errors without crashing the app or spamming console errors, and show a subtle "Chưa có file" state if a track fails to load).
+3. Popover Controls (matching dark espresso-brown background, thin muted gold border, warm pale-gold icons/text):
+   - Clicking the circular speaker button opens/closes a compact floating popover (closes when clicking outside, responsive on mobile without overflowing the viewport).
+   - 3 track selector buttons showing which track is currently active.
+   - Volume controls: a smooth range slider (0%–100%) plus "-" and "+" step buttons (10% per click) and percentage readout.
+   - Complete Mute/Off button ("Tắt âm" / "Bật âm") that fully pauses/mutes playback while remembering the previous volume for unmuting. Switch the outer circular button icon between sound-waves (playing) and muted-X (muted/off).
+   - Persist selected track, volume, and mute state in localStorage. Safely handle browser autoplay policies (wait for first user interaction).
+4. Auto-Stop When Entering 3D Folio: Detect whenever the user enters the 3D folio / 3D map view (whether via React state, modal/overlay, route change, or iframe/page navigation). Smoothly fade out (~300ms) and completely `.pause()` the main portfolio audio so zero main-site music plays while inside the 3D folio. When the user exits back to the main portfolio, resume playback ONLY if it was playing and not manually muted before entering. Also clean up/stop audio on component unmount.
+5. Strict Scope: Do NOT modify the hero typography, 3D map contents, layout, or any unrelated sections.
