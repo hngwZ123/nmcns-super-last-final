@@ -993,7 +993,7 @@ export function FullWebCaptureDeck({
             </div>
 
             <div className="col-span-6 text-center">
-              <h2 className="font-serif-accent text-6xl font-bold leading-none tracking-[-0.02em]">
+              <h2 className="font-serif-accent text-6xl font-bold leading-[1.18] tracking-[-0.015em]">
                 <span>{aboutT.heading1} </span>
                 <span className="italic" style={{ color: accentHex }}>
                   {aboutT.heading2}
@@ -1059,7 +1059,7 @@ export function FullWebCaptureDeck({
               >
                 <span style={{ color: accentHex }}>01</span> / {aboutT.aboutMeKicker}
               </p>
-              <h3 className="font-serif-accent text-3xl font-bold tracking-[-0.02em]">
+              <h3 className="font-serif-accent text-3xl font-bold leading-[1.24] tracking-[-0.01em]">
                 {profile.fullName}
               </h3>
               <p className="drop-cap text-[14px] leading-[1.82]" style={{ color: textMuted }}>
@@ -1240,7 +1240,7 @@ export function FullWebCaptureDeck({
               >
                 {aboutT.closerKicker}
               </p>
-              <h3 className="mt-1 font-serif-accent text-3xl font-bold leading-none">
+              <h3 className="mt-1 font-serif-accent text-3xl font-bold leading-[1.2]">
                 {aboutT.closerHeading1}{' '}
                 <span className="italic" style={{ color: accentHex }}>
                   {aboutT.closerHeading2}
@@ -1298,14 +1298,14 @@ export function FullWebCaptureDeck({
           {/* 7-Week Digital Competency Roadmap */}
           <div className="mt-8 border-t pt-6" style={{ borderColor: borderMain }}>
             <div className="flex items-end justify-between gap-4">
-              <div>
+              <div className="min-w-0">
                 <p
                   className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.22em]"
                   style={{ color: goldLabel }}
                 >
                   {roadT.kicker}
                 </p>
-                <h3 className="mt-1 font-serif-accent text-2xl font-bold">
+                <h3 className="mt-1.5 whitespace-nowrap font-serif-accent text-2xl font-bold leading-[1.28]">
                   {roadT.title1}{' '}
                   <span className="italic" style={{ color: accentHex }}>
                     {roadT.title2}
@@ -1313,7 +1313,7 @@ export function FullWebCaptureDeck({
                 </h3>
               </div>
               <span
-                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em]"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em]"
                 style={{
                   borderColor: borderStrong,
                   backgroundColor: isDark ? 'rgba(245,158,11,0.14)' : 'rgba(254,243,199,0.75)',
@@ -1326,13 +1326,13 @@ export function FullWebCaptureDeck({
             </div>
 
             <div
-              className="mt-4 h-[2px] w-full"
+              className="mt-5 h-[2px] w-full"
               style={{
                 background: 'linear-gradient(90deg, rgba(153,27,27,0.45), rgba(245,158,11,0.7), rgba(253,230,138,0.5))',
               }}
             />
 
-            <div className="mt-3 grid grid-cols-7 gap-2.5">
+            <div className="mt-4 grid grid-cols-4 gap-3">
               {projects.map((project) => {
                 const meta = WEEK_META.find((m) => m.id === project.id);
                 const title = lang === 'en' && meta ? meta.enTitle : project.title;
@@ -1340,41 +1340,67 @@ export function FullWebCaptureDeck({
                 return (
                   <div
                     key={project.id}
-                    className="flex flex-col justify-between rounded-lg border p-2.5"
+                    className="flex flex-col justify-between overflow-hidden rounded-lg border p-3.5"
                     style={{ backgroundColor: cardBg, borderColor: borderMain }}
                   >
                     <div>
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <span
-                          className="font-mono-tabular text-[9px] font-bold uppercase tracking-wider"
+                          className="font-mono-tabular text-[9.5px] font-bold uppercase tracking-wider"
                           style={{ color: accentHex }}
                         >
                           {roadT.weekLabel} {project.index}
                         </span>
-                        <CheckCircle2 className="h-3 w-3" style={{ color: goldLabel }} />
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" style={{ color: goldLabel }} />
                       </div>
-                      <p className="mt-1.5 font-serif-accent text-[11px] font-bold leading-snug">
+                      <p className="mt-2 font-serif-accent text-[12.5px] font-bold leading-[1.42]">
                         {title}
                       </p>
-                      <div className="mt-2 flex flex-wrap gap-1">
-                        {tags.slice(0, 2).map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded border px-1 py-0.5 font-mono-tabular text-[8px]"
-                            style={{
-                              borderColor: borderMain,
-                              color: goldSoft,
-                              backgroundColor: isDark ? 'rgba(245,158,11,0.08)' : '#FEF3C7',
-                            }}
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {tags.slice(0, 2).map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded border px-1.5 py-0.5 font-mono-tabular text-[8.5px] leading-tight"
+                          style={{
+                            borderColor: borderMain,
+                            color: goldSoft,
+                            backgroundColor: isDark ? 'rgba(245,158,11,0.08)' : '#FEF3C7',
+                          }}
+                        >
+                          {tag}
+                        </span>
+                      ))}
                     </div>
                   </div>
                 );
               })}
+
+              {/* 8th balanced completion card */}
+              <div
+                className="flex flex-col justify-between rounded-lg border p-3.5"
+                style={{
+                  backgroundColor: isDark ? 'rgba(245,158,11,0.1)' : '#FEF3C7',
+                  borderColor: borderStrong,
+                }}
+              >
+                <span
+                  className="font-mono-tabular text-[9.5px] font-bold uppercase tracking-[0.16em]"
+                  style={{ color: goldLabel }}
+                >
+                  {lang === 'vi' ? 'Tổng kết lộ trình' : 'Roadmap Summary'}
+                </span>
+                <div>
+                  <p className="font-serif-accent text-2xl font-bold leading-[1.2]" style={{ color: accentHex }}>
+                    {projects.length}/{projects.length} {lang === 'vi' ? 'tuần' : 'weeks'}
+                  </p>
+                  <p className="mt-1 text-[10.5px] leading-[1.45]" style={{ color: textMuted }}>
+                    {lang === 'vi'
+                      ? 'Đầy đủ báo cáo, bảng dữ liệu & 60 ảnh minh chứng.'
+                      : 'Complete reports, tables & 60 evidence images.'}
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1499,7 +1525,7 @@ export function FullWebCaptureDeck({
             <span style={{ color: goldSoft }}>VOL. 02 / 04</span>
           </div>
 
-          <h2 className="mt-5 font-serif-accent text-5xl font-bold leading-[1.12] tracking-tight">
+          <h2 className="mt-5 font-serif-accent text-5xl font-bold leading-[1.22] tracking-tight">
             {projT.heading1}{' '}
             <span className="italic" style={{ color: accentHex }}>
               {projT.heading2}
@@ -1690,7 +1716,7 @@ export function FullWebCaptureDeck({
                       {dateIso ? ` · ${formatLocaleDate(dateIso, lang)}` : ''}
                     </p>
                     <h2
-                      className="mt-2 font-serif-accent text-4xl font-bold leading-[1.15]"
+                      className="mt-2 font-serif-accent text-4xl font-bold leading-[1.24]"
                       style={{ color: heroSurface.text }}
                     >
                       {title}
@@ -1894,43 +1920,43 @@ export function FullWebCaptureDeck({
 
               let renderedFirstHeader = false;
               const renderMinhChungTopChrome = () => (
-                <div className="mb-4 space-y-3">
-                  <div className="flex flex-wrap items-center gap-3">
+                <div className="mb-5 flex flex-col gap-3.5">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
                     <h3
-                      className="font-serif-accent text-2xl font-bold tracking-tight"
+                      className="shrink-0 whitespace-nowrap font-serif-accent text-2xl font-bold leading-[1.28] tracking-tight"
                       style={{ color: textPrimary }}
                     >
                       {detailT.evidenceLabel}
                     </h3>
                     <div
-                      className="inline-flex items-center rounded-full border p-0.5"
+                      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border p-0.5"
                       style={{
                         backgroundColor: isDark ? 'rgba(22,12,9,0.92)' : 'rgba(255,255,255,0.9)',
                         borderColor: borderMain,
                       }}
                     >
                       <span
-                        className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold"
+                        className="inline-flex min-h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold"
                         style={{
                           backgroundColor: isDark ? '#F59E0B' : '#1C100D',
                           color: isDark ? '#070403' : '#FFF7ED',
                         }}
                       >
-                        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                        <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         Toàn bộ (.docx)
                       </span>
                       <span
-                        className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold"
+                        className="inline-flex min-h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold"
                         style={{ color: textMuted }}
                       >
-                        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                        <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         Chia trang ({project.evidencePages.length})
                       </span>
                       <span
-                        className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold"
+                        className="inline-flex min-h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold"
                         style={{ color: textMuted }}
                       >
-                        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                        <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         PDF gốc
                       </span>
                     </div>

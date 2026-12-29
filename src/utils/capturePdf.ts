@@ -319,23 +319,19 @@ async function waitForRootElement(rootId: string, maxWaitMs = 6000): Promise<HTM
 let cachedEmbeddedFontCss: string | null = null;
 
 /**
- * Fetches Google Fonts CSS once, keeps vietnamese / latin / latin-ext subsets,
- * deduplicates and base64-inlines every woff2 file, and forces font-display: block
- * so SVG <foreignObject> never falls back to system fonts with broken Vietnamese diacritics.
+ * Fetches Google Fonts CSS once using Noto Serif (rock-solid precomposed Vietnamese
+ * diacritics for ấ, ế, ố in SVG <foreignObject> without Playfair Display v40's
+ * detached circumflex+acute kerning bug), keeps vietnamese / latin / latin-ext subsets,
+ * deduplicates and base64-inlines every woff2 file, and forces font-display: block.
  */
 async function buildEmbeddedFontCss(): Promise<string | undefined> {
   if (cachedEmbeddedFontCss) return cachedEmbeddedFontCss;
 
-  const fontLink = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'))
-    .map((l) => l.href)
-    .find((href) => href.includes('fonts.googleapis.com/css2'));
-
   const cssUrl =
-    fontLink ||
-    'https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap';
+    'https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Pinyon+Script&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap';
 
   try {
-    const res = await fetchWithTimeout(cssUrl, { mode: 'cors' }, 4500);
+    const res = await fetchWithTimeout(cssUrl, { mode: 'cors' }, 6000);
     if (!res.ok) throw new Error(`Font CSS HTTP ${res.status}`);
     const rawCss = await res.text();
 
@@ -379,7 +375,7 @@ async function buildEmbeddedFontCss(): Promise<string | undefined> {
       }),
     );
 
-    const finalCss = blocks
+    const fontFacesCss = blocks
       .map((block) =>
         block
           .replace(/font-display\s*:\s*swap\s*;/gi, 'font-display: block;')
@@ -389,6 +385,19 @@ async function buildEmbeddedFontCss(): Promise<string | undefined> {
           }),
       )
       .join('\n');
+
+    const finalCss = `${fontFacesCss}
+#portfolio-capture-deck,
+#portfolio-capture-deck * {
+  font-synthesis: none !important;
+  font-variant-ligatures: none !important;
+}
+#portfolio-capture-deck {
+  --font-serif-accent: "Noto Serif", "Be Vietnam Pro", Georgia, serif !important;
+}
+#portfolio-capture-deck .font-serif-accent {
+  font-family: "Noto Serif", "Be Vietnam Pro", Georgia, serif !important;
+}`;
 
     cachedEmbeddedFontCss = finalCss;
     return finalCss;
@@ -481,6 +490,7 @@ export async function exportFullWebPdf(
 
   document.body.dataset.pdfExporting = '1';
   const dataUrlCache = new Map<string, string>();
+  let injectedFontStyleEl: HTMLStyleElement | null = null;
 
   try {
     onProgress?.({
@@ -496,7 +506,21 @@ export async function exportFullWebPdf(
       buildEmbeddedFontCss(),
     ]);
 
+    // Apply the exact same embedded font CSS to the live capture DOM BEFORE measuring layout
+    // so SVG <foreignObject> widths & wrapping match the measured DOM 1:1 (zero overlap).
+    if (embeddedFontCss) {
+      injectedFontStyleEl = document.createElement('style');
+      injectedFontStyleEl.id = 'pdf-capture-font-fix';
+      injectedFontStyleEl.textContent = embeddedFontCss;
+      document.head.appendChild(injectedFontStyleEl);
+    }
+
     if (document.fonts && typeof document.fonts.ready !== 'undefined') {
+      await Promise.allSettled([
+        document.fonts.load('700 24px "Noto Serif"'),
+        document.fonts.load('italic 700 24px "Noto Serif"'),
+        document.fonts.load('400 14px "Noto Serif"'),
+      ]);
       await Promise.race([
         document.fonts.ready,
         new Promise((r) => window.setTimeout(r, 4500)),
@@ -694,6 +718,9 @@ export async function exportFullWebPdf(
       fileName,
     };
   } finally {
+    if (injectedFontStyleEl) {
+      injectedFontStyleEl.remove();
+    }
     dataUrlCache.clear();
     delete document.body.dataset.pdfExporting;
   }
