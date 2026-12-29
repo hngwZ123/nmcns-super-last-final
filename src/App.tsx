@@ -729,17 +729,32 @@ function AppShell() {
           backgroundColor: themeMode === 'dark' ? '#070403' : '#F6EFE7',
           onProgress: (p) => setCaptureProgress(p),
         });
-        if (res.failedImages.length > 0) {
+        if (res.failedPdfs.length > 0 || res.failedImages.length > 0) {
+          const notes: string[] = [];
+          if (res.failedPdfs.length > 0) {
+            notes.push(
+              lang === 'vi'
+                ? `${res.failedPdfs.length} tệp PDF gốc chưa ghép được`
+                : `${res.failedPdfs.length} original PDF(s) failed to merge`,
+            );
+          }
+          if (res.failedImages.length > 0) {
+            notes.push(
+              lang === 'vi'
+                ? `${res.failedImages.length} ảnh web chưa nạp được`
+                : `${res.failedImages.length} web image(s) failed to load`,
+            );
+          }
           notify(
             lang === 'vi'
-              ? `Đã tải PDF (${res.totalPages} trang). Có ${res.failedImages.length} ảnh chưa nạp được.`
-              : `Downloaded PDF (${res.totalPages} pages). ${res.failedImages.length} image(s) failed to load.`,
+              ? `Đã tải PDF (${res.totalPages} trang). Lưu ý: ${notes.join(', ')}.`
+              : `Downloaded PDF (${res.totalPages} pages). Note: ${notes.join(', ')}.`,
           );
         } else {
           notify(
             lang === 'vi'
-              ? `Đã tải xong ${res.fileName} (${res.totalPages} trang, ${res.totalImages} ảnh minh chứng)!`
-              : `Downloaded ${res.fileName} (${res.totalPages} pages, ${res.totalImages} images)!`,
+              ? `Đã tải xong ${res.fileName} (${res.totalPages} trang · ${res.webPages} trang web + nguyên bản ${res.attachedPdfCount} tệp PDF gốc, ${res.attachedPdfPages} trang)!`
+              : `Downloaded ${res.fileName} (${res.totalPages} pages · ${res.webPages} web + ${res.attachedPdfCount} original PDFs, ${res.attachedPdfPages} pages)!`,
           );
         }
       } catch (err) {

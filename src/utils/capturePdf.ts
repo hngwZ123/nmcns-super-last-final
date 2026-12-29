@@ -1,23 +1,28 @@
 /**
- * High-DPI Screenshot-Style Full Web PDF Exporter.
- * Serializes every [data-capture-page="true"] slide of #portfolio-capture-deck
- * via modern-screenshot (SVG <foreignObject> using the browser's own layout &
- * Tailwind v4 engine) and stitches them into a crisp downloadable PDF with jsPDF.
+ * High-DPI Screenshot-Style Full Web PDF Exporter with Lossless Original PDF Merge.
  *
- * Enhancements over basic DOM capture:
- * - Inlines ALL <img>, inline SVG <image>, and same-origin CSS background-image URLs
- *   as base64 data URIs so nothing disappears in <foreignObject>.
+ * - Captures every [data-capture-page="true"] slide of #portfolio-capture-deck
+ *   via modern-screenshot (SVG <foreignObject> using the browser's own layout &
+ *   Tailwind v4 engine) and embeds each slide at crisp resolution into a pdf-lib
+ *   document.
+ * - Whenever a slide declares [data-attach-pdf-url], fetches the EXACT original
+ *   assignment .pdf bytes and appends EVERY original page via pdf-lib copyPages()
+ *   with ZERO modification: original dimensions, orientation, fonts, vector text,
+ *   embedded images, color profiles, and hyperlinks/annotations remain untouched.
+ *
+ * Hardening:
+ * - Inlines ALL <img> and inline SVG <image> URLs as base64 data URIs so nothing
+ *   disappears inside <foreignObject>.
  * - Pre-embeds Vietnamese/Latin Google Fonts (including Pinyon Script & Be Vietnam Pro)
  *   with font-display: block so Vietnamese diacritics render flawlessly.
  * - Normalizes text nodes to Unicode NFC.
  * - Uses adaptive DPI scale (safe against browser max canvas dimensions) and
- *   automatically slices ultra-tall slides cleanly into readable pages if needed.
- * - Matches the active theme background (dark obsidian or warm ivory).
- * - Adds a retry fallback per slide so transient capture hiccups never abort export.
+ *   automatically slices ultra-tall web slides cleanly into sequential pages.
+ * - Validates %PDF- magic bytes before merging any attached PDF.
  */
 
 export interface CaptureProgress {
-  phase: 'preparing' | 'inlining' | 'capturing' | 'saving';
+  phase: 'preparing' | 'inlining' | 'capturing' | 'merging' | 'saving';
   current: number;
   total: number;
   label: string;
@@ -25,6 +30,10 @@ export interface CaptureProgress {
 
 export interface CapturePdfResult {
   totalPages: number;
+  webPages: number;
+  attachedPdfCount: number;
+  attachedPdfPages: number;
+  failedPdfs: string[];
   totalImages: number;
   failedImages: string[];
   fileName: string;
@@ -43,7 +52,8 @@ export interface ExportFullWebPdfOptions {
 
 const MAX_CANVAS_WIDTH_PX = 4096;
 const MAX_CANVAS_HEIGHT_PX = 12000;
-const MAX_SINGLE_PAGE_RATIO = 2.6; // Slice slides taller than 2.6x width into sequential pages
+const MAX_SINGLE_PAGE_RATIO = 2.6; // Slice web slides taller than 2.6x width into sequential pages
+const A4_WIDTH_PT = 595.28; // Standard A4 width (210mm) in PDF points
 
 function yieldFrame(): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, 16));
@@ -71,6 +81,53 @@ function normalizeHexColor(color: string, fallback = '#070403'): string {
     return `#${r}${r}${g}${g}${b}${b}`;
   }
   return fallback;
+}
+
+function hexToRgb01(hex: string): { r: number; g: number; b: number } {
+  const norm = normalizeHexColor(hex, '#070403');
+  const r = parseInt(norm.slice(1, 3), 16) / 255;
+  const g = parseInt(norm.slice(3, 5), 16) / 255;
+  const b = parseInt(norm.slice(5, 7), 16) / 255;
+  return { r, g, b };
+}
+
+function dataUrlToBytes(dataUrl: string): Uint8Array {
+  const commaIdx = dataUrl.indexOf(',');
+  const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+  const binary = window.atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function hasPdfMagicHeader(bytes: Uint8Array): boolean {
+  // Valid PDF files start with "%PDF-" (0x25 0x50 0x44 0x46 0x2D)
+  if (bytes.length < 5) return false;
+  return (
+    bytes[0] === 0x25 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x44 &&
+    bytes[3] === 0x46 &&
+    bytes[4] === 0x2d
+  );
+}
+
+function triggerBytesDownload(bytes: Uint8Array, fileName: string): void {
+  const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
+  const blobUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = fileName;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  window.setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(blobUrl);
+  }, 4000);
 }
 
 function blobToDataUrl(blob: Blob): Promise<string> {
@@ -156,8 +213,8 @@ async function waitForImageReady(img: HTMLImageElement, timeoutMs = 5000): Promi
 }
 
 /**
- * Inlines every <img>, inline SVG <image>, and same-origin CSS background-image url(...)
- * inside root as a base64 data URI so SVG <foreignObject> capture never drops visuals.
+ * Inlines every <img> and inline SVG <image> inside root as a base64 data URI
+ * so SVG <foreignObject> capture never drops visuals.
  */
 async function inlineMediaAsDataUrls(
   root: HTMLElement,
@@ -357,8 +414,8 @@ function normalizeTextNodesToNfc(root: HTMLElement): void {
 }
 
 /**
- * Slices a tall captured image into sequential horizontal strips so ultra-long slides
- * stay clean, readable, and never get shrunk into tiny unreadably tall strips.
+ * Slices a tall captured web slide into sequential horizontal strips so ultra-long
+ * slides stay clean, readable, and never shrink into unreadably narrow ribbons.
  */
 function sliceImageIfNeeded(
   img: HTMLImageElement,
@@ -430,12 +487,12 @@ export async function exportFullWebPdf(
       phase: 'preparing',
       current: 0,
       total: 1,
-      label: 'Đang nhúng phông chữ tiếng Việt...',
+      label: 'Đang nhúng phông chữ tiếng Việt & bộ ghép PDF gốc...',
     });
 
-    const [{ domToJpeg }, { jsPDF }, embeddedFontCss] = await Promise.all([
+    const [{ domToJpeg }, { PDFDocument, rgb }, embeddedFontCss] = await Promise.all([
       import('modern-screenshot'),
-      import('jspdf'),
+      import('pdf-lib'),
       buildEmbeddedFontCss(),
     ]);
 
@@ -458,7 +515,7 @@ export async function exportFullWebPdf(
       phase: 'inlining',
       current: 0,
       total: pages.length,
-      label: 'Đang nạp toàn bộ ảnh minh chứng & đồ họa...',
+      label: 'Đang nạp toàn bộ ảnh minh họa & đồ họa...',
     });
 
     const inlineStats = await inlineMediaAsDataUrls(root, dataUrlCache, (done, total) => {
@@ -473,14 +530,22 @@ export async function exportFullWebPdf(
     // Let layout settle for two animation frames after images become data URIs
     await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
-    const pdfWidthMm = 210; // Standard A4 width for natural reading & printing
-    let pdf: InstanceType<typeof jsPDF> | null = null;
-    let capturedPdfPages = 0;
+    const mergedPdf = await PDFDocument.create();
+    mergedPdf.setTitle(title);
+    mergedPdf.setSubject('Full Web Screenshot Capture + Original Untouched Assignment PDFs — ULIS-VNU Portfolio');
+    mergedPdf.setAuthor(author);
+    mergedPdf.setCreator('Portfolio Cá Nhân · ULIS-VNU');
+
+    let capturedWebPages = 0;
+    let attachedPdfCount = 0;
+    let attachedPdfPages = 0;
+    const failedPdfs: string[] = [];
 
     for (let i = 0; i < pages.length; i++) {
       const pageEl = pages[i];
       const pageLabel = pageEl.getAttribute('data-capture-label') || `Trang ${i + 1}`;
       const pageBg = normalizeHexColor(pageEl.getAttribute('data-capture-bg') || backgroundColor, '#070403');
+      const bgRgb = hexToRgb01(pageBg);
 
       onProgress?.({
         phase: 'capturing',
@@ -538,37 +603,72 @@ export async function exportFullWebPdf(
       }
 
       for (const slice of slices) {
-        const pageHeightMm = Math.max(
-          70,
-          Math.round((slice.height / slice.width) * pdfWidthMm * 100) / 100,
+        const pageHeightPt = Math.max(
+          198.4,
+          Math.round((slice.height / slice.width) * A4_WIDTH_PT * 100) / 100,
         );
-        const orientation = pdfWidthMm >= pageHeightMm ? 'landscape' : 'portrait';
+        const bytes = dataUrlToBytes(slice.dataUrl);
+        const isPng = slice.dataUrl.startsWith('data:image/png');
+        const embeddedImg = isPng ? await mergedPdf.embedPng(bytes) : await mergedPdf.embedJpg(bytes);
 
-        if (!pdf) {
-          pdf = new jsPDF({
-            orientation,
-            unit: 'mm',
-            format: [pdfWidthMm, pageHeightMm],
-            compress: true,
+        const pdfPage = mergedPdf.addPage([A4_WIDTH_PT, pageHeightPt]);
+        pdfPage.drawRectangle({
+          x: 0,
+          y: 0,
+          width: A4_WIDTH_PT,
+          height: pageHeightPt,
+          color: rgb(bgRgb.r, bgRgb.g, bgRgb.b),
+        });
+        pdfPage.drawImage(embeddedImg, {
+          x: 0,
+          y: 0,
+          width: A4_WIDTH_PT,
+          height: pageHeightPt,
+        });
+        capturedWebPages++;
+      }
+
+      // Append the exact original assignment PDF completely untouched right after its Week Overview slide
+      const attachUrl = pageEl.getAttribute('data-attach-pdf-url');
+      if (attachUrl) {
+        const attachLabel = pageEl.getAttribute('data-attach-pdf-label') || attachUrl;
+        onProgress?.({
+          phase: 'merging',
+          current: i + 1,
+          total: pages.length,
+          label: `Đang ghép nguyên bản PDF gốc: ${attachLabel}`,
+        });
+        await yieldFrame();
+
+        try {
+          const res = await fetchWithTimeout(attachUrl, { credentials: 'same-origin' }, 30000);
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const pdfBytes = new Uint8Array(await res.arrayBuffer());
+          if (!hasPdfMagicHeader(pdfBytes)) {
+            throw new Error('Response is not a valid PDF binary');
+          }
+          const srcPdf = await PDFDocument.load(pdfBytes, {
+            ignoreEncryption: false,
+            updateMetadata: false,
           });
-          pdf.setProperties({
-            title,
-            subject: 'Full Web Screenshot Capture — ULIS-VNU Portfolio',
-            author,
-            creator: 'Portfolio Cá Nhân · ULIS-VNU',
-          });
-        } else {
-          pdf.addPage([pdfWidthMm, pageHeightMm], orientation);
+          const copiedPages = await mergedPdf.copyPages(srcPdf, srcPdf.getPageIndices());
+          for (const cp of copiedPages) {
+            // Add each original page 100% untouched (original size, rotation, fonts, vectors, images, links)
+            mergedPdf.addPage(cp);
+          }
+          attachedPdfCount++;
+          attachedPdfPages += copiedPages.length;
+        } catch (err) {
+          console.warn(`[Capture PDF] Failed to attach original PDF "${attachLabel}":`, err);
+          failedPdfs.push(attachLabel);
         }
-
-        pdf.setFillColor(pageBg);
-        pdf.rect(0, 0, pdfWidthMm, pageHeightMm, 'F');
-        pdf.addImage(slice.dataUrl, 'JPEG', 0, 0, pdfWidthMm, pageHeightMm, undefined, 'FAST');
-        capturedPdfPages++;
       }
     }
 
-    if (!pdf) {
+    const totalPages = mergedPdf.getPageCount();
+    if (totalPages === 0) {
       throw new Error('Failed to create PDF document');
     }
 
@@ -576,14 +676,19 @@ export async function exportFullWebPdf(
       phase: 'saving',
       current: pages.length,
       total: pages.length,
-      label: 'Đang lưu tệp PDF...',
+      label: `Đang lưu tệp PDF (${totalPages} trang)...`,
     });
     await yieldFrame();
 
-    pdf.save(fileName);
+    const outBytes = await mergedPdf.save();
+    triggerBytesDownload(outBytes, fileName);
 
     return {
-      totalPages: capturedPdfPages,
+      totalPages,
+      webPages: capturedWebPages,
+      attachedPdfCount,
+      attachedPdfPages,
+      failedPdfs,
       totalImages: inlineStats.total,
       failedImages: inlineStats.failed,
       fileName,

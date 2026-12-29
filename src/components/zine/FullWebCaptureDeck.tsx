@@ -1637,6 +1637,13 @@ export function FullWebCaptureDeck({
               data-capture-page="true"
               data-capture-bg={pageBg}
               data-capture-label={`${formatWeekLabel(project.index, lang)} · ${category}`}
+              data-attach-pdf-url={project.evidencePdfUrl ? safeAssetUrl(project.evidencePdfUrl) : undefined}
+              data-attach-pdf-label={
+                project.evidencePdfUrl
+                  ? project.evidencePdfName ||
+                    `Bài tập tuần ${Number(project.index)} - ${profile.fullName}.pdf`
+                  : undefined
+              }
               className={slideBase}
               style={slideStyle}
             >
@@ -1875,8 +1882,8 @@ export function FullWebCaptureDeck({
               </div>
             </section>
 
-            {/* ALL EVIDENCE PAGES — Crisp white document sheet framed inside obsidian/ivory viewer chrome */}
-            {project.evidencePages.map((ep) => {
+            {/* ORIGINAL PDF IS APPENDED UNTOUCHED VIA pdf-lib copyPages(); HTML evidencePages remain only as fallback if a week has no PDF */}
+            {!project.evidencePdfUrl && project.evidencePages.map((ep) => {
               const chunks = chunkEvidencePage(ep);
               if (chunks.length === 0) {
                 return (
