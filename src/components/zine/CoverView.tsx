@@ -149,19 +149,17 @@ export function CoverView({
       const cy = currentRef.current.y;
       const tx = targetRef.current.x;
       const ty = targetRef.current.y;
-      const nx = cx + (tx - cx) * 0.1;
-      const ny = cy + (ty - cy) * 0.1;
-      const dx = Math.abs(nx - cx);
-      const dy = Math.abs(ny - cy);
+      const nx = cx + (tx - cx) * 0.085;
+      const ny = cy + (ty - cy) * 0.085;
       currentRef.current = { x: nx, y: ny };
 
-      // Update CSS variables directly — skip tiny sub-pixel churn
-      if (el && (dx > 0.002 || dy > 0.002)) {
-        el.style.setProperty('--px', nx.toFixed(3));
-        el.style.setProperty('--py', ny.toFixed(3));
+      // Update CSS variables directly — zero React re-renders during mouse movement
+      if (el) {
+        el.style.setProperty('--px', nx.toFixed(4));
+        el.style.setProperty('--py', ny.toFixed(4));
       }
 
-      if (Math.abs(nx - tx) > 0.004 || Math.abs(ny - ty) > 0.004) {
+      if (Math.abs(nx - tx) > 0.001 || Math.abs(ny - ty) > 0.001) {
         rafRef.current = window.requestAnimationFrame(tick);
       } else {
         rafRef.current = null;
@@ -218,6 +216,7 @@ export function CoverView({
       style={{
         '--px': '0',
         '--py': '0',
+        contain: 'layout paint',
         visibility: isPaused ? 'hidden' : 'visible',
       } as CSSProperties}
     >

@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
 
 interface OpticsBackdropLayersProps {
   effectsEnabled: boolean;
@@ -7,15 +7,48 @@ interface OpticsBackdropLayersProps {
 }
 
 /**
- * Ambient optical framing, light-leak, gobo slats,
+ * Generates dual-scale offscreen canvas monochrome grain tiles once per session
+ * (zero SVG feTurbulence filter cost per frame).
+ */
+function useDualGrainDataUris(enabled: boolean) {
+  const [tiles, setTiles] = useState<{ fine: string; coarse: string } | null>(null);
+
+  useEffect(() => {
+    if (!enabled || tiles || typeof document === 'undefined') return;
+    const makeTile = (size: number, contrast: number) => {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      if (!ctx) return '';
+      const img = ctx.createImageData(size, size);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.floor(128 + (Math.random() - 0.5) * contrast);
+        img.data[i] = v;
+        img.data[i + 1] = v;
+        img.data[i + 2] = v;
+        img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      return c.toDataURL('image/png');
+    };
+    setTiles({ fine: makeTile(64, 96), coarse: makeTile(192, 62) });
+  }, [enabled, tiles]);
+
+  return tiles;
+}
+
+/**
+ * Ambient optical framing, dual-scale grain jitter, light-leak, gobo slats,
  * matte-box ultrawide rails, and auto-iris exposure veil.
- * (Film grain is rendered once by #app-shell.film-grain using the pre-baked static PNG.)
  */
 export const OpticsBackdropLayers = memo(function OpticsBackdropLayers({
   effectsEnabled,
   isCover,
   perfTier,
 }: OpticsBackdropLayersProps) {
+  const grain = useDualGrainDataUris(effectsEnabled && perfTier === 'full');
+
   return (
     <div
       aria-hidden="true"
@@ -23,6 +56,20 @@ export const OpticsBackdropLayers = memo(function OpticsBackdropLayers({
     >
       {/* #20 Static Gobo window-blind light-cutting silhouette */}
       <div className="optics-gobo-slats absolute inset-0" />
+
+      {/* #22 Dual-Scale Organic Grain with steps(4) @ ~8fps jitter (fine + coarse) */}
+      {effectsEnabled && perfTier === 'full' && grain && (
+        <>
+          <div
+            className="optics-grain-jitter absolute -inset-4 opacity-[0.028]"
+            style={{ backgroundImage: `url(${grain.fine})`, backgroundRepeat: 'repeat' }}
+          />
+          <div
+            className="absolute inset-0 opacity-[0.022]"
+            style={{ backgroundImage: `url(${grain.coarse})`, backgroundRepeat: 'repeat' }}
+          />
+        </>
+      )}
 
       {/* #21 Occasional feather-soft film edge light-leak drift (28s-40s cycle) */}
       {effectsEnabled && perfTier === 'full' && (

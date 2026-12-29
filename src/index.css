@@ -68,6 +68,7 @@
     radial-gradient(ellipse 80% 55% at 18% 8%, rgba(180, 56, 20, 0.22), transparent 62%),
     radial-gradient(ellipse 65% 50% at 86% 24%, rgba(153, 27, 27, 0.2), transparent 60%),
     radial-gradient(ellipse 70% 55% at 50% 100%, rgba(120, 32, 12, 0.24), transparent 68%);
+  background-attachment: fixed;
 }
 
 /* Subtle film grain layer rendered across the obsidian shell */
@@ -99,6 +100,7 @@
     linear-gradient(180deg, rgba(255, 215, 170, 0.03) 0%, transparent 18%),
     radial-gradient(rgba(255, 237, 213, 0.04) 0.65px, transparent 0.65px);
   background-size: 100% 100%, 22px 22px;
+  contain: layout paint;
 }
 
 /* Reusable dark glassmorphism surface with thin copper/amber border and warm hover glow */
@@ -117,6 +119,7 @@
   background-color: rgba(20, 11, 9, 0.88);
   border: 1px solid rgba(245, 158, 11, 0.2);
   box-shadow: inset 0 1px 0 rgba(255, 237, 213, 0.05);
+  contain: layout paint;
 }
 
 .dark .obsidian-glass:hover {
@@ -995,15 +998,22 @@
 /* Static CineStill 800T crimson-amber neon halation on the hero wordmark (NOT animated per frame) */
 .halation-hero {
   position: relative;
-  filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.42));
+  filter:
+    drop-shadow(0 0 10px rgba(251, 191, 36, 0.45))
+    drop-shadow(0 0 26px rgba(234, 88, 12, 0.34))
+    drop-shadow(0 0 54px rgba(220, 38, 38, 0.24));
 }
 
 .neon-sig-glow {
-  filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.48));
+  filter:
+    drop-shadow(0 0 8px rgba(245, 158, 11, 0.55))
+    drop-shadow(0 0 20px rgba(234, 88, 12, 0.32));
 }
 
 .neon-shard-glow {
-  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.68));
+  filter:
+    drop-shadow(0 12px 16px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 0 12px rgba(245, 158, 11, 0.22));
 }
 
 .halation-heading {
@@ -1914,7 +1924,7 @@
 }
 
 .optics-grain-jitter {
-  animation: none;
+  animation: optics-grain-jitter-kf 0.5s steps(4) infinite;
 }
 
 /* #24 Subtle gate-weave outer border drift (never body text) */
@@ -1973,9 +1983,8 @@
   transform: scale(0.985) translate3d(0, 1.5px, 0);
 }
 
-/* Scrollbar thumb uses static color (zero per-frame scroll style recalculation) */
 ::-webkit-scrollbar-thumb {
-  background: rgba(245, 158, 11, 0.36);
+  background: rgba(245, 158, 11, calc(0.28 + var(--scroll-energy, 0) * 0.45));
   border-radius: 9999px;
 }
 
@@ -2072,9 +2081,9 @@
   }
 }
 
-/* Disabled content-visibility deferral to prevent blank/black flashes while fast-scrolling evidence */
 .cv-auto {
-  content-visibility: visible;
+  content-visibility: auto;
+  contain-intrinsic-size: 0 520px;
 }
 
 /* #05 Strict layout containment for flat (non-preserve-3d) cards */

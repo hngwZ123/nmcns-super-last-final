@@ -236,7 +236,7 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
     const spawnParticles = (x: number, y: number, count: number, boost = false) => {
       if (reducedMotion || !ctx || document.hidden) return;
       for (let i = 0; i < count; i += 1) {
-        if (particles.length >= 24) particles.shift();
+        if (particles.length >= 48) particles.shift();
         const kind: Particle['kind'] = Math.random() < 0.55 ? 'star' : 'dot';
         const angle = Math.random() * Math.PI * 2;
         const speed = boost ? 0.5 + Math.random() * 1.1 : 0.16 + Math.random() * 0.5;
@@ -280,7 +280,7 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
 
       const dist = Math.hypot(x - lastX, y - lastY);
       const now = performance.now();
-      if (dist >= 22 || (dist >= 10 && now - lastSpawn > 100)) {
+      if (dist >= 16 || (dist >= 6 && now - lastSpawn > 85)) {
         spawnParticles(x, y, 1, lastVariant === 'pointer');
         lastX = x;
         lastY = y;

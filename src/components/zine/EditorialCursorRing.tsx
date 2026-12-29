@@ -66,12 +66,12 @@ export const EditorialCursorRing = memo(function EditorialCursorRing({
     let shown = false;
 
     const tick = () => {
-      cx += (tx - cx) * 0.2;
-      cy += (ty - cy) * 0.2;
+      cx += (tx - cx) * 0.18;
+      cy += (ty - cy) * 0.18;
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -50%)`;
       }
-      if (Math.hypot(tx - cx, ty - cy) > 0.45) {
+      if (Math.hypot(tx - cx, ty - cy) > 0.35) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         rafId = null;

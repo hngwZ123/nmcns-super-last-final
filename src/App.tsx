@@ -230,8 +230,12 @@ function resolveHashForRoute(
 }
 
 function runWithViewTransition(fn: () => void) {
-  // Avoid document.startViewTransition around lazy() Suspense mounts (causes Chromium black flashes)
-  fn();
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
+  if (typeof doc.startViewTransition === 'function') {
+    doc.startViewTransition(fn);
+  } else {
+    fn();
+  }
 }
 
 function AppShell() {
@@ -944,28 +948,21 @@ function AppShell() {
 
   return (
     <>
-      <div
-        id="app-shell"
-        className={`${folio3dOpen ? 'hidden' : 'film-grain relative min-h-screen blueprint-backdrop transition-colors duration-200'}`}
-      >
+      <div id="app-shell" className="film-grain relative min-h-screen blueprint-backdrop transition-colors duration-200">
         {/* #08 Ambient Kelvin temperature wash controlled by scroll depth */}
-        {!folio3dOpen && (
-          <div
-            aria-hidden="true"
-            className="kelvin-ambient-tint no-print pointer-events-none fixed inset-0 z-[1] opacity-65"
-          />
-        )}
+        <div
+          aria-hidden="true"
+          className="kelvin-ambient-tint no-print pointer-events-none fixed inset-0 z-[1] opacity-65"
+        />
 
-        {!folio3dOpen && (
-          <OpticsBackdropLayers
-            effectsEnabled={effectsEnabled}
-            isCover={showCover}
-            perfTier={perfTier}
-          />
-        )}
+        <OpticsBackdropLayers
+          effectsEnabled={effectsEnabled}
+          isCover={showCover}
+          perfTier={perfTier}
+        />
         <AperturePreloader />
-        {!showCover && !isZenActive && !folio3dOpen && <ScrollProgressBar />}
-        <SprocketMargins visible={!showCover && !isDemoRoute && !isZenActive && !folio3dOpen} />
+        {!showCover && !isZenActive && <ScrollProgressBar />}
+        <SprocketMargins visible={!showCover && !isDemoRoute && !isZenActive} />
         <SakuraAuroraCursor
           enabled={
             cursorEnabled &&
