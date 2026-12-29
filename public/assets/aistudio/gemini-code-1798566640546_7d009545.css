@@ -1,0 +1,111 @@
+/* src/components/DragonMiniOverlay.css */
+.dragon-hero-wrap {
+  position: relative;
+  display: inline-block;
+  overflow: visible;
+}
+
+.dragon-title-slot {
+  position: relative;
+  z-index: 10;
+}
+
+.dragon-box {
+  position: absolute;
+  aspect-ratio: 1 / 1;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.dragon-box.is-back {
+  z-index: 5;
+}
+
+.dragon-box.is-over {
+  z-index: 15;
+}
+
+.dragon-front-layer {
+  z-index: 20;
+}
+
+.dragon-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  filter:
+    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65))
+    drop-shadow(0 0 12px rgba(245, 166, 35, 0.28));
+}
+
+.dragon-reveal {
+  clip-path: inset(100% 0% 0% 0%);
+  animation:
+    dragon-climb 1.65s cubic-bezier(0.22, 1, 0.36, 1) var(--dragon-delay, 0.25s) forwards,
+    dragon-breathe 4.6s ease-in-out calc(var(--dragon-delay, 0.25s) + 1.65s) infinite;
+}
+
+.dragon-fire-glow {
+  position: absolute;
+  left: 52%;
+  top: 4%;
+  width: 72%;
+  height: 50%;
+  z-index: 1;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 224, 148, 0.42) 0%,
+    rgba(245, 146, 32, 0.22) 42%,
+    rgba(190, 62, 12, 0) 72%
+  );
+  filter: blur(18px);
+  mix-blend-mode: screen;
+}
+
+/* Rộng 240% để ngọn lửa phóng thoải mái sang khoảng trống phía trên chữ f */
+.dragon-fire-canvas {
+  position: absolute;
+  left: 0;
+  top: -20%;
+  width: 240%;
+  height: 140%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+@keyframes dragon-climb {
+  0% {
+    clip-path: inset(100% 0% 0% 0%);
+    opacity: 0.4;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0% 0% 0% 0%);
+    opacity: 1;
+  }
+}
+
+@keyframes dragon-breathe {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.012);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dragon-reveal {
+    clip-path: inset(0% 0% 0% 0%);
+    animation: none;
+  }
+}

@@ -1,0 +1,7 @@
+Integrate the attached `DragonMiniOverlay.tsx` and `DragonMiniOverlay.css` directly around my existing "Portfolio" hero wordmark using `/images/dragon-mini.png`.
+
+Requirements:
+1. Keep the existing "Portfolio" wordmark font, glow, color, top navigation bar, bottom bar, hover signature, crystals, chain, subtitle, and audio controls 100% untouched.
+2. Wrap ONLY the "Portfolio" wordmark element with `<DragonMiniOverlay>` so the miniature obsidian-gold dragon coils snugly around the capital letter "P" and breathes live animated fire rightward into the empty dark space above the letter "f".
+3. Ensure parent containers around the hero title use `overflow: visible` so the dragon tail and live fire/ember canvas are never clipped.
+4. Keep `pointer-events: none` on the overlay and add a tiny calibration note telling me the exact `left`, `top`, `width`, `rotateDeg`, and `frontClipPath` values you used so I can fine-tune the weave around "P". Do NOT modify any other sections.

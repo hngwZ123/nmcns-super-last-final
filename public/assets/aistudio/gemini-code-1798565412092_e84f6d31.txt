@@ -1,0 +1,32 @@
+Add stylized, cinematic visual effects on top of the CURRENT "Demo: Script" "Portfolio" hero title shown in the attached screenshot — without altering the letterforms, font, or layout at all.
+
+Keep as a PREVIEW first (add a tiny subtle toggle inside the existing bottom-left switcher: `FX: Off | Subtle | Full` defaulting to `Full` so I can compare and turn them off if needed). Do NOT remove the `Original | Demo: Script` switcher yet.
+
+Effects to layer cleanly:
+1. Molten Gold Specular Sweep:
+   - Every ~4.5s, glide a soft diagonal champagne-gold sheen strictly clipped inside the solid "Portfolio" letterforms (`background-clip: text` or SVG masked `<linearGradient>`), keeping the warm ivory-cream base color intact.
+
+2. Organic Silhouette Heat Aura (NO circular/elliptical rings):
+   - Place a duplicate blurred glow layer strictly BEHIND the exact "Portfolio" silhouette (multi-layer amber/crimson-orange soft blur pulsing gently on a ~3.8s breathing loop).
+   - Strictly NO sonar waves, NO circular rings, NO radar pulses, NO harsh horizontal lens flares.
+
+3. Delicate Stylized Accents (Clean & Non-Obstructive):
+   - Add one ultra-thin tapered golden calligraphic flourish line sweeping subtly BELOW "ortfolio" (positioned behind the letters at ~0.35–0.5 opacity so it never cuts across "t" or "f" and never adds any slash over "o").
+   - Add 3 tiny, delicate 4-point diamond glint stars drifting in the negative space (near "P"'s lower curl, faintly outside "P"'s upper-right arch, and above "i") that gently twinkle/scale on staggered timers.
+
+4. Soft Volumetric Diagonal Light Rays:
+   - Add 2–3 wide, ultra-soft angled warm amber light shafts (`mix-blend-mode: screen`, opacity ~0.08–0.14) slowly drifting behind the wordmark to tie the glowing text with the dark corner crystals.
+
+5. Dual-Layer Bokeh & Rising Ember Sparks (Fix "P" Overlap):
+   - Push ALL soft red/orange background bokeh orbs strictly BEHIND the "Portfolio" text layer (`z-index` below the letters) so no reddish blobs stain the bright cream top arch of "P".
+   - Add a lightweight canvas layer of tiny crisp golden-amber sparks/dust rising slowly upward with gentle horizontal curl drift (low density so the typography stays sharp and readable).
+
+6. Subtle Interactive 3D Parallax & Crystal Motion:
+   - On desktop pointer move (smooth lerp), gently tilt the wordmark (±5deg max) with a subtle warm cursor spotlight gliding inside the letterforms.
+   - Give the top-left and top-right dark faceted crystals a very slow, subtle floating drift (opposite phase, ~6–8s) with a faint warm gold rim-light pulse matching the aura, plus slight parallax separation from the bottom-left chains.
+
+Strict Constraints:
+- DO NOT change the current "Demo: Script" font, spacing, baseline, or letter positions of "P-o-r-t-f-o-l-i-o".
+- DO NOT re-introduce wireframes, hollow "o" circles, diagonal slashes over "o", or "2026" text.
+- DO NOT alter the subtitle "( NHẬP MÔN CÔNG NGHỆ SỐ VÀ ỨNG DỤNG TRÍ TUỆ NHÂN TẠO )", bottom bar, or audio controls.
+- Keep 60fps performance, `pointer-events: none` on all overlay effects, `overflow: visible` so glow is never clipped, and respect `prefers-reduced-motion`.
