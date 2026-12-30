@@ -1,0 +1,17 @@
+Hãy kiểm tra và sửa triệt để 3 lỗi quay được trong transition khi bấm nút "VÀO XEM PORTFOLIO →" (cùng lỗi rớt lõi chữ Portfolio trên trang bìa), giữ nguyên toàn bộ thẩm mỹ hiện tại, không xóa hiệu ứng:
+
+1. Sửa lỗi chớp đen + mất lớp lõi trắng "Portfolio" + vệt xé ngang 1 frame (~33ms) ngay khoảnh khắc click nút "VÀO XEM PORTFOLIO →" (và cả lúc treo máy trên trang bìa):
+   - Tìm nguyên nhân gây drop GPU raster tile khi vừa click chuyển từ cover full-screen sang film-strip reel (như mount/unmount clone, đổi đột ngột overflow/clip-path/filter, mix-blend-mode trên lõi trắng, backdrop-filter trên top bar/bottom bar và audio panel, hoặc SVG feGaussianBlur kích thước lớn bị animate).
+   - Cô lập lớp lõi trắng Portfolio (.hero-wordmark-core: mix-blend-mode: normal, không animate filter, không keyframe đưa opacity về 0, backface-visibility: hidden, transform: translate3d(0,0,0)); tách hào quang cam sang lớp nền blur tĩnh/radial-gradient tĩnh chỉ animate opacity.
+   - Tạm tắt backdrop-filter trên top bar/bottom bar và bảng "ÂM THANH NỀN" trong lúc đang chạy film-strip transition (class .is-transitioning); đợi 2 nhịp requestAnimationFrame sau khi gắn state transition rồi mới bắt đầu animation scale + translate3d trên dải phim. Chỉ animate transform/opacity, gỡ will-change: filter thừa.
+   - Giữ tối ưu Canvas particles: cap DPR <= 1.5, bỏ ctx.shadowBlur (dùng sprite radial-gradient offscreen + drawImage), tạm dừng rAF trong lúc đang chuyển cảnh.
+
+2. Sửa lỗi chữ bóng ma nhân đôi ở màn "CHƯƠNG 01 · 01 / 04 — Giới Thiệu":
+   - Không cross-fade màn chữ "CHƯƠNG 01 / Giới Thiệu" đè trực tiếp lên nội dung trang "Giới Thiệu" thật (đang gây 2 chữ "Giới Thiệu" xếp chồng và che lên tên "Nguyễn Tuấn Hưng").
+   - Đổi sang tuần tự 2 nhịp trên nền đặc #0a0705: (a) fade-out riêng khối chữ chương về opacity: 0 trước (~160–180ms), (b) sau khi chữ tắt hẳn mới fade-out nền đen (~220–240ms) và reveal trang Giới Thiệu. Không bao giờ để hai tiêu đề cùng hiện đồng thời.
+
+3. Sửa lỗi thumbnail trống đen trong dải phim ở các lần bấm lại (như 6 ô N° 01–N° 06 trong "Tổng quan 7 tuần thực hành" và ảnh preview N° 04):
+   - Preload và gọi img.decode() một lần cho toàn bộ ảnh preview trong dải phim khi trình duyệt idle ở trang bìa.
+   - Gắn loading="eager" và decoding="sync" cho thẻ <img> bên trong film-strip, đảm bảo không đổi key / không remount / không reset URL mỗi lần re-enter "VÀO XEM PORTFOLIO →".
+
+Trước khi sửa, liệt kê đúng tên file và dòng code gây ra từng lỗi trên, sau đó áp dụng bản vá đầy đủ.

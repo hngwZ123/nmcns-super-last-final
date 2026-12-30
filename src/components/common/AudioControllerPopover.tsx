@@ -116,9 +116,6 @@ export const AudioControllerPopover = memo(function AudioControllerPopover({
     top: `${coords.top}px`,
     left: `${coords.left}px`,
     width: `${coords.width}px`,
-    backgroundColor: 'rgba(16, 11, 8, 0.88)',
-    backdropFilter: 'blur(8px)',
-    WebkitBackdropFilter: 'blur(8px)',
   };
 
   return (
@@ -154,7 +151,7 @@ export const AudioControllerPopover = memo(function AudioControllerPopover({
             aria-label={titleText}
             data-sound-control="true"
             style={popoverStyle}
-            className="fixed z-[160] rounded-xl border border-[#A67C2E]/65 p-3 font-sans normal-case tracking-normal text-[#F4DDA8] shadow-[0_18px_42px_rgba(0,0,0,0.68)]"
+            className="audio-popover-surface fixed z-[160] rounded-xl border border-[#A67C2E]/65 p-3 font-sans normal-case tracking-normal text-[#F4DDA8] shadow-[0_18px_42px_rgba(0,0,0,0.68)]"
           >
             {/* Compact header */}
             <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#A67C2E]/25 pb-2">

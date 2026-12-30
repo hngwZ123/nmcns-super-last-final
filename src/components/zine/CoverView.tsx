@@ -205,7 +205,7 @@ const CoverWordmarkStage = memo(function CoverWordmarkStage({
         style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
       />
 
-      <div className="portfolio-wordmark-shimmer cover-rise relative mx-auto w-full">
+      <div className="portfolio-wordmark-shimmer cover-rise-wordmark relative mx-auto w-full">
         <HeroScriptWordmark active={liveEffects} />
 
         {/* #42 Ground-plane wordmark contact shadow + ambient floor reflection */}
@@ -289,6 +289,26 @@ export const CoverView = memo(function CoverView({
     return () => window.clearTimeout(timer);
   }, []);
 
+  const [hideUnderOverlay, setHideUnderOverlay] = useState(false);
+
+  useEffect(() => {
+    if (!isPaused) {
+      setHideUnderOverlay(false);
+      return;
+    }
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        setHideUnderOverlay(true);
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, [isPaused]);
+
   const isDark = themeMode === 'dark';
   const liveEffects = effectsEnabled && !isExiting && !isPaused;
   const t = UI_TEXT[lang];
@@ -308,7 +328,7 @@ export const CoverView = memo(function CoverView({
       style={{
         isolation: 'isolate',
         contain: 'layout paint',
-        visibility: isPaused ? 'hidden' : 'visible',
+        visibility: hideUnderOverlay ? 'hidden' : 'visible',
         ...(isExiting || isPaused || !liveEffects ? ({ '--px': '0', '--py': '0' } as CSSProperties) : {}),
       }}
     >
