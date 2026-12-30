@@ -282,10 +282,10 @@ export const CoverView = memo(function CoverView({
       cancelIdleCallback?: (id: number) => void;
     };
     if (typeof win.requestIdleCallback === 'function') {
-      const idleId = win.requestIdleCallback(() => prefetchFilmReelImages(5), { timeout: 1500 });
+      const idleId = win.requestIdleCallback(() => void prefetchFilmReelImages(3), { timeout: 1200 });
       return () => win.cancelIdleCallback?.(idleId);
     }
-    const timer = window.setTimeout(() => prefetchFilmReelImages(5), 750);
+    const timer = window.setTimeout(() => void prefetchFilmReelImages(3), 500);
     return () => window.clearTimeout(timer);
   }, []);
 

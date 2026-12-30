@@ -248,6 +248,7 @@ function AppShell() {
   const [showCover, setShowCover] = useState(initialRoute.showCover);
   const [coverExiting, setCoverExiting] = useState(false);
   const [liveReelActive, setLiveReelActive] = useState(false);
+  const [skipNextTabFade, setSkipNextTabFade] = useState(false);
   const [detailLightboxOpen, setDetailLightboxOpen] = useState(false);
   const [viewedIds, setViewedIds] = useState<string[]>(() => loadStringList(VIEWED_PROJECTS_KEY));
   const [printMounted, setPrintMounted] = useState(false);
@@ -630,6 +631,7 @@ function AppShell() {
       playTabClick();
       safeVibrate(8);
       setIsDemoRoute(false);
+      setSkipNextTabFade(false);
       setShowCover(false);
       setCoverExiting(false);
       setActivePage(page);
@@ -646,6 +648,7 @@ function AppShell() {
       markProjectViewed(projectId);
       runWithViewTransition(() => {
         setIsDemoRoute(false);
+        setSkipNextTabFade(false);
         setShowCover(false);
         setCoverExiting(false);
         setActivePage('projects');
@@ -808,18 +811,15 @@ function AppShell() {
     const reduced =
       typeof window !== 'undefined' &&
       (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
-    if (reduced || !effectsEnabled) {
-      setCoverExiting(true);
-      window.setTimeout(() => {
-        setShowCover(false);
-        setActivePage('about');
-        setCoverExiting(false);
-        window.scrollTo({ top: 0 });
-      }, 420);
-      return;
-    }
+    setSkipNextTabFade(true);
     setActivePage('about');
     setSelectedProjectId(null);
+    if (reduced || !effectsEnabled) {
+      setShowCover(false);
+      setCoverExiting(false);
+      window.scrollTo({ top: 0 });
+      return;
+    }
     setLiveReelActive(true);
   };
 
@@ -939,6 +939,7 @@ function AppShell() {
           effectsEnabled={effectsEnabled}
           isCover={showCover}
           perfTier={perfTier}
+          paused={liveReelActive || coverExiting}
         />
         <AperturePreloader />
         {!showCover && !isZenActive && <ScrollProgressBar />}
@@ -950,7 +951,8 @@ function AppShell() {
             perfTier === 'full' &&
             !folio3dOpen &&
             !folio3dNoticeOpen &&
-            !liveReelActive
+            !liveReelActive &&
+            !coverExiting
           }
           themeMode={themeMode}
         />
@@ -961,7 +963,8 @@ function AppShell() {
             perfTier === 'full' &&
             !folio3dOpen &&
             !folio3dNoticeOpen &&
-            !liveReelActive
+            !liveReelActive &&
+            !coverExiting
           }
           lang={lang}
         />
@@ -1017,7 +1020,7 @@ function AppShell() {
 
             {activePage === 'mystery' ? (
               <main className="relative z-10 w-full">
-                <div key={viewKey} className="tab-transition">
+                <div key={viewKey} className={skipNextTabFade ? '' : 'tab-transition'}>
                   <Suspense fallback={null}>
                     <ErrorBoundary sectionName="MysteryBoxView">
                       <MysteryBoxView
@@ -1032,7 +1035,7 @@ function AppShell() {
             ) : (
             <main className="relative z-10 mx-auto max-w-[1180px] px-3 py-5 sm:px-6 sm:py-8">
               <div className="zine-paper sheet-shadow overflow-hidden rounded-2xl border border-[#B45309]/25 transition-colors duration-200 dark:border-[#F59E0B]/20">
-                <div key={viewKey} className="tab-transition">
+                <div key={viewKey} className={skipNextTabFade ? '' : 'tab-transition'}>
                   <Suspense fallback={null}>
                     {activePage === 'about' && (
                       <ErrorBoundary sectionName="AboutView">
@@ -1311,6 +1314,7 @@ function AppShell() {
           lang={lang}
           effectsEnabled={effectsEnabled}
           onSwitchPage={() => {
+            setSkipNextTabFade(true);
             setShowCover(false);
             setActivePage('about');
             setCoverExiting(false);

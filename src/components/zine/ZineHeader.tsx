@@ -110,7 +110,7 @@ export function ZineHeader({
         }
       }}
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
-      className={`no-print sticky top-0 z-40 border-b border-[#B45309]/20 bg-[#FFFAF4]/94 backdrop-blur-sm transition-[transform,opacity,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-[#F59E0B]/20 dark:bg-[#0A0504]/92 ${
+      className={`no-print sticky top-0 z-40 border-b border-[#B45309]/20 bg-[#FFFAF4]/96 transition-[transform,opacity,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-[#F59E0B]/20 dark:bg-[#0A0504]/95 ${
         isHeaderHidden ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
       }`}
     >

@@ -4,6 +4,7 @@ interface OpticsBackdropLayersProps {
   effectsEnabled: boolean;
   isCover: boolean;
   perfTier: 'full' | 'eco';
+  paused?: boolean;
 }
 
 /**
@@ -46,7 +47,9 @@ export const OpticsBackdropLayers = memo(function OpticsBackdropLayers({
   effectsEnabled,
   isCover,
   perfTier,
+  paused = false,
 }: OpticsBackdropLayersProps) {
+  const animActive = effectsEnabled && perfTier === 'full' && !paused;
   const grain = useDualGrainDataUris(effectsEnabled && perfTier === 'full');
 
   return (
@@ -70,7 +73,7 @@ export const OpticsBackdropLayers = memo(function OpticsBackdropLayers({
               style={{
                 backgroundImage: `url(${grain.fine})`,
                 backgroundRepeat: 'repeat',
-                animationPlayState: effectsEnabled && perfTier === 'full' ? 'running' : 'paused',
+                animationPlayState: animActive ? 'running' : 'paused',
               }}
             />
             <div
@@ -84,12 +87,12 @@ export const OpticsBackdropLayers = memo(function OpticsBackdropLayers({
       {/* #21 Occasional feather-soft film edge light-leak drift (pause & fade, zero remount) */}
       <div
         className="pointer-events-none absolute inset-0 transition-opacity duration-300 ease-out"
-        style={{ opacity: effectsEnabled && perfTier === 'full' ? 1 : 0 }}
+        style={{ opacity: animActive ? 1 : 0 }}
       >
         <div
           className="optics-light-leak absolute inset-y-0 left-0 w-[18vw]"
           style={{
-            animationPlayState: effectsEnabled && perfTier === 'full' ? 'running' : 'paused',
+            animationPlayState: animActive ? 'running' : 'paused',
           }}
         />
       </div>

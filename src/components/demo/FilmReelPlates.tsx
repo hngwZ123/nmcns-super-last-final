@@ -32,12 +32,12 @@ export interface FilmReelPlateSpec {
 }
 
 const CONTACT_GRID_ITEMS = [
-  { label: 'N° 01', src: '/assets/evidence/week1/step03_create_folder.png' },
-  { label: 'N° 03', src: '/assets/evidence/week3/task1_hinh2.png' },
-  { label: 'N° 04', src: '/assets/evidence/week4/hinh6a_drive_folders.png' },
-  { label: 'N° 05', src: '/assets/evidence/week5/canva_magic_design.png' },
-  { label: 'N° 06', src: '/assets/evidence/week6/infographic_ai_co_trach_nhiem.png' },
-  { label: 'N° 07', src: '/assets/evidence/week7/hinh1_ai_materials.png' },
+  { label: 'N° 01', src: '/assets/evidence/thumbs/week1_step03.jpg' },
+  { label: 'N° 03', src: '/assets/evidence/thumbs/week3_task1_hinh2.jpg' },
+  { label: 'N° 04', src: '/assets/evidence/thumbs/week4_drive.jpg' },
+  { label: 'N° 05', src: '/assets/evidence/thumbs/week5_canva.jpg' },
+  { label: 'N° 06', src: '/assets/evidence/thumbs/week6_ethics.jpg' },
+  { label: 'N° 07', src: '/assets/evidence/thumbs/week7_materials.jpg' },
 ];
 
 export const FILM_REEL_INTERMEDIATE_PLATES: FilmReelPlateSpec[] = [
@@ -63,7 +63,7 @@ export const FILM_REEL_INTERMEDIATE_PLATES: FilmReelPlateSpec[] = [
     captionVi: 'Cây thư mục, phân loại lưu trữ và phục hồi tài liệu học tập.',
     captionEn: 'Structured folders, safe archiving, and file recovery workflows.',
     tag: 'SEARCH',
-    imageUrl: '/assets/evidence/week1/step03_create_folder.png',
+    imageUrl: '/assets/evidence/thumbs/week1_step03.jpg',
     imageAlt: 'Minh chứng tuần 1 tạo thư mục',
     imageFit: 'cover',
     variant: 'evidence-split',
@@ -90,7 +90,7 @@ export const FILM_REEL_INTERMEDIATE_PLATES: FilmReelPlateSpec[] = [
     captionVi: 'Chuẩn hóa bố cục báo cáo, bảng biểu và slide học thuật.',
     captionEn: 'Academic report layout, spreadsheets, and structured slide decks.',
     tag: 'TEAMWORK',
-    imageUrl: '/assets/evidence/week3/task1_hinh2.png',
+    imageUrl: '/assets/evidence/thumbs/week3_task1_hinh2.jpg',
     imageAlt: 'Minh chứng tuần 3 thực hành văn phòng',
     imageFit: 'cover',
     variant: 'evidence-split',
@@ -105,7 +105,7 @@ export const FILM_REEL_INTERMEDIATE_PLATES: FilmReelPlateSpec[] = [
     captionVi: 'Làm việc nhóm đồng bộ qua bình luận, lịch sử và phân quyền.',
     captionEn: 'Synchronous teamwork via comments, revision history, and sharing.',
     tag: 'TOGETHER',
-    imageUrl: '/assets/evidence/week4/hinh3_docs_content.png',
+    imageUrl: '/assets/evidence/thumbs/week4_docs.jpg',
     imageAlt: 'Minh chứng tuần 4 Google Docs',
     imageFit: 'cover',
     cropTaskbar: true,
@@ -123,7 +123,7 @@ export const FILM_REEL_INTERMEDIATE_PLATES: FilmReelPlateSpec[] = [
     captionVi: 'Kết hợp AI tạo sinh và Canva để trực quan hóa tri thức tâm lý.',
     captionEn: 'Combining generative AI and Canva to visualize psychological insight.',
     tag: 'CREATE',
-    imageUrl: '/assets/evidence/week5/infographic_healthy_mind.png',
+    imageUrl: '/assets/evidence/thumbs/week5_mind.jpg',
     imageAlt: 'Infographic sức khỏe tinh thần tuần 5',
     imageFit: 'contain',
     scrimAlpha: 0.3,
@@ -139,7 +139,7 @@ export const FILM_REEL_INTERMEDIATE_PLATES: FilmReelPlateSpec[] = [
     captionVi: '“AI hỗ trợ tư duy — con người chịu trách nhiệm cuối cùng.”',
     captionEn: '“AI amplifies thought — humans carry final accountability.”',
     tag: 'ETHICS',
-    imageUrl: '/assets/evidence/week6/infographic_ai_co_trach_nhiem.png',
+    imageUrl: '/assets/evidence/thumbs/week6_ethics.jpg',
     imageAlt: 'Infographic AI có trách nhiệm tuần 6',
     imageFit: 'contain',
     scrimAlpha: 0.3,
@@ -155,7 +155,7 @@ export const FILM_REEL_INTERMEDIATE_PLATES: FilmReelPlateSpec[] = [
     captionVi: 'Khép lại học phần bằng học liệu trực quan và phản hồi thực tế từ người học.',
     captionEn: 'Closing the semester with visual learning materials and learner feedback.',
     tag: 'SYNTHESIS',
-    imageUrl: '/assets/evidence/week7/infographic_green_mobility.png',
+    imageUrl: '/assets/evidence/thumbs/week7_green.jpg',
     imageAlt: 'Infographic di chuyển xanh tuần 7',
     imageFit: 'contain',
     scrimAlpha: 0.32,
@@ -209,27 +209,49 @@ export function getAllFilmReelImageUrls(): string[] {
   return getFilmReelImageUrlsForCount(FILM_REEL_INTERMEDIATE_PLATES.length);
 }
 
-const PREFETCHED_REEL_URLS = new Set<string>();
+const PREFETCHED_REEL_PROMISES = new Map<string, Promise<void>>();
+const PREFETCHED_REEL_IMAGES: HTMLImageElement[] = [];
 
-/**
- * Prefetches and pre-decodes film reel images once during browser idle time
- * so clicking "Enter Portfolio" starts the 35mm whip with zero decode hitch.
- */
-export function prefetchFilmReelImages(frameCount = 5): void {
-  if (typeof window === 'undefined' || typeof Image === 'undefined') return;
-  const urls = getFilmReelImageUrlsForCount(frameCount);
-  for (const url of urls) {
-    if (PREFETCHED_REEL_URLS.has(url)) continue;
-    PREFETCHED_REEL_URLS.add(url);
+function preloadAndDecodeUrl(url: string): Promise<void> {
+  const existing = PREFETCHED_REEL_PROMISES.get(url);
+  if (existing) return existing;
+
+  const promise = new Promise<void>((resolve) => {
     const img = new Image();
     img.decoding = 'async';
+    PREFETCHED_REEL_IMAGES.push(img);
+
+    const finish = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(
+          () => resolve(),
+          () => resolve(),
+        );
+      } else {
+        resolve();
+      }
+    };
+
+    img.onload = finish;
+    img.onerror = () => resolve();
     img.src = url;
-    if (typeof img.decode === 'function') {
-      img.decode().catch(() => {
-        // Ignore decode failures for missing/slow optional assets
-      });
-    }
+    if (img.complete) finish();
+  });
+
+  PREFETCHED_REEL_PROMISES.set(url, promise);
+  return promise;
+}
+
+/**
+ * Prefetches and pre-decodes film reel thumbnail images once during browser idle time
+ * and retains decoded image handles so clicking "Vào xem Portfolio" triggers zero decode hitch.
+ */
+export function prefetchFilmReelImages(frameCount = 3): Promise<void> {
+  if (typeof window === 'undefined' || typeof Image === 'undefined') {
+    return Promise.resolve();
   }
+  const urls = getFilmReelImageUrlsForCount(frameCount);
+  return Promise.all(urls.map(preloadAndDecodeUrl)).then(() => undefined);
 }
 
 function FrFourPointStar({ className }: { className?: string }) {
@@ -520,21 +542,20 @@ function PlateMedia({
         loading="eager"
         decoding="async"
         onError={() => setFailed(true)}
-        className={`h-full w-full brightness-[0.86] contrast-[0.95] ${
+        className={`h-full w-full ${
           cropTaskbar
             ? 'origin-top scale-[1.12] object-cover object-top'
             : fit === 'contain'
               ? 'object-contain bg-[#0c0705] p-2'
               : 'object-cover'
-        } ${grayscale ? 'grayscale contrast-[1.06]' : ''}`}
+        } ${grayscale ? 'opacity-80' : ''}`}
       />
-      {/* Warm-obsidian tint scrim + inner darkroom vignette to tame high-speed white flashing */}
+      {/* Pure translucent warm-obsidian scrim (zero CSS filter or large box-shadow during whip) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
-          backgroundColor: `rgba(12, 7, 5, ${scrimAlpha})`,
-          boxShadow: 'inset 0 0 38px rgba(7, 4, 3, 0.56)',
+          backgroundColor: `rgba(12, 7, 5, ${Math.min(0.65, scrimAlpha + 0.1)})`,
         }}
       />
     </div>
@@ -623,7 +644,7 @@ export const FilmReelIntermediatePlate = memo(function FilmReelIntermediatePlate
               </p>
             </div>
             <div className={plate.enlargeMedia ? 'col-span-8 h-[92%]' : 'col-span-7 h-[86%]'}>
-              <div className="h-full w-full overflow-hidden border border-[#F59E0B]/28 bg-[#090605] p-1.5 shadow-[0_20px_44px_rgba(0,0,0,0.62)]">
+              <div className="h-full w-full overflow-hidden border border-[#F59E0B]/28 bg-[#090605] p-1.5">
                 <PlateMedia
                   src={plate.imageUrl}
                   alt={plate.imageAlt || title}
