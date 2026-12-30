@@ -31,12 +31,30 @@ export default class Areas {
 
         const listenerOpts = this.signal ? { signal: this.signal } : undefined
 
+        const updateCoordinates = (clientX, clientY) => {
+            const rect = this.renderer.domElement.getBoundingClientRect()
+            if (!rect.width || !rect.height) return false
+            this.mouse.coordinates.x = ((clientX - rect.left) / rect.width) * 2 - 1
+            this.mouse.coordinates.y = -((clientY - rect.top) / rect.height) * 2 + 1
+            return true
+        }
+
+        const interactAtPointer = (clientX, clientY) => {
+            if (!updateCoordinates(clientX, clientY)) return
+            this.mouse.raycaster.setFromCamera(this.mouse.coordinates, this.camera.instance)
+            const intersects = this.mouse.raycaster.intersectObjects(this.mouseMeshes)
+            if (intersects.length) {
+                const hitArea = this.items.find((_area) => _area.mouseMesh === intersects[0].object)
+                hitArea?.interact(false)
+            }
+        }
+
         window.addEventListener(
             'mousemove',
             (_event) => {
-                this.mouse.coordinates.x = (_event.clientX / window.innerWidth) * 2 - 1
-                this.mouse.coordinates.y = -(_event.clientY / window.innerHeight) * 2 + 1
-                this.mouse.needsUpdate = true
+                if (updateCoordinates(_event.clientX, _event.clientY)) {
+                    this.mouse.needsUpdate = true
+                }
             },
             listenerOpts,
         )
@@ -46,14 +64,7 @@ export default class Areas {
             (e) => {
                 // Only interact when clicking directly on the WebGL canvas, not on React HUD overlays
                 if (e.target !== this.renderer.domElement) return
-                this.mouse.coordinates.x = (e.clientX / window.innerWidth) * 2 - 1
-                this.mouse.coordinates.y = -(e.clientY / window.innerHeight) * 2 + 1
-                this.mouse.raycaster.setFromCamera(this.mouse.coordinates, this.camera.instance)
-                const intersects = this.mouse.raycaster.intersectObjects(this.mouseMeshes)
-                if (intersects.length) {
-                    const hitArea = this.items.find((_area) => _area.mouseMesh === intersects[0].object)
-                    hitArea?.interact(false)
-                }
+                interactAtPointer(e.clientX, e.clientY)
             },
             listenerOpts,
         )
@@ -63,15 +74,7 @@ export default class Areas {
             (_event) => {
                 const touch = _event.changedTouches?.[0]
                 if (!touch) return
-                this.mouse.coordinates.x = (touch.clientX / window.innerWidth) * 2 - 1
-                this.mouse.coordinates.y = -(touch.clientY / window.innerHeight) * 2 + 1
-                this.mouse.needsUpdate = true
-                this.time.on('tick.areaTouch', () => {
-                    this.time.off('tick.areaTouch')
-                    if (this.mouse.currentArea) {
-                        this.mouse.currentArea.interact(false)
-                    }
-                })
+                interactAtPointer(touch.clientX, touch.clientY)
             },
             { passive: true, ...(listenerOpts ?? {}) },
         )

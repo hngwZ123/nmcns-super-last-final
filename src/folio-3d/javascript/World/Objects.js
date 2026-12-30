@@ -356,6 +356,21 @@ export default class Objects
             this.shadows.add(object.container, _options.shadow)
         }
 
+        // Keep visual mesh synced immediately whenever physics body is reset (even while sleeping)
+        if(object.collision)
+        {
+            object.collision.onReset = () =>
+            {
+                object.container.position.copy(object.collision.body.position)
+                object.container.quaternion.copy(object.collision.body.quaternion)
+                if(!object.container.matrixAutoUpdate)
+                {
+                    object.container.updateMatrix()
+                }
+                object._syncedOnce = false
+            }
+        }
+
         // Register in batched dynamic sync loop (skips sleeping bodies)
         if(_options.mass > 0)
         {

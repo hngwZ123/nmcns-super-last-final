@@ -861,13 +861,39 @@ export default class Physics
         // Reset
         collision.reset = () =>
         {
-            collision.body.position.copy(collision.origin.position)
-            collision.body.quaternion.copy(collision.origin.quaternion)
+            const body = collision.body
+            body.position.copy(collision.origin.position)
+            body.previousPosition.copy(collision.origin.position)
+            body.interpolatedPosition.copy(collision.origin.position)
+            body.initPosition.copy(collision.origin.position)
+
+            body.quaternion.copy(collision.origin.quaternion)
+            body.interpolatedQuaternion.copy(collision.origin.quaternion)
+            body.initQuaternion.copy(collision.origin.quaternion)
+
+            body.velocity.set(0, 0, 0)
+            body.angularVelocity.set(0, 0, 0)
+            body.initVelocity.set(0, 0, 0)
+            body.initAngularVelocity.set(0, 0, 0)
+            body.force.set(0, 0, 0)
+            body.torque.set(0, 0, 0)
+            body.timeLastSleepy = 0
+            body.aabbNeedsUpdate = true
+            body.computeAABB?.()
 
             if(collision.origin.sleep)
             {
-                collision.body.sleep()
+                body.sleep()
             }
+            else
+            {
+                body.wakeUp()
+            }
+
+            collision.model.container.position.set(body.position.x, body.position.y, body.position.z)
+            collision.model.container.quaternion.set(body.quaternion.x, body.quaternion.y, body.quaternion.z, body.quaternion.w)
+
+            collision.onReset?.()
         }
 
         return collision
