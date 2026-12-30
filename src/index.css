@@ -64,7 +64,7 @@
 
 .dark .blueprint-backdrop {
   background-color: #070403;
-  background-image: url("/assets/inner-backdrop-dark.webp");
+  background-image: url("/assets/inner-backdrop-dark.webp?v=2");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
