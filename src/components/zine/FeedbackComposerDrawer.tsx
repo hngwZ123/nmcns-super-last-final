@@ -52,7 +52,7 @@ export function FeedbackComposerDrawer({
       aria-modal="true"
       aria-label={lang === 'vi' ? 'Gửi lời nhắn' : 'Send a message'}
       onClick={onClose}
-      className="no-print fixed inset-0 z-[155] flex justify-end bg-[#070403]/72 backdrop-blur-[2px]"
+      className="no-print fixed inset-0 z-[155] flex justify-end bg-[#070403]/88"
     >
       <aside
         onClick={(e) => e.stopPropagation()}

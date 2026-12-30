@@ -677,7 +677,7 @@ export function FilesView({
           aria-modal="true"
           aria-label={`Preview ${previewProject.evidencePdfName || previewProject.title}`}
           onClick={() => setPreviewProject(null)}
-          className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-[#070403]/88 p-4 backdrop-blur-sm sm:p-6"
+          className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-[#070403]/92 p-4 sm:p-6"
         >
           <div
             onClick={(e) => e.stopPropagation()}

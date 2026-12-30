@@ -86,7 +86,7 @@ export function ZineEditorModal({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex justify-end bg-[#070403]/72 backdrop-blur-xs"
+      className="no-print fixed inset-0 z-50 flex justify-end bg-[#070403]/86"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

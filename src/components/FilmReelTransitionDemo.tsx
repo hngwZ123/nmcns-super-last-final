@@ -540,7 +540,7 @@ export function FilmReelTransitionDemo({ onBackToLive }: FilmReelTransitionDemoP
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-screen"
+        className="pointer-events-none absolute inset-0 opacity-[0.04]"
         style={{ backgroundImage: "url('/assets/film-grain-128.png')", backgroundRepeat: 'repeat' }}
       />
       {!reducedMotion && (

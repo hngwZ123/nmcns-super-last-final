@@ -9,6 +9,7 @@ interface SakuraAuroraCursorProps {
 type CursorVariant = 'default' | 'pointer' | 'text';
 
 interface Particle {
+  active: boolean;
   x: number;
   y: number;
   vx: number;
@@ -22,6 +23,7 @@ interface Particle {
   colorIdx: number;
 }
 
+const MAX_PARTICLES = 36;
 const LIGHT_COLORS = ['#B45309', '#D97706', '#C81E2E', '#1C100D'];
 const DARK_COLORS = ['#FFF7ED', '#FDE68A', '#F59E0B', '#EA580C'];
 
@@ -165,22 +167,37 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
     let cancelled = false;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let dpr = 1;
 
     const resize = () => {
       if (cancelled || !canvas || !ctx) return;
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+      dpr = 1;
+      canvas.width = width;
+      canvas.height = height;
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
     };
     resize();
 
-    const particles: Particle[] = [];
+    const particles: Particle[] = Array.from({ length: MAX_PARTICLES }, () => ({
+      active: false,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      size: 2,
+      rotation: 0,
+      rotationSpeed: 0,
+      life: 0,
+      maxLife: 1,
+      kind: 'dot',
+      colorIdx: 0,
+    }));
+    let writeHead = 0;
+    let activeCount = 0;
     let lastX = -100;
     let lastY = -100;
     let lastSpawn = 0;
@@ -197,7 +214,10 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
         document.documentElement.classList.remove('custom-sakura-cursor');
         visibleFlag = false;
         if (cursorWrapRef.current) cursorWrapRef.current.style.opacity = '0';
-        particles.length = 0;
+        for (let i = 0; i < MAX_PARTICLES; i += 1) {
+          particles[i].active = false;
+        }
+        activeCount = 0;
         if (rafId !== null) {
           window.cancelAnimationFrame(rafId);
           rafId = null;
@@ -209,14 +229,19 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
     syncActiveRef.current = syncActive;
     syncActive();
 
+    const MIN_FRAME_MS = 1000 / 30;
     const tick = (now: number) => {
       if (cancelled || document.hidden || !activeRef.current) {
         rafId = null;
         lastFrame = 0;
         return;
       }
+      if (lastFrame !== 0 && now - lastFrame < MIN_FRAME_MS) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
       // Clamp dt <= 0.05s (expressed in 60Hz ticks: max 3.0)
-      const dtSec = lastFrame === 0 ? 1 / 60 : Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+      const dtSec = lastFrame === 0 ? 1 / 30 : Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
       const dt = dtSec * 60;
       lastFrame = now;
 
@@ -226,13 +251,16 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
         const stars = dark ? darkStars : lightStars;
         const dots = dark ? darkDots : lightDots;
 
-        for (let i = particles.length - 1; i >= 0; i -= 1) {
+        let remaining = 0;
+        for (let i = 0; i < MAX_PARTICLES; i += 1) {
           const p = particles[i];
+          if (!p.active) continue;
           p.life += dt;
           if (p.life >= p.maxLife) {
-            particles.splice(i, 1);
+            p.active = false;
             continue;
           }
+          remaining += 1;
           const progress = p.life / p.maxLife;
           const alpha =
             progress < 0.16 ? progress / 0.16 : Math.max(0, 1 - (progress - 0.16) / 0.84);
@@ -257,10 +285,11 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
             ctx.drawImage(sprite, p.x - drawSize / 2, p.y - drawSize / 2, drawSize, drawSize);
           }
         }
+        activeCount = remaining;
         ctx.globalAlpha = 1;
       }
 
-      if (particles.length > 0) {
+      if (activeCount > 0) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         rafId = null;
@@ -278,23 +307,24 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
     const spawnParticles = (x: number, y: number, count: number, boost = false) => {
       if (reducedMotion || !ctx || document.hidden || !activeRef.current) return;
       for (let i = 0; i < count; i += 1) {
-        if (particles.length >= 36) particles.shift();
+        const p = particles[writeHead];
+        writeHead = (writeHead + 1) % MAX_PARTICLES;
+        if (!p.active) activeCount += 1;
         const kind: Particle['kind'] = Math.random() < 0.55 ? 'star' : 'dot';
         const angle = Math.random() * Math.PI * 2;
         const speed = boost ? 0.5 + Math.random() * 1.1 : 0.16 + Math.random() * 0.5;
-        particles.push({
-          x: x + (Math.random() - 0.5) * 10 + 4,
-          y: y + (Math.random() - 0.5) * 10 + 4,
-          vx: Math.cos(angle) * speed * 0.45,
-          vy: -0.25 - Math.random() * 0.45,
-          size: kind === 'star' ? 3.5 + Math.random() * 3.5 : 1.1 + Math.random() * 1.5,
-          rotation: Math.random() * Math.PI,
-          rotationSpeed: (Math.random() - 0.5) * 0.04,
-          life: 0,
-          maxLife: 40 + Math.random() * 30,
-          kind,
-          colorIdx: Math.floor(Math.random() * DARK_COLORS.length),
-        });
+        p.active = true;
+        p.x = x + (Math.random() - 0.5) * 10 + 4;
+        p.y = y + (Math.random() - 0.5) * 10 + 4;
+        p.vx = Math.cos(angle) * speed * 0.45;
+        p.vy = -0.25 - Math.random() * 0.45;
+        p.size = kind === 'star' ? 3.5 + Math.random() * 3.5 : 1.1 + Math.random() * 1.5;
+        p.rotation = Math.random() * Math.PI;
+        p.rotationSpeed = (Math.random() - 0.5) * 0.04;
+        p.life = 0;
+        p.maxLife = 40 + Math.random() * 30;
+        p.kind = kind;
+        p.colorIdx = Math.floor(Math.random() * DARK_COLORS.length);
       }
       startLoop();
     };
@@ -356,7 +386,7 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
         window.cancelAnimationFrame(rafId);
         rafId = null;
         lastFrame = 0;
-      } else if (!document.hidden && particles.length > 0) {
+      } else if (!document.hidden && activeCount > 0) {
         startLoop();
       }
     };

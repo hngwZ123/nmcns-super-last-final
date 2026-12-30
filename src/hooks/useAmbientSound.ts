@@ -130,6 +130,8 @@ export function useAmbientSound(options: UseAmbientSoundOptions = {}) {
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
+  const shutterBufRef = useRef<AudioBuffer | null>(null);
+  const rustleBufRef = useRef<AudioBuffer | null>(null);
   const fadeRafRef = useRef<number | null>(null);
   const unlockCleanupRef = useRef<(() => void) | null>(null);
   const activeTrackIdRef = useRef<string>(initialPrefsRef.current.trackId);
@@ -604,20 +606,23 @@ export function useAmbientSound(options: UseAmbientSoundOptions = {}) {
     if (!ctx) return;
     try {
       const now = ctx.currentTime;
-      const len = Math.floor(ctx.sampleRate * 0.055);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const ch = buf.getChannelData(0);
-      for (let i = 0; i < len; i += 1) {
-        const env = Math.exp(-i / (ctx.sampleRate * 0.011));
-        const bounce =
-          i > ctx.sampleRate * 0.026
-            ? Math.exp(-(i - ctx.sampleRate * 0.026) / (ctx.sampleRate * 0.008)) * 0.55
-            : 0;
-        ch[i] = (Math.random() * 2 - 1) * (env + bounce);
+      if (!shutterBufRef.current || shutterBufRef.current.sampleRate !== ctx.sampleRate) {
+        const len = Math.floor(ctx.sampleRate * 0.055);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i += 1) {
+          const env = Math.exp(-i / (ctx.sampleRate * 0.011));
+          const bounce =
+            i > ctx.sampleRate * 0.026
+              ? Math.exp(-(i - ctx.sampleRate * 0.026) / (ctx.sampleRate * 0.008)) * 0.55
+              : 0;
+          ch[i] = (Math.random() * 2 - 1) * (env + bounce);
+        }
+        shutterBufRef.current = buf;
       }
 
       const src = ctx.createBufferSource();
-      src.buffer = buf;
+      src.buffer = shutterBufRef.current;
 
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
@@ -643,16 +648,19 @@ export function useAmbientSound(options: UseAmbientSoundOptions = {}) {
     try {
       const now = ctx.currentTime;
       const dur = 0.062;
-      const len = Math.floor(ctx.sampleRate * dur);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const ch = buf.getChannelData(0);
-      for (let i = 0; i < len; i += 1) {
-        const p = i / len;
-        const env = Math.sin(p * Math.PI) * Math.exp(-p * 1.4);
-        ch[i] = (Math.random() * 2 - 1) * env;
+      if (!rustleBufRef.current || rustleBufRef.current.sampleRate !== ctx.sampleRate) {
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i += 1) {
+          const p = i / len;
+          const env = Math.sin(p * Math.PI) * Math.exp(-p * 1.4);
+          ch[i] = (Math.random() * 2 - 1) * env;
+        }
+        rustleBufRef.current = buf;
       }
       const src = ctx.createBufferSource();
-      src.buffer = buf;
+      src.buffer = rustleBufRef.current;
 
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';

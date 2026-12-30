@@ -77,7 +77,7 @@ export function BackToTopOrbital({ lang, shiftUp = false }: BackToTopOrbitalProp
       aria-label={UI_TEXT[lang].controls.backToTop}
       title={UI_TEXT[lang].controls.backToTop}
       data-testid="back-to-top-orbital"
-      className={`no-print fixed right-6 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#F59E0B]/35 bg-[#120A07]/92 text-[#FDE68A] shadow-[0_8px_28px_rgba(0,0,0,0.65)] backdrop-blur-sm transition-[transform,opacity,border-color,color,box-shadow] duration-300 hover:border-[#FBBF24] hover:text-[#FFF7ED] hover:shadow-[0_0_24px_rgba(245,158,11,0.4)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
+      className={`no-print fixed right-6 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#F59E0B]/35 bg-[#120A07]/96 text-[#FDE68A] shadow-[0_8px_28px_rgba(0,0,0,0.65)] transition-[transform,opacity] duration-300 hover:border-[#FBBF24] hover:text-[#FFF7ED] hover:shadow-[0_0_24px_rgba(245,158,11,0.4)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
         shiftUp ? 'bottom-20' : 'bottom-6'
       } ${
         visible

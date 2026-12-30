@@ -105,7 +105,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
 
   return (
     <div
-      className="no-print fixed inset-0 z-[190] flex items-center justify-center bg-black/78 p-4 backdrop-blur-sm transition-opacity duration-200"
+      className="no-print fixed inset-0 z-[190] flex items-center justify-center bg-black/88 p-4 transition-opacity duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="keyboard-shortcuts-title"

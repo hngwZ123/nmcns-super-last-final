@@ -57,7 +57,7 @@ export function SkillGraphDrawer({
       aria-modal="true"
       aria-label={`Skill graph: ${skill}`}
       onClick={onClose}
-      className="no-print fixed inset-0 z-[155] flex justify-end bg-[#070403]/70 backdrop-blur-[2px]"
+      className="no-print fixed inset-0 z-[155] flex justify-end bg-[#070403]/86"
     >
       <aside
         onClick={(e) => e.stopPropagation()}

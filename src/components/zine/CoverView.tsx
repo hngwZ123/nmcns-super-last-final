@@ -1,20 +1,18 @@
-import { memo, useEffect, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, Keyboard, Moon, Sun } from 'lucide-react';
 import type { AudioControllerState } from '../../hooks/useAmbientSound';
 import { AudioControllerPopover } from '../common/AudioControllerPopover';
 import { getTimeOfDayGreeting, UI_TEXT, type Lang } from '../../i18n/translations';
 import type { ThemeMode, ZineProfile } from '../../types/zine';
-import heroBg from '../../assets/images/obsidian_amber_hero_bg_1798224110557.jpg';
 import { CoverMetallicAccents } from './CoverMetallicAccents';
+import { CoverSignatureBadge } from './CoverSignatureBadge';
 import { EmberMouseTrail } from './EmberMouseTrail';
 import { HeroAtmosphereCanvas } from './HeroAtmosphereCanvas';
 import { MagneticButton } from './MagneticButton';
 import { ScrambleText } from './ScrambleText';
-import { HeroOpticsOverlays } from '../../optics/OpticsBackdropLayers';
-import { SignatureSvg } from './SignatureSvg';
 import { detectSeasonalWhisper } from '../../utils/seasonal';
 import { prefetchFilmReelImages } from '../demo/FilmReelPlates';
-import { HeroScriptBackdropRays, HeroScriptWordmark } from './HeroScriptWordmark';
+import { HeroScriptWordmark } from './HeroScriptWordmark';
 
 const VISITED_KEY = 'portfolio_visited_at';
 
@@ -26,6 +24,7 @@ interface CoverViewProps {
   isSoundEnabled: boolean;
   audioController: AudioControllerState;
   lang: Lang;
+  isEntering?: boolean;
   isExiting: boolean;
   isPaused?: boolean;
   perfTier?: 'full' | 'eco';
@@ -67,95 +66,17 @@ const CoverAmbientStage = memo(function CoverAmbientStage({
 }: CoverAmbientStageProps) {
   return (
     <>
-      {/* Background: Deep smoky obsidian-black illuminated by rich crimson-amber fiery haze */}
-      <div
+      {/* Single merged static backdrop (photo + crimson/amber radial glows + volumetric core + horizon haze + light leak + grain + vignette) */}
+      <img
+        src="/assets/cover-backdrop-merged.webp"
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-8 z-[1] overflow-hidden"
-        style={{
-          isolation: 'isolate',
-          transform: 'translate3d(calc(var(--px, 0) * -11px), calc(var(--py, 0) * -8px), 0)',
-        }}
-      >
-        <img
-          src={heroBg}
-          alt=""
-          decoding="async"
-          fetchPriority="high"
-          className="fire-bg-breathe h-full w-full object-cover object-center opacity-90"
-          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
-        />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_24%_52%,rgba(234,88,12,0.26)_0%,rgba(153,27,27,0.18)_34%,rgba(8,4,3,0.72)_72%,rgba(5,2,2,0.92)_100%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_38%,rgba(245,158,11,0.2)_0%,rgba(185,28,28,0.14)_36%,transparent_66%)]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#060302]/72 via-transparent to-[#060302]/96" />
-      </div>
+        decoding="async"
+        fetchPriority="high"
+        className="pointer-events-none absolute inset-0 z-[1] h-full w-full select-none object-cover object-center"
+      />
 
-      {/* Multi-layered volumetric light cones + zero-blur angled god-rays (#10) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[4] overflow-hidden"
-        style={{
-          isolation: 'isolate',
-          transform: 'translate3d(calc(var(--px, 0) * -5px), calc(var(--py, 0) * -4px), 0)',
-        }}
-      >
-        <div
-          className="volumetric-cone-breathe volumetric-core"
-          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
-        />
-        <div
-          className="volumetric-beam-sway volumetric-cone-left"
-          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
-        />
-        <div
-          className="volumetric-beam-sway-rev volumetric-cone-right"
-          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
-        />
-        <div className="volumetric-horizon-haze" />
-        <div
-          className="pointer-events-none absolute inset-0 transition-opacity duration-300 ease-out"
-          style={{ opacity: liveEffects ? 1 : 0 }}
-        >
-          <div className="god-ray god-ray-1" style={{ animationPlayState: liveEffects ? 'running' : 'paused' }} />
-          <div className="god-ray god-ray-2" style={{ animationPlayState: liveEffects ? 'running' : 'paused' }} />
-          <div className="god-ray god-ray-3" style={{ animationPlayState: liveEffects ? 'running' : 'paused' }} />
-        </div>
-      </div>
-
-      {/* Soft anamorphic lens vignette */}
-      <div aria-hidden="true" className="anamorphic-vignette pointer-events-none absolute inset-0 z-[28]" />
-
-      {/* Background Depth Layer: Rich fiery glowing wisps */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[6] overflow-hidden transition-opacity duration-300 ease-out"
-        style={{
-          isolation: 'isolate',
-          opacity: liveEffects ? 1 : 0,
-        }}
-      >
-        <div
-          className="fire-wisp -left-24 -bottom-10 h-[82%] w-[480px] rounded-full bg-[radial-gradient(ellipse_at_35%_68%,rgba(234,88,12,0.46)_0%,rgba(153,27,27,0.32)_36%,rgba(245,158,11,0.14)_58%,transparent_76%)]"
-          style={{ '--wisp-dur': '9.2s', '--wisp-opacity': 0.85, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
-        />
-        <div
-          className="fire-wisp -right-24 -bottom-10 h-[80%] w-[480px] rounded-full bg-[radial-gradient(ellipse_at_65%_68%,rgba(234,88,12,0.44)_0%,rgba(127,29,29,0.3)_36%,rgba(253,230,138,0.12)_58%,transparent_76%)]"
-          style={{ '--wisp-dur': '10.6s', '--wisp-delay': '1.4s', '--wisp-opacity': 0.8, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
-        />
-        <div
-          className="fire-wisp left-[8%] bottom-[2%] h-[52%] w-[380px] rounded-full bg-[radial-gradient(ellipse_at_50%_70%,rgba(245,158,11,0.3)_0%,rgba(194,65,12,0.22)_42%,transparent_76%)]"
-          style={{ '--wisp-dur': '8.4s', '--wisp-delay': '2.2s', '--wisp-opacity': 0.74, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
-        />
-        <div
-          className="fire-wisp left-[18%] bottom-[8%] h-64 w-[520px] rounded-full bg-[radial-gradient(ellipse_at_50%_75%,rgba(234,88,12,0.36)_0%,rgba(153,27,27,0.22)_46%,transparent_74%)]"
-          style={{ '--wisp-dur': '11.4s', '--wisp-delay': '0.8s', '--wisp-opacity': 0.74, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
-        />
-        <div
-          className="fire-wisp right-[10%] top-[10%] h-60 w-[460px] rounded-full bg-[radial-gradient(ellipse_at_50%_50%,rgba(245,158,11,0.28)_0%,rgba(185,28,28,0.16)_46%,transparent_74%)]"
-          style={{ '--wisp-dur': '12.2s', '--wisp-delay': '2.1s', '--wisp-opacity': 0.68, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
-        />
-      </div>
-
-      {/* 60fps OffscreenCanvas Worker: rising flickering ember sparks + foreground bokeh dust motes */}
+      {/* OffscreenCanvas Worker (DPR = 1, max 30fps): rising flickering ember sparks + bokeh motes */}
       <HeroAtmosphereCanvas
         active={liveEffects}
         perfTier={perfTier}
@@ -165,13 +86,7 @@ const CoverAmbientStage = memo(function CoverAmbientStage({
       {/* 3D forged-steel/oxidized-copper interlocked chains & faceted obsidian/bronze shards */}
       <CoverMetallicAccents effectsEnabled={liveEffects} perfTier={perfTier} />
 
-      {/* Soft diagonal light shafts strictly behind the wordmark */}
-      <HeroScriptBackdropRays active={liveEffects} />
-
-      {/* #03 Ghost Flare Aperture Chain & #48 Thermal Convection Mist Ribbons */}
-      <HeroOpticsOverlays effectsEnabled={liveEffects} perfTier={perfTier} />
-
-      {/* Cover-only Dynamic Ember Mouse Trail (fine pointer only) */}
+      {/* Cover-only Dynamic Ember Mouse Trail (DPR = 1, max 30fps, fine pointer only) */}
       <EmberMouseTrail active={liveEffects && perfTier === 'full'} />
     </>
   );
@@ -198,17 +113,17 @@ const CoverWordmarkStage = memo(function CoverWordmarkStage({
     >
       <h1 className="sr-only">Portfolio</h1>
 
-      {/* Breathing ambient neon halo behind wordmark (#17 convection hearth-light pulse 0.88-1.00) */}
+      {/* Static ambient neon halo behind wordmark (no pulsing animation during reveal or idle) */}
       <div
         aria-hidden="true"
-        className="optics-hearth-pulse pointer-events-none absolute -inset-x-[6%] -inset-y-[10%] rounded-full bg-[radial-gradient(ellipse_58%_52%_at_46%_50%,rgba(251,191,36,0.36)_0%,rgba(234,88,12,0.28)_34%,rgba(153,27,27,0.2)_56%,transparent_78%)]"
-        style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
+        className="pointer-events-none absolute -inset-x-[6%] -inset-y-[10%] rounded-full bg-[radial-gradient(ellipse_58%_52%_at_46%_50%,rgba(251,191,36,0.36)_0%,rgba(234,88,12,0.28)_34%,rgba(153,27,27,0.2)_56%,transparent_78%)]"
+        style={{ opacity: 0.94 }}
       />
 
-      <div className="portfolio-wordmark-shimmer cover-rise relative mx-auto w-full">
+      <div className="portfolio-wordmark-shimmer relative mx-auto w-full">
         <HeroScriptWordmark active={liveEffects} />
 
-        {/* #42 Ground-plane wordmark contact shadow + ambient floor reflection */}
+        {/* #42 Ground-plane wordmark contact shadow + ambient floor reflection (static glow) */}
         <div
           aria-hidden="true"
           className="optics-contact-shadow mx-auto -mt-2 h-6 w-[62%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.62)_0%,rgba(69,10,10,0.22)_45%,transparent_75%)]"
@@ -216,8 +131,8 @@ const CoverWordmarkStage = memo(function CoverWordmarkStage({
         />
         <div
           aria-hidden="true"
-          className="optics-hearth-pulse wordmark-floor-reflection mx-auto -mt-5 h-10 w-[78%] sm:-mt-6 sm:h-14"
-          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
+          className="wordmark-floor-reflection mx-auto -mt-5 h-10 w-[78%] sm:-mt-6 sm:h-14"
+          style={{ opacity: 0.94 }}
         />
 
         {/* Subtitle kept in its exact original upper-right/lower-right position */}
@@ -241,6 +156,7 @@ export const CoverView = memo(function CoverView({
   isSoundEnabled,
   audioController,
   lang,
+  isEntering = false,
   isExiting,
   isPaused = false,
   perfTier = 'full',
@@ -251,12 +167,16 @@ export const CoverView = memo(function CoverView({
   onEnter,
   onSignatureComplete,
 }: CoverViewProps) {
-  const [dofFocus, setDofFocus] = useState<'idle' | 'wordmark' | 'cta'>('idle');
-  // Bottom-left name hover-morph signature state
-  const [sigHovered, setSigHovered] = useState(false);
-  const [sigFocusVisible, setSigFocusVisible] = useState(false);
-  const [sigPlayKey, setSigPlayKey] = useState(0);
-  const sigActive = sigHovered || sigFocusVisible;
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const midLayerRef = useRef<HTMLDivElement | null>(null);
+  const setDofFocusRef = (mode: 'idle' | 'wordmark' | 'cta') => {
+    if (sectionRef.current) {
+      sectionRef.current.dataset.dof = mode;
+    }
+    if (midLayerRef.current) {
+      midLayerRef.current.style.opacity = mode === 'cta' ? '0.86' : '1';
+    }
+  };
   const [isReturning] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -274,6 +194,11 @@ export const CoverView = memo(function CoverView({
     } catch {
       // Ignore storage restrictions
     }
+  }, []);
+
+  // Only start prefetching film-reel thumbnails AFTER the opacity-only cover entrance completes
+  useEffect(() => {
+    if (typeof window === 'undefined' || isEntering) return;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     if (reduced) return;
 
@@ -287,10 +212,10 @@ export const CoverView = memo(function CoverView({
     }
     const timer = window.setTimeout(() => void prefetchFilmReelImages(3), 500);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [isEntering]);
 
   const isDark = themeMode === 'dark';
-  const liveEffects = effectsEnabled && !isExiting && !isPaused;
+  const liveEffects = effectsEnabled && !isExiting && !isPaused && !isEntering;
   const t = UI_TEXT[lang];
   const greeting = isReturning
     ? lang === 'vi'
@@ -300,10 +225,13 @@ export const CoverView = memo(function CoverView({
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Trang bìa portfolio"
-      data-dof={dofFocus}
-      className={`no-print fixed inset-0 z-50 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#060302] text-[#FFF7ED] transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] ${
-        isExiting ? '-translate-y-full' : 'translate-y-0'
+      data-dof="idle"
+      className={`no-print fixed inset-0 z-50 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#060302] text-[#FFF7ED] ${
+        isEntering ? 'cover-opacity-in' : ''
+      } ${
+        isExiting ? '-translate-y-full transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)]' : 'translate-y-0'
       }`}
       style={{
         isolation: 'isolate',
@@ -394,13 +322,14 @@ export const CoverView = memo(function CoverView({
 
       {/* Centerpiece: Cream-gold calligraphic "Portfolio" wordmark (above HeroAtmosphereCanvas z-[22]) */}
       <div
+        ref={midLayerRef}
         data-dof-layer="mid"
         className="dof-layer relative z-[24] flex flex-1 flex-col items-center justify-center px-3 sm:px-8"
-        onMouseEnter={() => setDofFocus('wordmark')}
-        onMouseLeave={() => setDofFocus('idle')}
+        onMouseEnter={() => setDofFocusRef('wordmark')}
+        onMouseLeave={() => setDofFocusRef('idle')}
         style={{
           isolation: 'isolate',
-          opacity: dofFocus === 'cta' ? 0.86 : 1,
+          opacity: 1,
         }}
       >
         <CoverWordmarkStage
@@ -414,10 +343,10 @@ export const CoverView = memo(function CoverView({
       {/* Solid translucent dark glass footer bar (overflow visible so hover signature glow is unclipped) */}
       <footer
         data-dof-layer="near"
-        onMouseEnter={() => setDofFocus('cta')}
-        onMouseLeave={() => setDofFocus('idle')}
-        onFocusCapture={() => setDofFocus('cta')}
-        onBlurCapture={() => setDofFocus('idle')}
+        onMouseEnter={() => setDofFocusRef('cta')}
+        onMouseLeave={() => setDofFocusRef('idle')}
+        onFocusCapture={() => setDofFocusRef('cta')}
+        onBlurCapture={() => setDofFocusRef('idle')}
         className="dof-layer relative z-30 overflow-visible border-t border-[#F59E0B]/22 bg-[#0b0705]/94 px-6 py-5 sm:px-10 sm:py-6"
         style={{ isolation: 'isolate', contain: 'layout', paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
       >
@@ -451,56 +380,11 @@ export const CoverView = memo(function CoverView({
               <p className="text-[11px] font-medium tracking-wider text-[#FFF7ED]/72">
                 {greeting}
               </p>
-              <div
-                tabIndex={0}
-                onMouseEnter={() => {
-                  if (!sigActive) setSigPlayKey((k) => k + 1);
-                  setSigHovered(true);
-                }}
-                onMouseLeave={() => setSigHovered(false)}
-                onFocus={(e) => {
-                  let isFocusVisible = false;
-                  try {
-                    isFocusVisible = e.currentTarget.matches(':focus-visible');
-                  } catch {
-                    isFocusVisible = false;
-                  }
-                  if (isFocusVisible) {
-                    if (!sigActive) setSigPlayKey((k) => k + 1);
-                    setSigFocusVisible(true);
-                  }
-                }}
-                onBlur={() => setSigFocusVisible(false)}
-                className="relative inline-flex cursor-pointer items-center overflow-visible outline-none focus-visible:ring-1 focus-visible:ring-[#F59E0B]/60 focus-visible:ring-offset-4 focus-visible:ring-offset-[#0b0705]"
-              >
-                <span
-                  className={`font-serif-accent text-xl font-bold leading-tight tracking-tight text-[#FFF7ED] transition-[opacity,transform] duration-[260ms] ease-out sm:text-2xl ${
-                    sigActive ? 'translate-y-[-2px] opacity-0' : 'translate-y-0 opacity-100'
-                  }`}
-                >
-                  {profile.fullName}
-                </span>
-                <span
-                  aria-hidden={!sigActive}
-                  className={`pointer-events-none absolute left-[-4px] top-[52%] z-10 flex h-[120%] w-auto max-w-none -translate-y-1/2 items-center overflow-visible transition-opacity duration-[280ms] ease-out ${
-                    sigActive ? 'opacity-100' : 'opacity-0'
-                  }`}
-                >
-                  {sigPlayKey > 0 && (
-                    <SignatureSvg
-                      key={sigPlayKey}
-                      variant="gold"
-                      showReplay={false}
-                      immediate
-                      effectsEnabled={effectsEnabled}
-                      startDelayMs={0}
-                      intensity="hero"
-                      svgClassName="h-[30px] w-auto max-w-none sm:h-[36px]"
-                      onComplete={sigActive ? onSignatureComplete : undefined}
-                    />
-                  )}
-                </span>
-              </div>
+              <CoverSignatureBadge
+                fullName={profile.fullName}
+                effectsEnabled={effectsEnabled}
+                onSignatureComplete={onSignatureComplete}
+              />
               <p className="mt-0.5 whitespace-nowrap font-mono-tabular text-[11px] font-medium tracking-[0.14em] text-[#FBBF24]/92">
                 <ScrambleText text={`MSSV ${profile.studentId} · ULIS-VNU`} />
               </p>
@@ -533,7 +417,7 @@ export const CoverView = memo(function CoverView({
               <button
                 type="button"
                 onClick={onEnter}
-                className="anamorphic-cta cover-btn-sweep group inline-flex min-h-[46px] items-center gap-2.5 whitespace-nowrap rounded-full border border-[#FDE68A]/55 bg-gradient-to-r from-[#991B1B] via-[#C2410C] to-[#D97706] px-6 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#FFF7ED] shadow-[0_0_26px_rgba(234,88,12,0.46)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#FFF7ED] hover:shadow-[0_0_40px_rgba(245,158,11,0.72)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE68A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070403]"
+                className="anamorphic-cta cover-btn-sweep group inline-flex min-h-[46px] items-center gap-2.5 whitespace-nowrap rounded-full border border-[#FDE68A]/55 bg-gradient-to-r from-[#991B1B] via-[#C2410C] to-[#D97706] px-6 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#FFF7ED] shadow-[0_0_26px_rgba(234,88,12,0.46)] transition-[transform,opacity] duration-200 hover:-translate-y-0.5 hover:border-[#FFF7ED] hover:shadow-[0_0_40px_rgba(245,158,11,0.72)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE68A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070403]"
               >
                 <span>{t.cover.enterBtn}</span>
                 <ArrowRight

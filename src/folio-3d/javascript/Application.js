@@ -63,7 +63,7 @@ export default class Application {
         this.renderer.toneMapping = THREE.NoToneMapping
         this.renderer.toneMappingExposure = 1.0
         this.renderer.setClearColor('#f5883c', 1)
-        this.pixelRatio = this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+        this.pixelRatio = 1
         this.renderer.setPixelRatio(this.pixelRatio)
         this.renderer.setSize(this.sizes.viewport.width, this.sizes.viewport.height)
         this.renderer.autoClear = false
@@ -234,7 +234,7 @@ export default class Application {
 
             this.sizes.on('resize', () => {
                 if (composerFailed) return
-                this.pixelRatio = this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+                this.pixelRatio = 1
                 this.renderer.setPixelRatio(this.pixelRatio)
                 this.passes.composer.setPixelRatio(this.pixelRatio)
                 this.passes.composer.setSize(this.sizes.viewport.width, this.sizes.viewport.height)

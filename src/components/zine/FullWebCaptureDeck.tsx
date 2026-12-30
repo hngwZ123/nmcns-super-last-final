@@ -800,8 +800,6 @@ export function FullWebCaptureDeck({
                   style={{
                     padding: '0.85% 1.5% 1.7% 1.5%',
                     boxSizing: 'border-box',
-                    filter:
-                      'drop-shadow(0 0 12px rgba(251,191,36,0.68)) drop-shadow(0 0 32px rgba(234,88,12,0.46)) drop-shadow(0 0 58px rgba(153,27,27,0.32))',
                   }}
                 />
 

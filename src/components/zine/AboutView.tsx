@@ -235,7 +235,7 @@ export function AboutView({
                     referrerPolicy="no-referrer"
                     className="h-full w-full origin-[50%_54%] scale-[1.34] object-cover object-[48%_56%] sepia contrast-110 brightness-110"
                   />
-                  <div className="absolute inset-0 bg-[#F59E0B]/18 mix-blend-color" />
+                  <div className="absolute inset-0 bg-[#F59E0B]/12" />
                 </div>
 
                 {/* Soft inner radial vignette */}

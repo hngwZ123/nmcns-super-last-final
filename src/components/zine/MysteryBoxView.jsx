@@ -251,12 +251,12 @@ export function MysteryBoxView({ lang = 'vi', accentHex = '#F59E0B', onOpenFolio
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = 1;
       width = Math.max(1, Math.floor(rect.width));
       height = Math.max(1, Math.floor(rect.height));
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = width;
+      canvas.height = height;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       if (particlesRef.current.length === 0) {
         seedAmbient(width, height, 14);
       }
@@ -266,6 +266,7 @@ export function MysteryBoxView({ lang = 'vi', accentHex = '#F59E0B', onOpenFolio
     window.addEventListener('resize', resize, { passive: true });
 
     let frame = 0;
+    const MIN_FRAME_MS = 1000 / 30;
     const MAX_BURST_PARTICLES = 140;
     const loop = (now) => {
       if (document.hidden || rafPaused) {
@@ -273,7 +274,11 @@ export function MysteryBoxView({ lang = 'vi', accentHex = '#F59E0B', onOpenFolio
         lastTs = 0;
         return;
       }
-      const dtSec = lastTs === 0 ? 1 / 60 : Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      if (lastTs !== 0 && now - lastTs < MIN_FRAME_MS) {
+        rafRef.current = requestAnimationFrame(loop);
+        return;
+      }
+      const dtSec = lastTs === 0 ? 1 / 30 : Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
       const dtScale = dtSec * 60;
       lastTs = now;
       frame += dtScale;
@@ -490,7 +495,7 @@ export function MysteryBoxView({ lang = 'vi', accentHex = '#F59E0B', onOpenFolio
             <button
               type="button"
               onClick={handleReseal}
-              className="absolute top-4 right-4 z-30 inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#FDE68A]/35 bg-[#0A0504]/80 px-4 py-1.5 text-xs font-medium text-[#FFF7ED]/92 backdrop-blur-sm transition-[border-color,background-color,color] duration-150 hover:border-[#FCD34D]/80 hover:bg-[#1C100D]/95 hover:text-[#FDE68A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] cursor-pointer"
+              className="absolute top-4 right-4 z-30 inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#FDE68A]/35 bg-[#0A0504]/92 px-4 py-1.5 text-xs font-medium text-[#FFF7ED]/92 transition-[border-color,background-color,color] duration-150 hover:border-[#FCD34D]/80 hover:bg-[#1C100D]/95 hover:text-[#FDE68A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{copy.resealBtn}</span>
@@ -675,7 +680,6 @@ export function MysteryBoxView({ lang = 'vi', accentHex = '#F59E0B', onOpenFolio
                   className="mystery-crack-line"
                   style={{
                     '--crack-delay': `${(idx % 5) * 22}ms`,
-                    filter: 'drop-shadow(0 0 6px rgba(252, 211, 77, 0.9))',
                   }}
                 />
               ))}
@@ -692,11 +696,11 @@ export function MysteryBoxView({ lang = 'vi', accentHex = '#F59E0B', onOpenFolio
               isShattering ? 'opacity-0' : 'opacity-100'
             }`}
           >
-            {/* Warm breathing amber halo */}
+            {/* Warm breathing amber halo (radial gradient, zero CSS blur filter) */}
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F59E0B]/18 blur-3xl transition-transform duration-300 sm:h-80 sm:w-80 ${
-                phase === 'cracking' ? 'scale-150 bg-[#FCD34D]/45' : 'mystery-seal-breathe group-hover:scale-125'
+              className={`pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.28)_0%,rgba(245,158,11,0.08)_45%,transparent_72%)] transition-transform duration-300 sm:h-96 sm:w-96 ${
+                phase === 'cracking' ? 'scale-150' : 'mystery-seal-breathe group-hover:scale-125'
               }`}
             />
 
@@ -712,7 +716,7 @@ export function MysteryBoxView({ lang = 'vi', accentHex = '#F59E0B', onOpenFolio
             </div>
 
             {/* Wide-tracked minimal title & quiet unseal hint */}
-            <span className="relative mt-7 font-display text-3xl font-bold tracking-[0.28em] text-[#FFF7ED] drop-shadow-[0_2px_20px_rgba(245,158,11,0.45)] sm:text-5xl">
+            <span className="relative mt-7 font-display text-3xl font-bold tracking-[0.28em] text-[#FFF7ED] sm:text-5xl">
               {copy.sealedTitle}
             </span>
             <span className="relative mt-3 font-mono-tabular text-xs font-medium uppercase tracking-[0.28em] text-[#FDE68A]/78 transition-colors duration-200 group-hover:text-[#FDE68A]">

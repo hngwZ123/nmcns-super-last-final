@@ -1,6 +1,7 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 
 interface EmberParticle {
+  active: boolean;
   x: number;
   y: number;
   vx: number;
@@ -19,7 +20,10 @@ interface EmberMouseTrailProps {
 const MAX_PARTICLES = 40;
 const SPAWN_INTERVAL_MS = 35;
 
+let cachedSparkSprite: HTMLCanvasElement | null = null;
+
 function createSparkSprite(): HTMLCanvasElement {
+  if (cachedSparkSprite) return cachedSparkSprite;
   const sprite = document.createElement('canvas');
   sprite.width = 16;
   sprite.height = 16;
@@ -33,6 +37,7 @@ function createSparkSprite(): HTMLCanvasElement {
     sctx.fillStyle = g;
     sctx.fillRect(0, 0, 16, 16);
   }
+  cachedSparkSprite = sprite;
   return sprite;
 }
 
@@ -45,17 +50,20 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const activeRef = useRef(active);
   const pauseClearRef = useRef<(() => void) | null>(null);
+  const [shouldInit, setShouldInit] = useState(active);
 
   activeRef.current = active;
 
   useEffect(() => {
-    if (!active) {
+    if (active) {
+      setShouldInit(true);
+    } else {
       pauseClearRef.current?.();
     }
   }, [active]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (!shouldInit || typeof window === 'undefined') return;
     const isFinePointer = window.matchMedia?.('(pointer: fine)').matches ?? false;
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     if (!isFinePointer || prefersReduced) return;
@@ -66,7 +74,20 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
     if (!ctx) return;
 
     const sparkSprite = createSparkSprite();
-    const particles: EmberParticle[] = [];
+    const particles: EmberParticle[] = Array.from({ length: MAX_PARTICLES }, () => ({
+      active: false,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      radius: 1.5,
+      age: 0,
+      maxAge: 1,
+      curlPhase: 0,
+      curlFreq: 0.01,
+    }));
+    let writeHead = 0;
+    let activeCount = 0;
     let cancelled = false;
     let lastSpawn = 0;
     let rafId: number | null = null;
@@ -86,37 +107,45 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
       offsetY = rect.top;
       const nextW = Math.max(1, Math.round(rect.width || window.innerWidth));
       const nextH = Math.max(1, Math.round(rect.height || window.innerHeight));
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const nextDpr = 1;
       if (nextW === cssWidth && nextH === cssHeight && nextDpr === currentDpr) {
         return;
       }
       cssWidth = nextW;
       cssHeight = nextH;
       currentDpr = nextDpr;
-      canvas.width = Math.floor(cssWidth * currentDpr);
-      canvas.height = Math.floor(cssHeight * currentDpr);
-      ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
+      canvas.width = nextW;
+      canvas.height = nextH;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
     };
 
+    const MIN_FRAME_MS = 1000 / 30;
     const draw = (now: number) => {
       if (cancelled || !activeRef.current || !inView || document.hidden) {
         rafId = null;
         lastTime = 0;
         return;
       }
-      const dt = lastTime === 0 ? 16 : Math.min(50, Math.max(1, now - lastTime));
+      if (lastTime !== 0 && now - lastTime < MIN_FRAME_MS) {
+        rafId = window.requestAnimationFrame(draw);
+        return;
+      }
+      const dt = lastTime === 0 ? 33 : Math.min(50, Math.max(1, now - lastTime));
       lastTime = now;
       const dtSec = dt / 1000;
 
       ctx.clearRect(0, 0, cssWidth, cssHeight);
 
-      for (let i = particles.length - 1; i >= 0; i -= 1) {
+      let remaining = 0;
+      for (let i = 0; i < MAX_PARTICLES; i += 1) {
         const p = particles[i];
+        if (!p.active) continue;
         p.age += dt;
         if (p.age >= p.maxAge) {
-          particles.splice(i, 1);
+          p.active = false;
           continue;
         }
+        remaining += 1;
 
         const life = 1 - p.age / p.maxAge;
         const curl = Math.sin(p.age * p.curlFreq + p.curlPhase) * 18;
@@ -131,9 +160,10 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
         ctx.globalAlpha = life;
         ctx.drawImage(sparkSprite, p.x - glowR, p.y - glowR, d, d);
       }
+      activeCount = remaining;
       ctx.globalAlpha = 1;
 
-      if (particles.length > 0) {
+      if (activeCount > 0) {
         rafId = window.requestAnimationFrame(draw);
       } else {
         rafId = null;
@@ -154,27 +184,29 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
         rafId = null;
       }
       lastTime = 0;
-      particles.length = 0;
+      for (let i = 0; i < MAX_PARTICLES; i += 1) {
+        particles[i].active = false;
+      }
+      activeCount = 0;
       ctx.clearRect(0, 0, cssWidth, cssHeight);
     };
 
     const spawnSparks = (x: number, y: number) => {
       const count = Math.random() > 0.45 ? 2 : 1;
       for (let i = 0; i < count; i += 1) {
-        if (particles.length >= MAX_PARTICLES) {
-          particles.shift();
-        }
-        particles.push({
-          x: x + (Math.random() - 0.5) * 6,
-          y: y + (Math.random() - 0.5) * 6,
-          vx: (Math.random() - 0.5) * 20,
-          vy: -(34 + Math.random() * 44),
-          radius: 1.5 + Math.random() * 2.0,
-          age: 0,
-          maxAge: 420 + Math.random() * 180,
-          curlPhase: Math.random() * Math.PI * 2,
-          curlFreq: 0.008 + Math.random() * 0.007,
-        });
+        const p = particles[writeHead];
+        writeHead = (writeHead + 1) % MAX_PARTICLES;
+        if (!p.active) activeCount += 1;
+        p.active = true;
+        p.x = x + (Math.random() - 0.5) * 6;
+        p.y = y + (Math.random() - 0.5) * 6;
+        p.vx = (Math.random() - 0.5) * 20;
+        p.vy = -(34 + Math.random() * 44);
+        p.radius = 1.5 + Math.random() * 2.0;
+        p.age = 0;
+        p.maxAge = 420 + Math.random() * 180;
+        p.curlPhase = Math.random() * Math.PI * 2;
+        p.curlFreq = 0.008 + Math.random() * 0.007;
       }
       startLoop();
     };
@@ -227,7 +259,7 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, []);
+  }, [shouldInit]);
 
   return (
     <canvas

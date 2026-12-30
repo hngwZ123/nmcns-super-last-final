@@ -333,7 +333,7 @@ export const SignatureSvg = memo(function SignatureSvg({
           onClick={handleReplay}
           title={replayLabel}
           aria-label={replayLabel}
-          className="no-print inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#F59E0B]/35 bg-transparent text-[#FDE68A]/85 opacity-0 transition-[opacity,border-color,color,box-shadow,transform] duration-200 hover:rotate-[-25deg] hover:border-[#FDE68A] hover:text-[#FFFBEB] hover:shadow-[0_0_12px_rgba(245,158,11,0.45)] focus-visible:opacity-100 group-hover:opacity-100 cursor-pointer"
+          className="no-print inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#F59E0B]/35 bg-transparent text-[#FDE68A]/85 opacity-0 transition-[opacity,transform] duration-200 hover:rotate-[-25deg] hover:border-[#FDE68A] hover:text-[#FFFBEB] hover:shadow-[0_0_12px_rgba(245,158,11,0.45)] focus-visible:opacity-100 group-hover:opacity-100 cursor-pointer"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

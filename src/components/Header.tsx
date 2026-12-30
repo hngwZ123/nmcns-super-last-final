@@ -17,7 +17,7 @@ export function Header({ brandName, onOpenEditor }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-[#FAFAFA]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-[#FAFAFA]">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-8 px-6">
         <a
           href="#top"

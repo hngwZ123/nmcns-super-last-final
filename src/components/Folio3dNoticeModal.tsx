@@ -49,7 +49,7 @@ export const Folio3dNoticeModal: React.FC<Folio3dNoticeModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
-      className="no-print fixed inset-0 z-[215] flex items-center justify-center bg-[#070403]/82 p-4 backdrop-blur-sm sm:p-6"
+      className="no-print fixed inset-0 z-[215] flex items-center justify-center bg-[#070403]/92 p-4 sm:p-6"
     >
       <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#F59E0B]/40 bg-[#140A08] text-[#FFF7ED] shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
         {/* Header */}

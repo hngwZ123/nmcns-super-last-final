@@ -187,7 +187,7 @@ export function ConclusionView({
                 }`}
               />
 
-              <div className="relative z-10 rounded-md border border-[#F59E0B]/45 bg-[#0A0504]/92 px-5 py-3.5 text-center backdrop-blur-sm">
+              <div className="relative z-10 rounded-md border border-[#F59E0B]/45 bg-[#0A0504]/96 px-5 py-3.5 text-center">
                 <p className="font-serif-accent text-2xl font-bold leading-[1.12] tracking-tight text-[#FFF7ED]">
                   {t.plateTitle1}
                   <br />

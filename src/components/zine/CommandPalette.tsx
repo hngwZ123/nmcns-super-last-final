@@ -274,7 +274,7 @@ export function CommandPalette({
       aria-label={lang === 'vi' ? 'Bảng lệnh nhanh' : 'Command Palette'}
       data-testid="command-palette"
       onClick={onClose}
-      className="no-print fixed inset-0 z-[190] flex items-end justify-center bg-[#070403]/78 backdrop-blur-sm sm:items-start sm:pt-[14vh] sm:px-4"
+      className="no-print fixed inset-0 z-[190] flex items-end justify-center bg-[#070403]/90 sm:items-start sm:pt-[14vh] sm:px-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}

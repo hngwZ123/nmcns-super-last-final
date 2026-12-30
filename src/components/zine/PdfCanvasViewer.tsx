@@ -65,7 +65,7 @@ function PdfPageCanvas({
         if (cancelled) return;
 
         const baseViewport = page.getViewport({ scale: 1 });
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = 1;
         const cssWidth = Math.max(240, Math.floor(containerWidth));
         const scale = cssWidth / baseViewport.width;
         const viewport = page.getViewport({ scale: scale * dpr });

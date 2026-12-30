@@ -246,9 +246,11 @@ function AppShell() {
   const effectsEnabled = true;
   const [lang, setLang] = useState<Lang>(loadLang);
   const [showCover, setShowCover] = useState(initialRoute.showCover);
+  const [coverEntering, setCoverEntering] = useState(false);
   const [coverExiting, setCoverExiting] = useState(false);
   const [liveReelActive, setLiveReelActive] = useState(false);
   const [skipNextTabFade, setSkipNextTabFade] = useState(false);
+  const coverEnterTimerRef = useRef<number | null>(null);
   const [detailLightboxOpen, setDetailLightboxOpen] = useState(false);
   const [viewedIds, setViewedIds] = useState<string[]>(() => loadStringList(VIEWED_PROJECTS_KEY));
   const [printMounted, setPrintMounted] = useState(false);
@@ -267,7 +269,18 @@ function AppShell() {
   const online = useOnlineStatus();
 
   // #50 Unified Optics & Motion Physics Governor (single auto-sleeping RAF bus)
-  const { perfTier, fps } = useOpticsEngine(effectsEnabled, liveReelActive || coverExiting);
+  const isTransitioning = liveReelActive || coverExiting || coverEntering;
+  const { perfTier, fps } = useOpticsEngine(effectsEnabled, isTransitioning);
+
+  useEffect(() => {
+    if (isTransitioning) {
+      document.body.dataset.transitioning = '1';
+      return () => {
+        delete document.body.dataset.transitioning;
+      };
+    }
+    delete document.body.dataset.transitioning;
+  }, [isTransitioning]);
 
   // #39 Dynamic tab favicon reflecting active tab visibility
   useDynamicFavicon();
@@ -806,8 +819,22 @@ function AppShell() {
 
 
 
+  useEffect(() => {
+    return () => {
+      if (coverEnterTimerRef.current !== null) {
+        window.clearTimeout(coverEnterTimerRef.current);
+        coverEnterTimerRef.current = null;
+      }
+    };
+  }, []);
+
   const handleEnterFromCover = () => {
     if (coverExiting || liveReelActive) return;
+    if (coverEnterTimerRef.current !== null) {
+      window.clearTimeout(coverEnterTimerRef.current);
+      coverEnterTimerRef.current = null;
+    }
+    setCoverEntering(false);
     const reduced =
       typeof window !== 'undefined' &&
       (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
@@ -824,12 +851,37 @@ function AppShell() {
   };
 
   const handleOpenCover = useCallback(() => {
+    if (coverEnterTimerRef.current !== null) {
+      window.clearTimeout(coverEnterTimerRef.current);
+      coverEnterTimerRef.current = null;
+    }
     setIsDemoRoute(false);
     setIsFilmReelDemoRoute(false);
     setLiveReelActive(false);
     setCoverExiting(false);
+
+    if (showCover) {
+      setCoverEntering(false);
+      return;
+    }
+
+    const reduced =
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+    if (reduced || !effectsEnabled) {
+      setCoverEntering(false);
+      setShowCover(true);
+      return;
+    }
+
+    // Opacity-only entrance (260ms <= 0.3s); heavy canvases & prefetch wait until this completes
+    setCoverEntering(true);
     setShowCover(true);
-  }, []);
+    coverEnterTimerRef.current = window.setTimeout(() => {
+      coverEnterTimerRef.current = null;
+      setCoverEntering(false);
+    }, 260);
+  }, [showCover, effectsEnabled]);
 
   const handleOpenFolio3d = useCallback(() => {
     lastScrollYRef.current = window.scrollY;
@@ -939,7 +991,7 @@ function AppShell() {
           effectsEnabled={effectsEnabled}
           isCover={showCover}
           perfTier={perfTier}
-          paused={liveReelActive || coverExiting}
+          paused={liveReelActive || coverExiting || coverEntering}
         />
         <AperturePreloader />
         {!showCover && !isZenActive && <ScrollProgressBar />}
@@ -951,8 +1003,7 @@ function AppShell() {
             perfTier === 'full' &&
             !folio3dOpen &&
             !folio3dNoticeOpen &&
-            !liveReelActive &&
-            !coverExiting
+            !isTransitioning
           }
           themeMode={themeMode}
         />
@@ -963,8 +1014,7 @@ function AppShell() {
             perfTier === 'full' &&
             !folio3dOpen &&
             !folio3dNoticeOpen &&
-            !liveReelActive &&
-            !coverExiting
+            !isTransitioning
           }
           lang={lang}
         />
@@ -979,6 +1029,7 @@ function AppShell() {
               isSoundEnabled={isSoundEnabled}
               audioController={audioController}
               lang={lang}
+              isEntering={coverEntering}
               isExiting={coverExiting}
               isPaused={liveReelActive}
               perfTier={perfTier}

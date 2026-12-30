@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { buildSpriteAtlas, EmberSoAEngine } from '../../utils/emberEngine';
 
 interface HeroAtmosphereCanvasProps {
@@ -36,9 +36,14 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
   const perfTierRef = useRef(perfTier);
   const inViewRef = useRef(true);
   const syncFallbackRef = useRef<(() => void) | null>(null);
+  const [shouldInit, setShouldInit] = useState(active);
 
   activeRef.current = active;
   perfTierRef.current = perfTier;
+
+  useEffect(() => {
+    if (active) setShouldInit(true);
+  }, [active]);
 
   // Send lightweight pause/resume & perfTier updates without tearing down worker/canvas
   useEffect(() => {
@@ -59,7 +64,7 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
         type: 'resize',
         width: Math.max(1, window.innerWidth),
         height: Math.max(1, window.innerHeight),
-        dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+        dpr: 1,
         perfTier,
       });
     }
@@ -67,7 +72,7 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
   }, [perfTier]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (!shouldInit || typeof window === 'undefined') return;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     if (reduced) return;
 
@@ -84,7 +89,7 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
     const getMetrics = () => ({
       width: Math.max(1, window.innerWidth),
       height: Math.max(1, window.innerHeight),
-      dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+      dpr: 1,
     });
 
     if (supportsOffscreen) {
@@ -235,13 +240,18 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
       });
     };
 
+    const MIN_FRAME_MS = 1000 / 30;
     const render = (now: number) => {
       if (cancelled || document.hidden || !inViewRef.current || !activeRef.current) {
         rafId = null;
         lastTime = 0;
         return;
       }
-      const dtSec = lastTime === 0 ? 1 / 60 : Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      if (lastTime !== 0 && now - lastTime < MIN_FRAME_MS) {
+        rafId = window.requestAnimationFrame(render);
+        return;
+      }
+      const dtSec = lastTime === 0 ? 1 / 30 : Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
       engine.step(dtSec);
       engine.render(ctx);
@@ -301,7 +311,7 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
       document.removeEventListener('visibilitychange', syncLoop);
       engine.dispose();
     };
-  }, [seasonalTint]);
+  }, [seasonalTint, shouldInit]);
 
   return (
     <canvas

@@ -33,160 +33,26 @@ const GLOW_POS_STYLE = {
   height: `${((GLOW_CANVAS_H / GLOW_DRAW_H) * 100).toFixed(4)}%`,
 } as const;
 
-let cachedNeonPromise: Promise<WordmarkNeonTextures | null> | null = null;
-let cachedNeonTextures: WordmarkNeonTextures | null = null;
+const WORDMARK_GLOW_AURA_SRC = '/assets/portfolio-wordmark-glow-aura.webp';
+const WORDMARK_GLOW_CORE_SRC = '/assets/portfolio-wordmark-glow-core.webp';
 
-function buildDilatedSilhouette(
-  img: HTMLImageElement,
-  color: string,
-  dilatePx: number,
-): HTMLCanvasElement | null {
-  const c = document.createElement('canvas');
-  c.width = GLOW_CANVAS_W;
-  c.height = GLOW_CANVAS_H;
-  const ctx = c.getContext('2d');
-  if (!ctx) return null;
+const STATIC_NEON_TEXTURES: WordmarkNeonTextures = {
+  coreUrl: WORDMARK_GLOW_CORE_SRC,
+  auraUrl: WORDMARK_GLOW_AURA_SRC,
+};
 
-  ctx.drawImage(img, GLOW_PAD_X, GLOW_PAD_Y, GLOW_DRAW_W, GLOW_DRAW_H);
-  if (dilatePx > 0) {
-    // Expand delicate cursive hairlines slightly so neon tube blur keeps rich peak brightness
-    const steps = 8;
-    for (let i = 0; i < steps; i += 1) {
-      const ang = (i * Math.PI * 2) / steps;
-      ctx.drawImage(
-        img,
-        GLOW_PAD_X + Math.cos(ang) * dilatePx,
-        GLOW_PAD_Y + Math.sin(ang) * dilatePx,
-        GLOW_DRAW_W,
-        GLOW_DRAW_H,
-      );
-    }
-  }
-  ctx.globalCompositeOperation = 'source-in';
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, GLOW_CANVAS_W, GLOW_CANVAS_H);
-  ctx.globalCompositeOperation = 'source-over';
-  return c;
-}
-
-function drawBlurredPass(
-  target: CanvasRenderingContext2D,
-  silhouette: HTMLCanvasElement,
-  blurPx: number,
-  alpha: number,
-  passes = 1,
-) {
-  target.save();
-  const ctxWithFilter = target as CanvasRenderingContext2D & { filter?: string };
-  if (typeof ctxWithFilter.filter === 'string') {
-    ctxWithFilter.filter = `blur(${blurPx}px)`;
-    target.globalAlpha = alpha;
-    for (let i = 0; i < passes; i += 1) {
-      target.drawImage(silhouette, 0, 0);
-    }
-  } else {
-    // Fallback when Canvas2D filter is unavailable
-    for (let r = blurPx * 0.65; r > 0; r -= Math.max(2.5, blurPx * 0.28)) {
-      for (let a = 0; a < 8; a += 1) {
-        const ang = (a * Math.PI) / 4;
-        target.globalAlpha = alpha * 0.22;
-        target.drawImage(silhouette, Math.cos(ang) * r, Math.sin(ang) * r);
-      }
-    }
-  }
-  target.restore();
-}
-
+/**
+ * Returns static pre-rendered transparent WebP glow URLs (zero runtime Canvas2D blur).
+ */
 export function getPrebakedWordmarkGlowUrl(): Promise<WordmarkNeonTextures | null> {
-  if (cachedNeonTextures) return Promise.resolve(cachedNeonTextures);
-  if (cachedNeonPromise) return cachedNeonPromise;
-  if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return Promise.resolve(null);
-  }
-
-  cachedNeonPromise = new Promise((resolve) => {
-    const img = new Image();
-    img.decoding = 'async';
-    img.onload = () => {
-      try {
-        // 1) Wide crimson-amber outer neon halation (breathing slowly via opacity only)
-        const auraCanvas = document.createElement('canvas');
-        auraCanvas.width = GLOW_CANVAS_W;
-        auraCanvas.height = GLOW_CANVAS_H;
-        const actx = auraCanvas.getContext('2d');
-
-        // 2) Tight incandescent gold-amber neon gas tube directly hugging the crisp letters
-        const coreCanvas = document.createElement('canvas');
-        coreCanvas.width = GLOW_CANVAS_W;
-        coreCanvas.height = GLOW_CANVAS_H;
-        const cctx = coreCanvas.getContext('2d');
-
-        if (!actx || !cctx) {
-          cachedNeonPromise = null;
-          resolve(null);
-          return;
-        }
-
-        const redSil = buildDilatedSilhouette(img, '#DC2626', 3.4);
-        const deepOrangeSil = buildDilatedSilhouette(img, '#EA580C', 2.8);
-        const amberSil = buildDilatedSilhouette(img, '#F59E0B', 2.2);
-        const goldSil = buildDilatedSilhouette(img, '#FBBF24', 1.5);
-        const creamSil = buildDilatedSilhouette(img, '#FDE68A', 0.9);
-        const whiteSil = buildDilatedSilhouette(img, '#FFFBEB', 0.4);
-
-        if (redSil) drawBlurredPass(actx, redSil, 40, 0.52, 2);
-        if (deepOrangeSil) drawBlurredPass(actx, deepOrangeSil, 24, 0.48, 2);
-        if (amberSil) drawBlurredPass(actx, amberSil, 14, 0.38, 2);
-
-        if (deepOrangeSil) drawBlurredPass(cctx, deepOrangeSil, 18, 0.42, 2);
-        if (amberSil) drawBlurredPass(cctx, amberSil, 10, 0.54, 2);
-        if (goldSil) drawBlurredPass(cctx, goldSil, 5.2, 0.62, 2);
-        if (creamSil) drawBlurredPass(cctx, creamSil, 2.8, 0.58, 1);
-        if (whiteSil) drawBlurredPass(cctx, whiteSil, 1.4, 0.42, 1);
-
-        cachedNeonTextures = {
-          coreUrl: coreCanvas.toDataURL('image/png'),
-          auraUrl: auraCanvas.toDataURL('image/png'),
-        };
-        resolve(cachedNeonTextures);
-      } catch {
-        cachedNeonPromise = null;
-        resolve(null);
-      }
-    };
-    img.onerror = () => {
-      cachedNeonPromise = null;
-      resolve(null);
-    };
-    img.src = WORDMARK_SRC;
-  });
-
-  return cachedNeonPromise;
-}
-
-// Warm up neon textures immediately in the browser so first paint glows without delay
-if (typeof window !== 'undefined') {
-  void getPrebakedWordmarkGlowUrl();
+  return Promise.resolve(STATIC_NEON_TEXTURES);
 }
 
 /**
- * Shared hook to read the one-time cached dual neon silhouette PNG textures.
+ * Shared hook returning the static pre-rendered transparent WebP neon glow textures.
  */
 export function usePrebakedWordmarkGlow(): WordmarkNeonTextures | null {
-  const [textures, setTextures] = useState<WordmarkNeonTextures | null>(cachedNeonTextures);
-
-  useEffect(() => {
-    if (textures) return;
-    let alive = true;
-    void getPrebakedWordmarkGlowUrl().then((res) => {
-      if (alive && res) setTextures(res);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [textures]);
-
-  return textures;
+  return STATIC_NEON_TEXTURES;
 }
 
 /**
@@ -223,7 +89,7 @@ export function HeroScriptFxStyles() {
         animation: hswSpecularSweep 4.6s cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
       }
       .hsw-aura-breath {
-        animation: hswAuraBreath 3.8s ease-in-out infinite;
+        opacity: 0.82;
       }
       .hsw-star-a {
         transform-box: fill-box;
@@ -363,13 +229,16 @@ function DiamondGlint({
  * Pre-renders 3 small radial-gradient spark sprites once so the rAF loop uses only
  * ultra-fast drawImage() calls (zero per-frame createRadialGradient / shadowBlur).
  */
+let cachedSparkSprites: HTMLCanvasElement[] | null = null;
+
 function buildSparkSprites(): HTMLCanvasElement[] {
+  if (cachedSparkSprites) return cachedSparkSprites;
   const stops: Array<[string, string, string]> = [
     ['rgba(255, 248, 220, 0.95)', 'rgba(253, 230, 138, 0.42)', 'rgba(253, 230, 138, 0)'],
     ['rgba(253, 230, 138, 0.95)', 'rgba(251, 191, 36, 0.42)', 'rgba(251, 191, 36, 0)'],
     ['rgba(251, 191, 36, 0.9)', 'rgba(234, 88, 12, 0.38)', 'rgba(234, 88, 12, 0)'],
   ];
-  return stops.map(([c0, c1, c2]) => {
+  cachedSparkSprites = stops.map(([c0, c1, c2]) => {
     const c = document.createElement('canvas');
     c.width = 24;
     c.height = 24;
@@ -384,24 +253,28 @@ function buildSparkSprites(): HTMLCanvasElement[] {
     }
     return c;
   });
+  return cachedSparkSprites;
 }
 
 /**
  * Ambient micro-particle ember dust & golden sparks drifting gently upward around the wordmark.
- * Uses pre-rendered sprites, dt clamping <= 0.05s, DPR cap <= 2, and IntersectionObserver pause.
+ * Uses cached module-scope sprites, dt clamping <= 0.05s, DPR cap <= 1.5, and IntersectionObserver pause.
  */
 function HeroScriptSparksCanvas({ active }: { active: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const activeRef = useRef(active);
   const syncRef = useRef<(() => void) | null>(null);
+  const [shouldInit, setShouldInit] = useState(active);
 
   activeRef.current = active;
 
   useEffect(() => {
+    if (active) setShouldInit(true);
     syncRef.current?.();
   }, [active]);
 
   useEffect(() => {
+    if (!shouldInit) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -421,14 +294,14 @@ function HeroScriptSparksCanvas({ active }: { active: boolean }) {
       const rect = canvas.getBoundingClientRect();
       const nextW = Math.max(300, Math.round(rect.width || 1200));
       const nextH = Math.max(120, Math.round(rect.height || 470));
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const nextDpr = 1;
       if (nextW === cssW && nextH === cssH && nextDpr === dpr) return;
       cssW = nextW;
       cssH = nextH;
       dpr = nextDpr;
-      canvas.width = Math.floor(cssW * dpr);
-      canvas.height = Math.floor(cssH * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = nextW;
+      canvas.height = nextH;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
     };
     resize();
 
@@ -448,6 +321,7 @@ function HeroScriptSparksCanvas({ active }: { active: boolean }) {
       };
     });
 
+    const MIN_FRAME_MS = 1000 / 30;
     let rafId: number | null = null;
     let lastTs = 0;
     let elapsed = 0;
@@ -459,7 +333,11 @@ function HeroScriptSparksCanvas({ active }: { active: boolean }) {
         lastTs = 0;
         return;
       }
-      const dt = lastTs === 0 ? 1 / 60 : Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      if (lastTs !== 0 && now - lastTs < MIN_FRAME_MS) {
+        rafId = window.requestAnimationFrame(render);
+        return;
+      }
+      const dt = lastTs === 0 ? 1 / 30 : Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
       lastTs = now;
       elapsed += dt;
 
@@ -527,7 +405,7 @@ function HeroScriptSparksCanvas({ active }: { active: boolean }) {
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', syncLoop);
     };
-  }, []);
+  }, [shouldInit]);
 
   return (
     <canvas
@@ -566,11 +444,11 @@ export const HeroScriptWordmarkLayers = memo(function HeroScriptWordmarkLayers({
       className="relative mx-auto w-full aspect-[1256/494]"
       style={{ isolation: 'isolate' }}
     >
-      {/* OUTER CRIMSON-AMBER NEON HALATION — breathes gently via opacity ONLY */}
+      {/* OUTER CRIMSON-AMBER NEON HALATION — static glow for zero reveal jank */}
       <div
         aria-hidden="true"
         className="hsw-aura-breath pointer-events-none absolute inset-0"
-        style={{ isolation: 'isolate', animationPlayState: playState }}
+        style={{ isolation: 'isolate', opacity: 0.82 }}
       >
         {neonTextures ? (
           <img

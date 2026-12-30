@@ -22,9 +22,11 @@ let lastTime = 0;
 let paused = false;
 let disposed = false;
 
-const applyCanvasTransform = (width: number, height: number, dpr: number) => {
+const MIN_FRAME_MS = 1000 / 30;
+
+const applyCanvasTransform = (width: number, height: number, _dpr: number) => {
   if (!canvas || !ctx) return;
-  const safeDpr = Math.min(Math.max(1, dpr), 1.5);
+  const safeDpr = 1;
   canvas.width = Math.max(1, Math.floor(width * safeDpr));
   canvas.height = Math.max(1, Math.floor(height * safeDpr));
   ctx.setTransform(safeDpr, 0, 0, safeDpr, 0, 0);
@@ -42,7 +44,11 @@ const loop = (now: number) => {
     rafId = null;
     return;
   }
-  const dtSec = lastTime === 0 ? 1 / 60 : (now - lastTime) / 1000;
+  if (lastTime !== 0 && now - lastTime < MIN_FRAME_MS) {
+    rafId = self.requestAnimationFrame(loop);
+    return;
+  }
+  const dtSec = lastTime === 0 ? 1 / 30 : (now - lastTime) / 1000;
   lastTime = now;
   engine.step(dtSec);
   engine.render(ctx);
@@ -77,7 +83,7 @@ self.onmessage = async (event: MessageEvent<WorkerMessage>) => {
       seasonalTint: msg.seasonalTint,
     });
     if (typeof OffscreenCanvas !== 'undefined') {
-      engine.setMistBuffer(new OffscreenCanvas(Math.max(1, Math.floor(msg.width * 0.75)), Math.max(1, Math.floor(msg.height * 0.75))));
+      engine.setMistBuffer(new OffscreenCanvas(Math.max(1, Math.floor(msg.width * 0.5)), Math.max(1, Math.floor(msg.height * 0.5))));
     }
     const atlas = await buildSpriteAtlas(msg.seasonalTint);
     if (disposed || !engine) {

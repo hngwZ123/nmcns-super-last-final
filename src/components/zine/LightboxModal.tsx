@@ -198,7 +198,7 @@ export function LightboxModal({
       onTouchCancel={handleTouchEnd}
       data-testid="lightbox-modal"
       data-backdrop={backdrop}
-      className="no-print lightbox-backdrop fixed inset-0 z-[110] flex flex-col items-center justify-center backdrop-blur-sm transition-colors duration-200"
+      className="no-print lightbox-backdrop fixed inset-0 z-[110] flex flex-col items-center justify-center transition-colors duration-200"
       style={{
         backgroundColor: BACKDROP_STYLES[backdrop].bg,
         paddingTop: 'max(1rem, env(safe-area-inset-top))',

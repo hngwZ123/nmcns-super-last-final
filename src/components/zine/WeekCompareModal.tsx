@@ -78,7 +78,7 @@ export function WeekCompareModal({
       aria-modal="true"
       aria-label={lang === 'vi' ? 'So sánh 2 tuần' : 'Compare two weeks'}
       onClick={onClose}
-      className="no-print fixed inset-0 z-[150] flex items-center justify-center bg-[#070403]/88 p-4 backdrop-blur-sm sm:p-6"
+      className="no-print fixed inset-0 z-[150] flex items-center justify-center bg-[#070403]/92 p-4 sm:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}

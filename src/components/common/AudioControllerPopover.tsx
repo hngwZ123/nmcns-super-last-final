@@ -111,14 +111,12 @@ export const AudioControllerPopover = memo(function AudioControllerPopover({
       ? 'Bật âm'
       : 'Unmute';
   const missingFileLabel = lang === 'vi' ? 'Chưa có file' : 'Missing file';
-  const sliderFillStyle = { width: `${displayPercent}%` };
+  const sliderFillStyle = { transform: `scaleX(${displayPercent / 100})` };
   const popoverStyle = {
     top: `${coords.top}px`,
     left: `${coords.left}px`,
     width: `${coords.width}px`,
-    backgroundColor: 'rgba(16, 11, 8, 0.88)',
-    backdropFilter: 'blur(8px)',
-    WebkitBackdropFilter: 'blur(8px)',
+    backgroundColor: 'rgba(16, 11, 8, 0.96)',
   };
 
   return (
@@ -235,7 +233,7 @@ export const AudioControllerPopover = memo(function AudioControllerPopover({
               <div className="relative flex h-7 flex-1 items-center">
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#3A291C]">
                   <div
-                    className="h-full rounded-full bg-[#D8AA46] transition-[width] duration-75"
+                    className="h-full w-full origin-left rounded-full bg-[#D8AA46] transition-transform duration-75"
                     style={sliderFillStyle}
                   />
                 </div>
