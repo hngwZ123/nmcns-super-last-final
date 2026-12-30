@@ -49,13 +49,6 @@ function SilkyWhiteGlint({
   delaySec,
   active,
 }: SilkyWhiteGlintProps) {
-  const animStyle = active
-    ? {
-        animationDuration: `${durationSec}s`,
-        animationDelay: `${delaySec}s`,
-      }
-    : undefined;
-
   return (
     <g
       fill="none"
@@ -66,28 +59,34 @@ function SilkyWhiteGlint({
       {/* Delicate resting warm-ivory hairline (always softly visible at rest) */}
       <path d={d} stroke="#FDE68A" strokeWidth={baseWidth} strokeOpacity={baseOpacity} />
 
-      {active && (
-        <>
-          {/* Single subtle tight white sheen underneath */}
-          <path
-            d={d}
-            pathLength={100}
-            stroke="rgba(255, 255, 255, 0.35)"
-            strokeWidth={coreWidth + 1.8}
-            className="wm-white-glint"
-            style={animStyle}
-          />
-          {/* Crisp pure white-to-ivory core streak */}
-          <path
-            d={d}
-            pathLength={100}
-            stroke="url(#sweepWhiteCoreGrad)"
-            strokeWidth={coreWidth}
-            className="wm-white-glint"
-            style={animStyle}
-          />
-        </>
-      )}
+      {/* Single subtle tight white sheen underneath */}
+      <path
+        d={d}
+        pathLength={100}
+        stroke="rgba(255, 255, 255, 0.35)"
+        strokeWidth={coreWidth + 1.8}
+        className="wm-white-glint"
+        style={{
+          opacity: active ? undefined : 0,
+          animationDuration: `${durationSec}s`,
+          animationDelay: `${delaySec}s`,
+          animationPlayState: active ? 'running' : 'paused',
+        }}
+      />
+      {/* Crisp pure white-to-ivory core streak */}
+      <path
+        d={d}
+        pathLength={100}
+        stroke="url(#sweepWhiteCoreGrad)"
+        strokeWidth={coreWidth}
+        className="wm-white-glint"
+        style={{
+          opacity: active ? undefined : 0,
+          animationDuration: `${durationSec}s`,
+          animationDelay: `${delaySec}s`,
+          animationPlayState: active ? 'running' : 'paused',
+        }}
+      />
     </g>
   );
 }

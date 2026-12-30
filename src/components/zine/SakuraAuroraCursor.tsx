@@ -165,13 +165,13 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
     let cancelled = false;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const resize = () => {
       if (cancelled || !canvas || !ctx) return;
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -278,7 +278,7 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
     const spawnParticles = (x: number, y: number, count: number, boost = false) => {
       if (reducedMotion || !ctx || document.hidden || !activeRef.current) return;
       for (let i = 0; i < count; i += 1) {
-        if (particles.length >= 48) particles.shift();
+        if (particles.length >= 36) particles.shift();
         const kind: Particle['kind'] = Math.random() < 0.55 ? 'star' : 'dot';
         const angle = Math.random() * Math.PI * 2;
         const speed = boost ? 0.5 + Math.random() * 1.1 : 0.16 + Math.random() * 0.5;
@@ -351,11 +351,22 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
       if (cursorWrapRef.current) cursorWrapRef.current.style.opacity = '0';
     };
 
+    const handleVisibility = () => {
+      if (document.hidden && rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+        lastFrame = 0;
+      } else if (!document.hidden && particles.length > 0) {
+        startLoop();
+      }
+    };
+
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('pointermove', handleMove, { passive: true });
     window.addEventListener('pointerdown', handleDown, { passive: true });
     window.addEventListener('pointerup', handleUp, { passive: true });
     document.documentElement.addEventListener('mouseleave', handleLeave);
+    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
       cancelled = true;
@@ -366,6 +377,7 @@ export const SakuraAuroraCursor = memo(function SakuraAuroraCursor({
       window.removeEventListener('pointerdown', handleDown);
       window.removeEventListener('pointerup', handleUp);
       document.documentElement.removeEventListener('mouseleave', handleLeave);
+      document.removeEventListener('visibilitychange', handleVisibility);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [finePointer]);

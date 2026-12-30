@@ -75,7 +75,7 @@ export const EditorialCursorRing = memo(function EditorialCursorRing({
     let shown = false;
 
     const tick = () => {
-      if (!enabledRef.current) {
+      if (!enabledRef.current || document.hidden) {
         rafId = null;
         return;
       }
@@ -93,6 +93,7 @@ export const EditorialCursorRing = memo(function EditorialCursorRing({
 
     pauseRef.current = () => {
       shown = false;
+      lastTarget = null;
       if (ringRef.current) ringRef.current.style.opacity = '0';
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
@@ -101,7 +102,7 @@ export const EditorialCursorRing = memo(function EditorialCursorRing({
     };
 
     const onMove = (e: PointerEvent) => {
-      if (!enabledRef.current) return;
+      if (!enabledRef.current || document.hidden) return;
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
       tx = e.clientX;
       ty = e.clientY;
@@ -126,16 +127,29 @@ export const EditorialCursorRing = memo(function EditorialCursorRing({
 
     const onLeave = () => {
       shown = false;
+      lastTarget = null;
       if (ringRef.current) ringRef.current.style.opacity = '0';
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        pauseRef.current?.();
+      }
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     document.documentElement.addEventListener('mouseleave', onLeave);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       pauseRef.current = null;
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', onMove);
       document.documentElement.removeEventListener('mouseleave', onLeave);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [eligible]);
 

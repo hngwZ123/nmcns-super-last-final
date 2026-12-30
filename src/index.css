@@ -1476,9 +1476,7 @@
    #03 DoF, #06 Iris Wipe, #08 Kelvin, #09 Scroll Skew, #10 God-Rays
    ===================================================================== */
 .dof-layer {
-  transition:
-    opacity 280ms ease,
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 280ms ease;
 }
 
 .god-ray {

@@ -226,10 +226,32 @@ export function MysteryBoxView({ lang = 'vi', accentHex = '#F59E0B', onOpenFolio
 
     let width = 0;
     let height = 0;
+    let rafPaused = false;
+    let lastTs = 0;
+    const spriteCache = new Map();
+
+    const getGlowSprite = (color) => {
+      let sp = spriteCache.get(color);
+      if (sp) return sp;
+      sp = document.createElement('canvas');
+      sp.width = 24;
+      sp.height = 24;
+      const sctx = sp.getContext('2d');
+      if (sctx) {
+        const g = sctx.createRadialGradient(12, 12, 0, 12, 12, 12);
+        g.addColorStop(0, color);
+        g.addColorStop(0.35, color);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        sctx.fillStyle = g;
+        sctx.fillRect(0, 0, 24, 24);
+      }
+      spriteCache.set(color, sp);
+      return sp;
+    };
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(1, Math.floor(rect.width));
       height = Math.max(1, Math.floor(rect.height));
       canvas.width = Math.floor(width * dpr);
@@ -241,19 +263,32 @@ export function MysteryBoxView({ lang = 'vi', accentHex = '#F59E0B', onOpenFolio
     };
 
     resize();
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', resize, { passive: true });
 
     let frame = 0;
-    const loop = () => {
-      frame += 1;
+    const MAX_BURST_PARTICLES = 140;
+    const loop = (now) => {
+      if (document.hidden || rafPaused) {
+        rafRef.current = null;
+        lastTs = 0;
+        return;
+      }
+      const dtSec = lastTs === 0 ? 1 / 60 : Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      const dtScale = dtSec * 60;
+      lastTs = now;
+      frame += dtScale;
       ctx.clearRect(0, 0, width, height);
+
+      if (particlesRef.current.length > MAX_BURST_PARTICLES) {
+        particlesRef.current.splice(0, particlesRef.current.length - MAX_BURST_PARTICLES);
+      }
 
       const next = [];
       for (let i = 0; i < particlesRef.current.length; i++) {
         const p = particlesRef.current[i];
         if (p.ambient) {
-          p.x += p.vx;
-          p.y += p.vy;
+          p.x += p.vx * dtScale;
+          p.y += p.vy * dtScale;
           if (p.y < -16) {
             p.y = height + 12;
             p.x = Math.random() * width;
@@ -267,22 +302,21 @@ export function MysteryBoxView({ lang = 'vi', accentHex = '#F59E0B', onOpenFolio
           if (p.star) {
             drawFourPointStar(ctx, p.x, p.y, p.r * (0.75 + 0.35 * pulse), p.color, alpha);
           } else {
-            ctx.save();
             ctx.globalAlpha = alpha;
-            ctx.fillStyle = p.color;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+            const sprite = getGlowSprite(p.color);
+            const size = p.r * 2.4;
+            ctx.drawImage(sprite, p.x - size / 2, p.y - size / 2, size, size);
+            ctx.globalAlpha = 1;
           }
           next.push(p);
         } else {
           // Explosive gold dust physics: air drag + gentle upward ember float
-          p.vx *= 0.965;
-          p.vy = p.vy * 0.965 - 0.045;
-          p.x += p.vx;
-          p.y += p.vy;
-          p.life -= p.decay;
+          const drag = Math.pow(0.965, dtScale);
+          p.vx *= drag;
+          p.vy = p.vy * drag - 0.045 * dtScale;
+          p.x += p.vx * dtScale;
+          p.y += p.vy * dtScale;
+          p.life -= p.decay * dtScale;
 
           if (p.life > 0.02) {
             const blink = 0.55 + 0.45 * Math.sin(frame * p.twinkleSpeed + p.twinkleOffset);
@@ -290,15 +324,11 @@ export function MysteryBoxView({ lang = 'vi', accentHex = '#F59E0B', onOpenFolio
             if (p.star) {
               drawFourPointStar(ctx, p.x, p.y, p.r * (0.65 + 0.45 * p.life), p.color, alpha);
             } else {
-              ctx.save();
+              const sprite = getGlowSprite(p.color);
+              const size = p.r * (0.6 + 0.4 * p.life) * 4.2;
               ctx.globalAlpha = alpha;
-              ctx.fillStyle = p.color;
-              ctx.shadowColor = p.color;
-              ctx.shadowBlur = 10;
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, p.r * (0.6 + 0.4 * p.life), 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
+              ctx.drawImage(sprite, p.x - size / 2, p.y - size / 2, size, size);
+              ctx.globalAlpha = 1;
             }
             next.push(p);
           }
@@ -308,11 +338,26 @@ export function MysteryBoxView({ lang = 'vi', accentHex = '#F59E0B', onOpenFolio
       rafRef.current = window.requestAnimationFrame(loop);
     };
 
+    const onVisibility = () => {
+      if (document.hidden && rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+        lastTs = 0;
+      } else if (!document.hidden && !rafRef.current && !rafPaused) {
+        lastTs = performance.now();
+        rafRef.current = window.requestAnimationFrame(loop);
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibility);
     rafRef.current = window.requestAnimationFrame(loop);
 
     return () => {
+      rafPaused = true;
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibility);
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      spriteCache.clear();
       clearTimers();
     };
   }, [clearTimers, prefersReducedMotion, seedAmbient]);

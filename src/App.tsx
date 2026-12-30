@@ -670,9 +670,21 @@ function AppShell() {
     });
   }, [activePage, selectedProjectId]);
 
-  const handleToggleLang = () => {
+  const handleToggleLang = useCallback(() => {
     setLang((prev) => (prev === 'vi' ? 'en' : 'vi'));
-  };
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    setThemeMode((prev) => toggleThemeMode(prev));
+  }, []);
+
+  const handleToggleCursor = useCallback(() => {
+    setCursorEnabled((prev) => !prev);
+  }, []);
+
+  const handleOpenShortcuts = useCallback(() => {
+    setShortcutsOpen(true);
+  }, []);
 
   const handlePrintPortfolio = async (edition: PrintEdition = 'capture') => {
     if (printPreparing) return;
@@ -967,10 +979,10 @@ function AppShell() {
               isExiting={coverExiting}
               isPaused={liveReelActive}
               perfTier={perfTier}
-              onToggleTheme={() => setThemeMode((prev) => toggleThemeMode(prev))}
-              onToggleCursor={() => setCursorEnabled((prev) => !prev)}
+              onToggleTheme={handleToggleTheme}
+              onToggleCursor={handleToggleCursor}
               onToggleLang={handleToggleLang}
-              onOpenShortcuts={() => setShortcutsOpen(true)}
+              onOpenShortcuts={handleOpenShortcuts}
               onEnter={handleEnterFromCover}
               onSignatureComplete={playSignatureChime}
             />

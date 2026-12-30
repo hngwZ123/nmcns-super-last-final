@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Minus, Music, Plus, Volume2, VolumeX } from 'lucide-react';
 import type { AudioControllerState } from '../../hooks/useAmbientSound';
@@ -21,7 +21,7 @@ const POPOVER_MAX_WIDTH = 276;
  * espresso-and-gold audio controller popover via a portal so it is never clipped
  * by header backdrop-blur or hero layout containment on mobile or desktop.
  */
-export function AudioControllerPopover({
+export const AudioControllerPopover = memo(function AudioControllerPopover({
   controller,
   lang,
   buttonClassName,
@@ -116,6 +116,9 @@ export function AudioControllerPopover({
     top: `${coords.top}px`,
     left: `${coords.left}px`,
     width: `${coords.width}px`,
+    backgroundColor: 'rgba(16, 11, 8, 0.88)',
+    backdropFilter: 'blur(8px)',
+    WebkitBackdropFilter: 'blur(8px)',
   };
 
   return (
@@ -151,7 +154,7 @@ export function AudioControllerPopover({
             aria-label={titleText}
             data-sound-control="true"
             style={popoverStyle}
-            className="fixed z-[160] rounded-xl border border-[#A67C2E]/65 bg-[#1B120C]/95 p-3 font-sans normal-case tracking-normal text-[#F4DDA8] shadow-[0_18px_42px_rgba(0,0,0,0.68)] backdrop-blur-md"
+            className="fixed z-[160] rounded-xl border border-[#A67C2E]/65 p-3 font-sans normal-case tracking-normal text-[#F4DDA8] shadow-[0_18px_42px_rgba(0,0,0,0.68)]"
           >
             {/* Compact header */}
             <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#A67C2E]/25 pb-2">
@@ -283,4 +286,4 @@ export function AudioControllerPopover({
         )}
     </div>
   );
-}
+});

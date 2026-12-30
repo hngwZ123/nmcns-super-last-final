@@ -19,6 +19,8 @@ export const opticsLiveBus = {
   py: 0,
   vx: 0,
   vy: 0,
+  mouseY: 0.5,
+  fps: 60,
   lastClientX: 0,
   lastClientY: 0,
   lastPointerTime: 0,
@@ -42,7 +44,6 @@ export const opticsLiveBus = {
  */
 export function useOpticsEngine(effectsEnabled: boolean, paused = false): OpticsEngineState {
   const [perfTier, setPerfTier] = useState<PerfTier>('full');
-  const [fps, setFps] = useState(60);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -97,7 +98,6 @@ export function useOpticsEngine(effectsEnabled: boolean, paused = false): Optics
     let fpsStart = performance.now();
     let lowFpsStreak = 0;
     let ecoLocked = Boolean(isWeakHardware);
-    let lastReportedFps = 60;
 
     let lastScrollY = window.scrollY;
     let lastScrollTime = performance.now();
@@ -114,6 +114,7 @@ export function useOpticsEngine(effectsEnabled: boolean, paused = false): Optics
 
       root.style.setProperty('--px', px.toFixed(4));
       root.style.setProperty('--py', py.toFixed(4));
+      root.style.setProperty('--mouse-y', opticsLiveBus.mouseY.toFixed(3));
       root.style.setProperty('--inv-sq-light', invSq.toFixed(3));
       root.style.setProperty('--polarizer-opacity', polarizer.toFixed(3));
       root.style.setProperty('--shadow-shift-x', `${shadowShift.toFixed(2)}px`);
@@ -139,10 +140,7 @@ export function useOpticsEngine(effectsEnabled: boolean, paused = false): Optics
       const elapsed = now - fpsStart;
       if (elapsed >= 900) {
         const measured = Math.max(1, Math.min(120, Math.round((fpsFrames * 1000) / elapsed)));
-        if (Math.abs(measured - lastReportedFps) >= 4) {
-          lastReportedFps = measured;
-          setFps(measured);
-        }
+        opticsLiveBus.fps = measured;
         if (!ecoLocked) {
           if (measured < 32) {
             lowFpsStreak += 1;
@@ -225,7 +223,7 @@ export function useOpticsEngine(effectsEnabled: boolean, paused = false): Optics
       const ny = (e.clientY / h - 0.5) * 2;
       opticsLiveBus.targetPx = nx;
       opticsLiveBus.targetPy = ny;
-      root.style.setProperty('--mouse-y', (e.clientY / h).toFixed(3));
+      opticsLiveBus.mouseY = e.clientY / h;
 
       // #32 Air-Current pointer wake impulse for corner chains
       const now = performance.now();
@@ -287,6 +285,15 @@ export function useOpticsEngine(effectsEnabled: boolean, paused = false): Optics
 
     // #16 Grazing Fresnel Edge Rim on cards entering top/bottom viewport zones
     let io: IntersectionObserver | null = null;
+    const observedCards = new WeakSet<Element>();
+    const observeCards = () => {
+      if (!io) return;
+      document.querySelectorAll('.optics-card').forEach((el) => {
+        if (observedCards.has(el)) return;
+        observedCards.add(el);
+        io?.observe(el);
+      });
+    };
     if (typeof IntersectionObserver !== 'undefined') {
       io = new IntersectionObserver(
         (entries) => {
@@ -309,7 +316,7 @@ export function useOpticsEngine(effectsEnabled: boolean, paused = false): Optics
         },
         { threshold: [0, 0.25, 0.5, 0.75, 1] },
       );
-      document.querySelectorAll('.optics-card').forEach((el) => io?.observe(el));
+      observeCards();
     }
 
     // Re-attach observer on DOM additions (lightweight MutationObserver debounced)
@@ -319,7 +326,7 @@ export function useOpticsEngine(effectsEnabled: boolean, paused = false): Optics
         ? new MutationObserver(() => {
             if (moTimer !== null) return;
             moTimer = window.setTimeout(() => {
-              document.querySelectorAll('.optics-card').forEach((el) => io?.observe(el));
+              observeCards();
               moTimer = null;
             }, 150);
           })
@@ -346,8 +353,10 @@ export function useOpticsEngine(effectsEnabled: boolean, paused = false): Optics
     };
   }, [effectsEnabled, paused]);
 
-  return { perfTier, fps };
+  return { perfTier, fps: opticsLiveBus.fps };
 }
+
+let irisResetTimer: number | null = null;
 
 /**
  * Triggers a whisper-subtle auto-iris exposure dip when returning
@@ -358,8 +367,10 @@ export function triggerAutoIrisPulse(strength = 0.025) {
   opticsLiveBus.irisDip = Math.min(0.06, Math.max(0, strength));
   const root = document.documentElement;
   root.style.setProperty('--iris-dip', opticsLiveBus.irisDip.toFixed(3));
+  if (irisResetTimer !== null) window.clearTimeout(irisResetTimer);
   // Smooth decay fallback even if RAF bus is idle
-  window.setTimeout(() => {
+  irisResetTimer = window.setTimeout(() => {
+    irisResetTimer = null;
     opticsLiveBus.irisDip = 0;
     root.style.setProperty('--iris-dip', '0');
   }, 320);

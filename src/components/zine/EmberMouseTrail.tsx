@@ -143,7 +143,7 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
 
     const startLoop = () => {
       if (rafId === null && !cancelled && activeRef.current && inView && !document.hidden) {
-        lastTime = performance.now();
+        lastTime = 0;
         rafId = window.requestAnimationFrame(draw);
       }
     };
@@ -206,8 +206,16 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
           )
         : null;
     io?.observe(canvas);
+    const onVisibility = () => {
+      if (document.hidden && rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+        lastTime = 0;
+      }
+    };
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       cancelled = true;
@@ -217,6 +225,7 @@ export const EmberMouseTrail = memo(function EmberMouseTrail({ active }: EmberMo
       io?.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 

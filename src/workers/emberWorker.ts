@@ -51,7 +51,7 @@ const loop = (now: number) => {
 
 const startLoop = () => {
   if (disposed || paused || rafId !== null || !engine || !ctx) return;
-  lastTime = performance.now();
+  lastTime = 0;
   rafId = self.requestAnimationFrame(loop);
 };
 
@@ -80,7 +80,7 @@ self.onmessage = async (event: MessageEvent<WorkerMessage>) => {
       engine.setMistBuffer(new OffscreenCanvas(Math.max(1, Math.floor(msg.width * 0.75)), Math.max(1, Math.floor(msg.height * 0.75))));
     }
     const atlas = await buildSpriteAtlas(msg.seasonalTint);
-    if (disposed) {
+    if (disposed || !engine) {
       if (typeof (atlas as ImageBitmap).close === 'function') {
         (atlas as ImageBitmap).close();
       }
@@ -92,6 +92,7 @@ self.onmessage = async (event: MessageEvent<WorkerMessage>) => {
   }
 
   if (msg.type === 'resize') {
+    if (disposed) return;
     applyCanvasTransform(msg.width, msg.height, msg.dpr);
     engine?.configure({
       width: msg.width,
@@ -103,14 +104,20 @@ self.onmessage = async (event: MessageEvent<WorkerMessage>) => {
   }
 
   if (msg.type === 'pause') {
+    if (disposed) return;
     paused = msg.paused;
-    if (paused) stopLoop();
-    else startLoop();
+    if (paused) {
+      lastTime = 0;
+      stopLoop();
+    } else {
+      startLoop();
+    }
     return;
   }
 
   if (msg.type === 'dispose') {
     disposed = true;
+    lastTime = 0;
     stopLoop();
     engine?.dispose();
     engine = null;

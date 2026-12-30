@@ -121,7 +121,7 @@ export function PortfolioWordmarkDemo({ onBackToLive }: PortfolioWordmarkDemoPro
 
   const solidSkew = slantMode === 'uniform' ? 'skewX(-10)' : 'skewX(-2)';
   const wireSkew = slantMode === 'uniform' ? 'skewX(-10)' : 'skewX(-11)';
-  const blurScale = softNeonMax ? 1 : 0.45;
+  const haloOpacity = softNeonMax ? 1 : 0.45;
 
   return (
     <div
@@ -198,9 +198,81 @@ export function PortfolioWordmarkDemo({ onBackToLive }: PortfolioWordmarkDemoPro
               </div>
             )}
 
+            {/* STATIC BACK HALO LAYER — fixed SVG blur strictly isolated from animations; only wrapper opacity changes */}
             <svg
               viewBox="0 0 1200 470"
-              className="block h-auto w-full overflow-visible"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 block h-auto w-full overflow-visible transition-opacity duration-300"
+              style={{ opacity: haloOpacity, transform: 'translate3d(0, 0, 0)' }}
+            >
+              <defs>
+                <filter id="dSolidBloom" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation={3.2} result="b1" />
+                  <feColorMatrix
+                    in="b1"
+                    type="matrix"
+                    values="1 0 0 0 0.98  0 0.72 0 0 0.36  0 0 0.28 0 0.08  0 0 0 0.88 0"
+                    result="a"
+                  />
+                  <feGaussianBlur in="SourceGraphic" stdDeviation={10} result="b2" />
+                  <feColorMatrix
+                    in="b2"
+                    type="matrix"
+                    values="1 0 0 0 0.92  0 0.34 0 0 0.08  0 0 0.12 0 0.02  0 0 0 0.7 0"
+                    result="c"
+                  />
+                  <feMerge>
+                    <feMergeNode in="c" />
+                    <feMergeNode in="a" />
+                  </feMerge>
+                </filter>
+                <filter id="dWireBloom" x="-36%" y="-36%" width="172%" height="172%">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation={2.4} result="w1" />
+                  <feColorMatrix
+                    in="w1"
+                    type="matrix"
+                    values="1 0 0 0 1  0 0.7 0 0 0.3  0 0 0.2 0 0.05  0 0 0 0.94 0"
+                  />
+                </filter>
+                <mask id="dFinalOCutHalo">
+                  <rect x="-120" y="-120" width="240" height="240" fill="white" />
+                  <polygon points="-74,40 72,-80 76,-76 -70,44" fill="black" />
+                </mask>
+              </defs>
+              <g transform={`translate(285, 220) ${solidSkew} translate(-285, -220)`} filter="url(#dSolidBloom)">
+                <path d="M 118 202 C 138 92, 276 38, 444 58 C 562 74, 594 134, 536 192 C 488 240, 372 252, 274 240 C 334 236, 440 224, 484 182 C 522 146, 502 104, 412 88 C 292 68, 178 108, 134 202 Q 126 210 118 202 Z" fill="#FDE68A" />
+                <path d="M 314 96 C 288 176, 250 274, 198 338 C 164 380, 112 394, 92 368 C 78 348, 96 322, 120 328 C 140 332, 146 352, 132 362 C 152 370, 182 346, 210 302 C 254 232, 282 162, 306 94 Z" fill="#FDE68A" />
+              </g>
+              <g transform={`translate(362, 314) ${wireSkew}`} filter="url(#dWireBloom)">
+                <ellipse cx="0" cy="0" rx="47" ry="71" fill="none" stroke="#FDE68A" strokeWidth="3.4" />
+              </g>
+              <g transform={`translate(508, 290) ${wireSkew} translate(-508, -290)`} filter="url(#dWireBloom)" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M 432 222 L 432 328" stroke="#FDE68A" strokeWidth="3.4" />
+                <path d={showLigature ? 'M 432 260 C 440 226, 466 216, 488 228 C 502 236, 508 250, 532 250' : 'M 432 260 C 440 226, 466 216, 488 228'} stroke="#FDE68A" strokeWidth="3" />
+                <path d="M 540 202 C 532 252, 526 304, 524 336 C 523 354, 536 362, 554 355 C 566 350, 576 340, 586 328" stroke="#FDE68A" strokeWidth="4.4" />
+              </g>
+              <g transform={`translate(620, 240) ${solidSkew} translate(-620, -240)`} filter="url(#dSolidBloom)">
+                <text x="582" y="262" fontFamily="'Playfair Display', Georgia, serif" fontWeight="700" fontSize="216" fill="#FDE68A">f</text>
+              </g>
+              <g transform={`translate(730, 232) ${wireSkew}`} filter="url(#dWireBloom)">
+                <ellipse cx="0" cy="0" rx="42" ry="54" fill="none" stroke="#FDE68A" strokeWidth="3.4" />
+              </g>
+              <g transform={`translate(836, 240) ${solidSkew} translate(-836, -240)`} filter="url(#dSolidBloom)">
+                <text x="836" y="240" textAnchor="middle" fontFamily="'Playfair Display', Georgia, serif" fontWeight="700" fontSize="212" fill="#FDE68A">l</text>
+              </g>
+              <g transform={`translate(926, 224) ${solidSkew}`} filter="url(#dSolidBloom)">
+                <path d="M -6 -58 C -2 -60, 4 -60, 7 -58 L 6 24 C 3 26, -2 26, -6 24 Z" fill="#FDE68A" />
+              </g>
+              <g transform={`translate(1042, 186) ${solidSkew}`} mask="url(#dFinalOCutHalo)" filter="url(#dSolidBloom)">
+                <text x="0" y="52" textAnchor="middle" fontFamily="'Playfair Display', Georgia, serif" fontWeight="800" fontSize="198" fill="#FDE68A">o</text>
+              </g>
+            </svg>
+
+            {/* RAZOR-SHARP FRONT CORE LAYER — zero blur, zero filter, zero mix-blend-mode, isolated GPU plane */}
+            <svg
+              viewBox="0 0 1200 470"
+              className="relative z-[2] block h-auto w-full overflow-visible"
+              style={{ transform: 'translate3d(0, 0, 0)' }}
               role="img"
               aria-label="Portfolio 35mm neon wordmark prototype"
             >
@@ -223,40 +295,6 @@ export function PortfolioWordmarkDemo({ onBackToLive }: PortfolioWordmarkDemoPro
                   <stop offset="60%" stopColor="#FDE68A" stopOpacity="0.4" />
                   <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
                 </linearGradient>
-                <filter id="dSolidBloom" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur in="SourceGraphic" stdDeviation={3.2 * blurScale} result="b1" />
-                  <feColorMatrix
-                    in="b1"
-                    type="matrix"
-                    values="1 0 0 0 0.98  0 0.72 0 0 0.36  0 0 0.28 0 0.08  0 0 0 0.88 0"
-                    result="a"
-                  />
-                  <feGaussianBlur in="SourceGraphic" stdDeviation={10 * blurScale} result="b2" />
-                  <feColorMatrix
-                    in="b2"
-                    type="matrix"
-                    values="1 0 0 0 0.92  0 0.34 0 0 0.08  0 0 0.12 0 0.02  0 0 0 0.7 0"
-                    result="c"
-                  />
-                  <feMerge>
-                    <feMergeNode in="c" />
-                    <feMergeNode in="a" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-                <filter id="dWireBloom" x="-36%" y="-36%" width="172%" height="172%">
-                  <feGaussianBlur in="SourceGraphic" stdDeviation={2.4 * blurScale} result="w1" />
-                  <feColorMatrix
-                    in="w1"
-                    type="matrix"
-                    values="1 0 0 0 1  0 0.7 0 0 0.3  0 0 0.2 0 0.05  0 0 0 0.94 0"
-                    result="wa"
-                  />
-                  <feMerge>
-                    <feMergeNode in="wa" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
                 <mask id="dFinalOCut">
                   <rect x="-120" y="-120" width="240" height="240" fill="white" />
                   <polygon points="-74,40 72,-80 76,-76 -70,44" fill="black" />
@@ -272,7 +310,7 @@ export function PortfolioWordmarkDemo({ onBackToLive }: PortfolioWordmarkDemoPro
                     <path d="M 314 96 C 288 176, 250 274, 198 338 C 164 380, 112 394, 92 368 C 78 348, 96 322, 120 328 C 140 332, 146 352, 132 362 C 152 370, 182 346, 210 302 C 254 232, 282 162, 306 94 Z" />
                   </g>
                 )}
-                <g filter="url(#dSolidBloom)">
+                <g>
                   <path
                     d="M 118 202 C 138 92, 276 38, 444 58 C 562 74, 594 134, 536 192 C 488 240, 372 252, 274 240 C 334 236, 440 224, 484 182 C 522 146, 502 104, 412 88 C 292 68, 178 108, 134 202 Q 126 210 118 202 Z"
                     fill="url(#dIvoryFill)"
@@ -299,7 +337,7 @@ export function PortfolioWordmarkDemo({ onBackToLive }: PortfolioWordmarkDemoPro
               {/* 1st o — ethereal refraction starburst */}
               <g transform={`translate(362, 314) ${wireSkew}`}>
                 <ellipse cx="0" cy="0" rx="47" ry="71" fill="none" stroke="rgba(220,38,38,0.44)" strokeWidth="9" />
-                <g filter="url(#dWireBloom)">
+                <g>
                   <ellipse cx="0" cy="0" rx="47" ry="71" fill="none" stroke="#FFFFFF" strokeWidth="3" />
                   <ellipse cx="0" cy="0" rx="39" ry="61" fill="none" stroke="rgba(253,230,138,0.82)" strokeWidth="1.3" />
                 </g>
@@ -309,7 +347,7 @@ export function PortfolioWordmarkDemo({ onBackToLive }: PortfolioWordmarkDemoPro
 
               {/* r -> t ligature */}
               <g transform={`translate(508, 290) ${wireSkew} translate(-508, -290)`}>
-                <g filter="url(#dWireBloom)" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                <g fill="none" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M 422 222 L 436 222" stroke="#FDE68A" strokeWidth="1.9" />
                   <path d="M 432 222 L 432 328" stroke="#FFFFFF" strokeWidth="3.2" />
                   <path d="M 420 328 L 446 328" stroke="#FDE68A" strokeWidth="1.9" />
@@ -344,7 +382,6 @@ export function PortfolioWordmarkDemo({ onBackToLive }: PortfolioWordmarkDemoPro
                   fontWeight="700"
                   fontSize="216"
                   fill="url(#dIvoryFill)"
-                  filter="url(#dSolidBloom)"
                 >
                   f
                 </text>
@@ -353,7 +390,7 @@ export function PortfolioWordmarkDemo({ onBackToLive }: PortfolioWordmarkDemoPro
               {/* Harmonized 2nd o */}
               <g transform={`translate(730, 232) ${wireSkew}`}>
                 <ellipse cx="0" cy="0" rx="42" ry="54" fill="none" stroke="rgba(220,38,38,0.4)" strokeWidth="9" />
-                <g filter="url(#dWireBloom)">
+                <g>
                   <ellipse cx="0" cy="0" rx="42" ry="54" fill="none" stroke="#FFFFFF" strokeWidth="3.2" />
                   <ellipse cx="0" cy="0" rx="28" ry="41" fill="none" stroke="rgba(253,230,138,0.75)" strokeWidth="1.25" />
                   <g stroke="#FFFFFF" strokeWidth="1.4" strokeLinecap="round">
@@ -376,7 +413,6 @@ export function PortfolioWordmarkDemo({ onBackToLive }: PortfolioWordmarkDemoPro
                   fontWeight="700"
                   fontSize="212"
                   fill="url(#dIvoryFill)"
-                  filter="url(#dSolidBloom)"
                 >
                   l
                 </text>
@@ -384,7 +420,7 @@ export function PortfolioWordmarkDemo({ onBackToLive }: PortfolioWordmarkDemoPro
 
               {/* i + REC dot */}
               <g transform={`translate(926, 224) ${solidSkew}`}>
-                <g filter="url(#dSolidBloom)">
+                <g>
                   <path d="M -6 -58 C -2 -60, 4 -60, 7 -58 L 6 24 C 3 26, -2 26, -6 24 Z" fill="url(#dIvoryFill)" />
                   <path d="M -15 -56 Q 0 -61 10 -57" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
                   <path d="M -14 24 Q 0 28 15 22" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
@@ -401,7 +437,7 @@ export function PortfolioWordmarkDemo({ onBackToLive }: PortfolioWordmarkDemoPro
 
               {/* Final o with diagonal cut */}
               <g transform={`translate(1042, 186) ${solidSkew}`}>
-                <g mask="url(#dFinalOCut)" filter="url(#dSolidBloom)">
+                <g mask="url(#dFinalOCut)">
                   <text
                     x="0"
                     y="52"
@@ -431,7 +467,6 @@ export function PortfolioWordmarkDemo({ onBackToLive }: PortfolioWordmarkDemoPro
                   letterSpacing="0.24em"
                   fill="#FDE68A"
                   opacity="0.72"
-                  filter="url(#dWireBloom)"
                 >
                   2026
                 </text>

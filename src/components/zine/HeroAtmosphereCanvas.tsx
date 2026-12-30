@@ -99,6 +99,9 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
         workerRef.current = worker;
 
         const m = getMetrics();
+        let lastW = m.width;
+        let lastH = m.height;
+        let lastDpr = m.dpr;
         worker.postMessage(
           {
             type: 'init',
@@ -122,6 +125,10 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
 
         const onResize = () => {
           const nm = getMetrics();
+          if (nm.width === lastW && nm.height === lastH && nm.dpr === lastDpr) return;
+          lastW = nm.width;
+          lastH = nm.height;
+          lastDpr = nm.dpr;
           worker?.postMessage({
             type: 'resize',
             width: nm.width,
@@ -147,16 +154,21 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
           e.preventDefault();
           worker?.postMessage({ type: 'pause', paused: true });
         };
+        const onContextRestored = () => {
+          pushPause();
+        };
 
         window.addEventListener('resize', onResize, { passive: true });
         document.addEventListener('visibilitychange', pushPause);
-        canvas.addEventListener('webglcontextlost', onContextLost);
+        canvas.addEventListener('contextlost', onContextLost);
+        canvas.addEventListener('contextrestored', onContextRestored);
 
         return () => {
           io?.disconnect();
           window.removeEventListener('resize', onResize);
           document.removeEventListener('visibilitychange', pushPause);
-          canvas.removeEventListener('webglcontextlost', onContextLost);
+          canvas.removeEventListener('contextlost', onContextLost);
+          canvas.removeEventListener('contextrestored', onContextRestored);
           worker?.postMessage({ type: 'dispose' });
           worker?.terminate();
           workerRef.current = null;
@@ -192,9 +204,26 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
     const mistCanvas = document.createElement('canvas');
     engine.setMistBuffer(mistCanvas);
 
+    let lastFbW = 0;
+    let lastFbH = 0;
+    let lastFbDpr = 0;
+    let lastFbTier = perfTierRef.current;
+
     const resize = () => {
       if (cancelled) return;
       const nm = getMetrics();
+      if (
+        nm.width === lastFbW &&
+        nm.height === lastFbH &&
+        nm.dpr === lastFbDpr &&
+        perfTierRef.current === lastFbTier
+      ) {
+        return;
+      }
+      lastFbW = nm.width;
+      lastFbH = nm.height;
+      lastFbDpr = nm.dpr;
+      lastFbTier = perfTierRef.current;
       canvas.width = Math.floor(nm.width * nm.dpr);
       canvas.height = Math.floor(nm.height * nm.dpr);
       ctx.setTransform(nm.dpr, 0, 0, nm.dpr, 0, 0);
@@ -209,6 +238,7 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
     const render = (now: number) => {
       if (cancelled || document.hidden || !inViewRef.current || !activeRef.current) {
         rafId = null;
+        lastTime = 0;
         return;
       }
       const dtSec = lastTime === 0 ? 1 / 60 : Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
@@ -220,19 +250,16 @@ export const HeroAtmosphereCanvas = memo(function HeroAtmosphereCanvas({
 
     const syncLoop = () => {
       if (cancelled) return;
-      const nm = getMetrics();
-      engine.configure({
-        width: nm.width,
-        height: nm.height,
-        dpr: nm.dpr,
-        perfTier: perfTierRef.current,
-      });
+      if (perfTierRef.current !== lastFbTier) {
+        resize();
+      }
       const shouldRun = !document.hidden && inViewRef.current && activeRef.current;
       if (!shouldRun && rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
+        lastTime = 0;
       } else if (shouldRun && rafId === null) {
-        lastTime = performance.now();
+        lastTime = 0;
         rafId = window.requestAnimationFrame(render);
       }
     };

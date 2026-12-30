@@ -122,6 +122,7 @@ export function getPrebakedWordmarkGlowUrl(): Promise<WordmarkNeonTextures | nul
         const cctx = coreCanvas.getContext('2d');
 
         if (!actx || !cctx) {
+          cachedNeonPromise = null;
           resolve(null);
           return;
         }
@@ -149,10 +150,14 @@ export function getPrebakedWordmarkGlowUrl(): Promise<WordmarkNeonTextures | nul
         };
         resolve(cachedNeonTextures);
       } catch {
+        cachedNeonPromise = null;
         resolve(null);
       }
     };
-    img.onerror = () => resolve(null);
+    img.onerror = () => {
+      cachedNeonPromise = null;
+      resolve(null);
+    };
     img.src = WORDMARK_SRC;
   });
 
@@ -408,16 +413,16 @@ function HeroScriptSparksCanvas({ active }: { active: boolean }) {
     if (reduced) return;
 
     const sprites = buildSparkSprites();
-    let cssW = 1200;
-    let cssH = 470;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let cssW = 0;
+    let cssH = 0;
+    let dpr = 0;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       const nextW = Math.max(300, Math.round(rect.width || 1200));
       const nextH = Math.max(120, Math.round(rect.height || 470));
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (nextW === cssW && nextH === cssH && nextDpr === dpr && canvas.width > 0) return;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      if (nextW === cssW && nextH === cssH && nextDpr === dpr) return;
       cssW = nextW;
       cssH = nextH;
       dpr = nextDpr;
@@ -489,7 +494,7 @@ function HeroScriptSparksCanvas({ active }: { active: boolean }) {
         rafId = null;
         lastTs = 0;
       } else if (shouldRun && rafId === null) {
-        lastTs = performance.now();
+        lastTs = 0;
         rafId = window.requestAnimationFrame(render);
       }
     };
@@ -679,6 +684,7 @@ export const HeroScriptWordmarkLayers = memo(function HeroScriptWordmarkLayers({
         draggable={false}
         aria-hidden="true"
         className="pointer-events-none relative z-[2] block h-full w-full object-contain select-none"
+        style={{ transform: 'translate3d(0, 0, 0)' }}
       />
 
       {/* CSS ALPHA-MASKED SPECULAR SHEEN & CURSOR SPOTLIGHT — pause & fade, zero remount */}
@@ -745,7 +751,7 @@ export const HeroScriptWordmarkLayers = memo(function HeroScriptWordmarkLayers({
  * - 3 twinkling 4-point diamond glint stars with baked radial halos
  * - Ambient rising ember sparks & golden dust particles (sprite-cached, offscreen-paused)
  */
-export function HeroScriptWordmark({ active = true }: { active?: boolean }) {
+export const HeroScriptWordmark = memo(function HeroScriptWordmark({ active = true }: { active?: boolean }) {
   return (
     <div className="relative w-full overflow-visible" style={{ isolation: 'isolate' }}>
       <HeroScriptFxStyles />
@@ -762,4 +768,4 @@ export function HeroScriptWordmark({ active = true }: { active?: boolean }) {
       </div>
     </div>
   );
-}
+});

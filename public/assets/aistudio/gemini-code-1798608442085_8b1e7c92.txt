@@ -1,0 +1,10 @@
+Hãy audit và tối ưu hiệu suất trang bìa Portfolio (mục tiêu 60fps ổn định trên laptop màn 3K OLED + GPU tích hợp AMD Radeon, không giật khi treo máy, không rớt/chớp mất lớp lõi trắng chữ Portfolio, không khựng đen khi mở bảng "ÂM THANH NỀN" hoặc click object xung quanh). Giữ nguyên giao diện thẩm mỹ hiện tại.
+
+Các việc bắt buộc phải làm:
+1. Kiểm tra cụm chữ Portfolio (#demo-wordmark) và tia sáng chéo: tìm và gỡ mọi CSS @keyframes/transition/handler làm opacity lõi chữ về 0 hoặc làm remount SVG khi click/spawn tia lửa. Tách riêng lớp lõi trắng sắc nét (không mix-blend-mode, không animate filter, chỉ translate3d(0,0,0)) và lớp hào quang cam phía sau (blur tĩnh hoặc radial-gradient tĩnh, chỉ animate opacity). Thay mọi animation của SVG feGaussianBlur / drop-shadow / box-shadow bằng transform & opacity.
+2. Cô lập state của AudioControlPanel ("ÂM THANH NỀN"): bọc phần nền (Canvas particles, wordmark, 2 khối tinh thể, sợi xích) bằng React.memo để đổi bài/kéo volume/mở bảng/hover chữ ký không re-render toàn trang bìa. Hạ backdrop-filter trên bảng âm thanh xuống blur(8px) kèm nền rgba(16, 11, 8, 0.88), tránh bọc backdrop-filter bên trong phần tử có filter/mix-blend-mode không cần thiết.
+3. Tối ưu Canvas particles/sparks: cap devicePixelRatio tối đa 1.5, bỏ toàn bộ ctx.shadowBlur và thay bằng 1 offscreen radial-gradient sprite canvas dùng drawImage, clamp deltaTime <= 0.05s, tạm dừng rAF khi document.hidden, giới hạn số hạt tối đa khi click liên tục.
+4. Parallax chuột và tương tác click object xung quanh phải cập nhật bằng ref + transform: translate3d(...) trong rAF, tuyệt đối không gọi React setState trong mousemove.
+5. Kiểm tra và gỡ will-change: filter / will-change thừa trên các container kích thước lớn để tránh Chromium/ANGLE eviction gây khựng đen.
+
+Trước khi sửa, hãy liệt kê ngắn gọn chính xác tên file và dòng code gây lỗi bạn tìm thấy, sau đó mới áp dụng bản vá.

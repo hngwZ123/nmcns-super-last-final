@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export interface AudioTrack {
   id: string;
@@ -729,19 +729,33 @@ export function useAmbientSound(options: UseAmbientSoundOptions = {}) {
     }
   }, [getOrCreateAudioContext]);
 
-  const audioController: AudioControllerState = {
-    tracks: AUDIO_TRACKS,
-    activeTrackId,
-    volume,
-    isMuted,
-    isSoundEnabled,
-    isPlaying,
-    failedTrackIds,
-    selectTrack,
-    setVolume,
-    stepVolume,
-    toggleSound,
-  };
+  const audioController: AudioControllerState = useMemo(
+    () => ({
+      tracks: AUDIO_TRACKS,
+      activeTrackId,
+      volume,
+      isMuted,
+      isSoundEnabled,
+      isPlaying,
+      failedTrackIds,
+      selectTrack,
+      setVolume,
+      stepVolume,
+      toggleSound,
+    }),
+    [
+      activeTrackId,
+      volume,
+      isMuted,
+      isSoundEnabled,
+      isPlaying,
+      failedTrackIds,
+      selectTrack,
+      setVolume,
+      stepVolume,
+      toggleSound,
+    ],
+  );
 
   return {
     isSoundEnabled,

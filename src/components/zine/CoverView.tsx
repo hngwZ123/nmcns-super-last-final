@@ -53,7 +53,186 @@ const FourPointStar = memo(function FourPointStar({
   );
 });
 
-export function CoverView({
+interface CoverAmbientStageProps {
+  liveEffects: boolean;
+  perfTier: 'full' | 'eco';
+  seasonalTint: string | null;
+}
+
+const CoverAmbientStage = memo(function CoverAmbientStage({
+  liveEffects,
+  perfTier,
+  seasonalTint,
+}: CoverAmbientStageProps) {
+  return (
+    <>
+      {/* Background: Deep smoky obsidian-black illuminated by rich crimson-amber fiery haze */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-8 z-[1] overflow-hidden"
+        style={{
+          isolation: 'isolate',
+          transform: 'translate3d(calc(var(--px, 0) * -11px), calc(var(--py, 0) * -8px), 0)',
+        }}
+      >
+        <img
+          src={heroBg}
+          alt=""
+          decoding="async"
+          fetchPriority="high"
+          className="fire-bg-breathe h-full w-full object-cover object-center opacity-90"
+          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_24%_52%,rgba(234,88,12,0.26)_0%,rgba(153,27,27,0.18)_34%,rgba(8,4,3,0.72)_72%,rgba(5,2,2,0.92)_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_38%,rgba(245,158,11,0.2)_0%,rgba(185,28,28,0.14)_36%,transparent_66%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#060302]/72 via-transparent to-[#060302]/96" />
+      </div>
+
+      {/* Multi-layered volumetric light cones + zero-blur angled god-rays (#10) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[4] overflow-hidden"
+        style={{
+          isolation: 'isolate',
+          transform: 'translate3d(calc(var(--px, 0) * -5px), calc(var(--py, 0) * -4px), 0)',
+        }}
+      >
+        <div
+          className="volumetric-cone-breathe volumetric-core"
+          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
+        />
+        <div
+          className="volumetric-beam-sway volumetric-cone-left"
+          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
+        />
+        <div
+          className="volumetric-beam-sway-rev volumetric-cone-right"
+          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
+        />
+        <div className="volumetric-horizon-haze" />
+        <div
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300 ease-out"
+          style={{ opacity: liveEffects ? 1 : 0 }}
+        >
+          <div className="god-ray god-ray-1" style={{ animationPlayState: liveEffects ? 'running' : 'paused' }} />
+          <div className="god-ray god-ray-2" style={{ animationPlayState: liveEffects ? 'running' : 'paused' }} />
+          <div className="god-ray god-ray-3" style={{ animationPlayState: liveEffects ? 'running' : 'paused' }} />
+        </div>
+      </div>
+
+      {/* Soft anamorphic lens vignette */}
+      <div aria-hidden="true" className="anamorphic-vignette pointer-events-none absolute inset-0 z-[28]" />
+
+      {/* Background Depth Layer: Rich fiery glowing wisps */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[6] overflow-hidden transition-opacity duration-300 ease-out"
+        style={{
+          isolation: 'isolate',
+          opacity: liveEffects ? 1 : 0,
+        }}
+      >
+        <div
+          className="fire-wisp -left-24 -bottom-10 h-[82%] w-[480px] rounded-full bg-[radial-gradient(ellipse_at_35%_68%,rgba(234,88,12,0.46)_0%,rgba(153,27,27,0.32)_36%,rgba(245,158,11,0.14)_58%,transparent_76%)]"
+          style={{ '--wisp-dur': '9.2s', '--wisp-opacity': 0.85, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
+        />
+        <div
+          className="fire-wisp -right-24 -bottom-10 h-[80%] w-[480px] rounded-full bg-[radial-gradient(ellipse_at_65%_68%,rgba(234,88,12,0.44)_0%,rgba(127,29,29,0.3)_36%,rgba(253,230,138,0.12)_58%,transparent_76%)]"
+          style={{ '--wisp-dur': '10.6s', '--wisp-delay': '1.4s', '--wisp-opacity': 0.8, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
+        />
+        <div
+          className="fire-wisp left-[8%] bottom-[2%] h-[52%] w-[380px] rounded-full bg-[radial-gradient(ellipse_at_50%_70%,rgba(245,158,11,0.3)_0%,rgba(194,65,12,0.22)_42%,transparent_76%)]"
+          style={{ '--wisp-dur': '8.4s', '--wisp-delay': '2.2s', '--wisp-opacity': 0.74, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
+        />
+        <div
+          className="fire-wisp left-[18%] bottom-[8%] h-64 w-[520px] rounded-full bg-[radial-gradient(ellipse_at_50%_75%,rgba(234,88,12,0.36)_0%,rgba(153,27,27,0.22)_46%,transparent_74%)]"
+          style={{ '--wisp-dur': '11.4s', '--wisp-delay': '0.8s', '--wisp-opacity': 0.74, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
+        />
+        <div
+          className="fire-wisp right-[10%] top-[10%] h-60 w-[460px] rounded-full bg-[radial-gradient(ellipse_at_50%_50%,rgba(245,158,11,0.28)_0%,rgba(185,28,28,0.16)_46%,transparent_74%)]"
+          style={{ '--wisp-dur': '12.2s', '--wisp-delay': '2.1s', '--wisp-opacity': 0.68, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
+        />
+      </div>
+
+      {/* 60fps OffscreenCanvas Worker: rising flickering ember sparks + foreground bokeh dust motes */}
+      <HeroAtmosphereCanvas
+        active={liveEffects}
+        perfTier={perfTier}
+        seasonalTint={seasonalTint}
+      />
+
+      {/* 3D forged-steel/oxidized-copper interlocked chains & faceted obsidian/bronze shards */}
+      <CoverMetallicAccents effectsEnabled={liveEffects} perfTier={perfTier} />
+
+      {/* Soft diagonal light shafts strictly behind the wordmark */}
+      <HeroScriptBackdropRays active={liveEffects} />
+
+      {/* #03 Ghost Flare Aperture Chain & #48 Thermal Convection Mist Ribbons */}
+      <HeroOpticsOverlays effectsEnabled={liveEffects} perfTier={perfTier} />
+
+      {/* Cover-only Dynamic Ember Mouse Trail (fine pointer only) */}
+      <EmberMouseTrail active={liveEffects && perfTier === 'full'} />
+    </>
+  );
+});
+
+const CoverWordmarkStage = memo(function CoverWordmarkStage({
+  liveEffects,
+  perfTier,
+  subtitleLine1,
+  subtitleLine2,
+}: {
+  liveEffects: boolean;
+  perfTier: 'full' | 'eco';
+  subtitleLine1: string;
+  subtitleLine2: string;
+}) {
+  return (
+    <div
+      className="relative w-full max-w-[1180px]"
+      style={{
+        isolation: 'isolate',
+        transform: perfTier === 'full' ? 'translate3d(calc(var(--px, 0) * 8px), calc(var(--py, 0) * 5px), 0)' : 'translate3d(0, 0, 0)',
+      }}
+    >
+      <h1 className="sr-only">Portfolio</h1>
+
+      {/* Breathing ambient neon halo behind wordmark (#17 convection hearth-light pulse 0.88-1.00) */}
+      <div
+        aria-hidden="true"
+        className="optics-hearth-pulse pointer-events-none absolute -inset-x-[6%] -inset-y-[10%] rounded-full bg-[radial-gradient(ellipse_58%_52%_at_46%_50%,rgba(251,191,36,0.36)_0%,rgba(234,88,12,0.28)_34%,rgba(153,27,27,0.2)_56%,transparent_78%)]"
+        style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
+      />
+
+      <div className="portfolio-wordmark-shimmer cover-rise relative mx-auto w-full">
+        <HeroScriptWordmark active={liveEffects} />
+
+        {/* #42 Ground-plane wordmark contact shadow + ambient floor reflection */}
+        <div
+          aria-hidden="true"
+          className="optics-contact-shadow mx-auto -mt-2 h-6 w-[62%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.62)_0%,rgba(69,10,10,0.22)_45%,transparent_75%)]"
+          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
+        />
+        <div
+          aria-hidden="true"
+          className="optics-hearth-pulse wordmark-floor-reflection mx-auto -mt-5 h-10 w-[78%] sm:-mt-6 sm:h-14"
+          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
+        />
+
+        {/* Subtitle kept in its exact original upper-right/lower-right position */}
+        <div className="mt-5 flex flex-col items-center gap-1.5 px-2 sm:absolute sm:bottom-[3%] sm:right-[3%] sm:mt-0 sm:w-[48%] sm:items-end sm:gap-1 sm:px-0 md:gap-2">
+          <p className="text-center font-sans text-[10px] font-medium uppercase leading-relaxed tracking-[0.16em] text-[#FFF7ED]/94 sm:pr-1 sm:text-right sm:text-[11px] sm:tracking-[0.21em]">
+            <span>{subtitleLine1}</span>
+            <br />
+            <span>{subtitleLine2}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+export const CoverView = memo(function CoverView({
   profile,
   themeMode,
   cursorEnabled,
@@ -85,7 +264,7 @@ export function CoverView({
       return false;
     }
   });
-  const seasonal = detectSeasonalWhisper();
+  const [seasonal] = useState(() => detectSeasonalWhisper());
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -119,106 +298,12 @@ export function CoverView({
         ...(isExiting || isPaused || !liveEffects ? ({ '--px': '0', '--py': '0' } as CSSProperties) : {}),
       }}
     >
-      {/* Background: Deep smoky obsidian-black illuminated by rich crimson-amber fiery haze */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-8 z-[1] overflow-hidden"
-        style={{
-          isolation: 'isolate',
-          transform: 'translate3d(calc(var(--px, 0) * -11px), calc(var(--py, 0) * -8px), 0)',
-        }}
-      >
-        <img
-          src={heroBg}
-          alt=""
-          decoding="async"
-          fetchPriority="high"
-          className="fire-bg-breathe h-full w-full object-cover object-center opacity-90"
-          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
-        />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_24%_52%,rgba(234,88,12,0.26)_0%,rgba(153,27,27,0.18)_34%,rgba(8,4,3,0.72)_72%,rgba(5,2,2,0.92)_100%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_38%,rgba(245,158,11,0.2)_0%,rgba(185,28,28,0.14)_36%,transparent_66%)]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#060302]/72 via-transparent to-[#060302]/96" />
-      </div>
-
-      {/* Multi-layered volumetric light cones + zero-blur angled god-rays (#10) */}
-      <div
-        aria-hidden="true"
-        data-dof-layer="far"
-        className="dof-layer pointer-events-none absolute inset-0 z-[4] overflow-hidden"
-        style={{
-          isolation: 'isolate',
-          transform: 'translate3d(calc(var(--px, 0) * -5px), calc(var(--py, 0) * -4px), 0)',
-          opacity: dofFocus === 'cta' ? 0.78 : dofFocus === 'wordmark' ? 0.88 : 1,
-        }}
-      >
-        <div
-          className="volumetric-cone-breathe volumetric-core"
-          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
-        />
-        <div
-          className="volumetric-beam-sway volumetric-cone-left"
-          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
-        />
-        <div
-          className="volumetric-beam-sway-rev volumetric-cone-right"
-          style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
-        />
-        <div className="volumetric-horizon-haze" />
-        <div
-          className="pointer-events-none absolute inset-0 transition-opacity duration-300 ease-out"
-          style={{ opacity: liveEffects ? 1 : 0 }}
-        >
-          <div className="god-ray god-ray-1" style={{ animationPlayState: liveEffects ? 'running' : 'paused' }} />
-          <div className="god-ray god-ray-2" style={{ animationPlayState: liveEffects ? 'running' : 'paused' }} />
-          <div className="god-ray god-ray-3" style={{ animationPlayState: liveEffects ? 'running' : 'paused' }} />
-        </div>
-      </div>
-
-      {/* Soft anamorphic lens vignette (static film grain is already tiled via #app-shell.film-grain PNG) */}
-      <div aria-hidden="true" className="anamorphic-vignette pointer-events-none absolute inset-0 z-[28]" />
-
-      {/* Background Depth Layer: Rich fiery glowing wisps (pause & fade, zero remount) */}
-      <div
-        aria-hidden="true"
-        data-dof-layer="far"
-        className="dof-layer pointer-events-none absolute inset-0 z-[6] overflow-hidden transition-opacity duration-300 ease-out"
-        style={{
-          isolation: 'isolate',
-          opacity: liveEffects ? (dofFocus === 'cta' ? 0.78 : 1) : 0,
-        }}
-      >
-        <div
-          className="fire-wisp -left-24 -bottom-10 h-[82%] w-[480px] rounded-full bg-[radial-gradient(ellipse_at_35%_68%,rgba(234,88,12,0.46)_0%,rgba(153,27,27,0.32)_36%,rgba(245,158,11,0.14)_58%,transparent_76%)]"
-          style={{ '--wisp-dur': '9.2s', '--wisp-opacity': 0.85, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
-        />
-        <div
-          className="fire-wisp -right-24 -bottom-10 h-[80%] w-[480px] rounded-full bg-[radial-gradient(ellipse_at_65%_68%,rgba(234,88,12,0.44)_0%,rgba(127,29,29,0.3)_36%,rgba(253,230,138,0.12)_58%,transparent_76%)]"
-          style={{ '--wisp-dur': '10.6s', '--wisp-delay': '1.4s', '--wisp-opacity': 0.8, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
-        />
-        <div
-          className="fire-wisp left-[8%] bottom-[2%] h-[52%] w-[380px] rounded-full bg-[radial-gradient(ellipse_at_50%_70%,rgba(245,158,11,0.3)_0%,rgba(194,65,12,0.22)_42%,transparent_76%)]"
-          style={{ '--wisp-dur': '8.4s', '--wisp-delay': '2.2s', '--wisp-opacity': 0.74, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
-        />
-        <div
-          className="fire-wisp left-[18%] bottom-[8%] h-64 w-[520px] rounded-full bg-[radial-gradient(ellipse_at_50%_75%,rgba(234,88,12,0.36)_0%,rgba(153,27,27,0.22)_46%,transparent_74%)]"
-          style={{ '--wisp-dur': '11.4s', '--wisp-delay': '0.8s', '--wisp-opacity': 0.74, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
-        />
-        <div
-          className="fire-wisp right-[10%] top-[10%] h-60 w-[460px] rounded-full bg-[radial-gradient(ellipse_at_50%_50%,rgba(245,158,11,0.28)_0%,rgba(185,28,28,0.16)_46%,transparent_74%)]"
-          style={{ '--wisp-dur': '12.2s', '--wisp-delay': '2.1s', '--wisp-opacity': 0.68, animationPlayState: liveEffects ? 'running' : 'paused' } as CSSProperties}
-        />
-      </div>
-
-      {/* 60fps OffscreenCanvas Worker: rising flickering ember sparks + foreground bokeh dust motes */}
-      <HeroAtmosphereCanvas
-        active={liveEffects}
+      {/* Isolated memoized background, volumetric rays, particles, crystals, chains & trail */}
+      <CoverAmbientStage
+        liveEffects={liveEffects}
         perfTier={perfTier}
         seasonalTint={seasonal ? seasonal.tint : null}
       />
-
-      {/* 3D forged-steel/oxidized-copper interlocked chains & faceted obsidian/bronze shards */}
-      <CoverMetallicAccents effectsEnabled={liveEffects} perfTier={perfTier} />
 
       {/* Top Header */}
       <header className="relative z-30 flex items-center justify-between gap-2 px-4 py-5 font-mono-tabular text-[10px] font-medium uppercase tracking-[0.18em] text-[#FFF7ED]/88 sm:px-10 sm:py-6 sm:text-[11px] sm:tracking-[0.22em]" style={{ isolation: 'isolate', paddingTop: 'max(1.25rem, env(safe-area-inset-top))' }}>
@@ -293,9 +378,6 @@ export function CoverView({
         </div>
       </header>
 
-      {/* Soft diagonal light shafts strictly behind the wordmark */}
-      <HeroScriptBackdropRays active={liveEffects} />
-
       {/* Centerpiece: Cream-gold calligraphic "Portfolio" wordmark (above HeroAtmosphereCanvas z-[22]) */}
       <div
         data-dof-layer="mid"
@@ -307,54 +389,13 @@ export function CoverView({
           opacity: dofFocus === 'cta' ? 0.86 : 1,
         }}
       >
-        <div
-          className="relative w-full max-w-[1180px]"
-          style={{
-            isolation: 'isolate',
-            transform: perfTier === 'full' ? 'translate3d(calc(var(--px, 0) * 8px), calc(var(--py, 0) * 5px), 0)' : undefined,
-          }}
-        >
-          <h1 className="sr-only">Portfolio</h1>
-
-          {/* Breathing ambient neon halo behind wordmark (#17 convection hearth-light pulse 0.88-1.00) */}
-          <div
-            aria-hidden="true"
-            className="optics-hearth-pulse pointer-events-none absolute -inset-x-[6%] -inset-y-[10%] rounded-full bg-[radial-gradient(ellipse_58%_52%_at_46%_50%,rgba(251,191,36,0.36)_0%,rgba(234,88,12,0.28)_34%,rgba(153,27,27,0.2)_56%,transparent_78%)]"
-            style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
-          />
-
-          <div className="portfolio-wordmark-shimmer cover-rise relative mx-auto w-full">
-            <HeroScriptWordmark active={liveEffects} />
-
-            {/* #42 Ground-plane wordmark contact shadow + ambient floor reflection */}
-            <div
-              aria-hidden="true"
-              className="optics-contact-shadow mx-auto -mt-2 h-6 w-[62%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.62)_0%,rgba(69,10,10,0.22)_45%,transparent_75%)]"
-              style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
-            />
-            <div
-              aria-hidden="true"
-              className="optics-hearth-pulse wordmark-floor-reflection mx-auto -mt-5 h-10 w-[78%] sm:-mt-6 sm:h-14"
-              style={{ animationPlayState: liveEffects ? 'running' : 'paused' }}
-            />
-
-            {/* Subtitle kept in its exact original upper-right/lower-right position (signature moved to bottom-left name hover) */}
-            <div className="mt-5 flex flex-col items-center gap-1.5 px-2 sm:absolute sm:bottom-[3%] sm:right-[3%] sm:mt-0 sm:w-[48%] sm:items-end sm:gap-1 sm:px-0 md:gap-2">
-              <p className="text-center font-sans text-[10px] font-medium uppercase leading-relaxed tracking-[0.16em] text-[#FFF7ED]/94 sm:pr-1 sm:text-right sm:text-[11px] sm:tracking-[0.21em]">
-                <span>{t.cover.subtitleLine1}</span>
-                <br />
-                <span>{t.cover.subtitleLine2}</span>
-              </p>
-            </div>
-          </div>
-        </div>
+        <CoverWordmarkStage
+          liveEffects={liveEffects}
+          perfTier={perfTier}
+          subtitleLine1={t.cover.subtitleLine1}
+          subtitleLine2={t.cover.subtitleLine2}
+        />
       </div>
-
-      {/* #03 Ghost Flare Aperture Chain & #48 Thermal Convection Mist Ribbons */}
-      <HeroOpticsOverlays effectsEnabled={liveEffects} perfTier={perfTier} />
-
-      {/* Cover-only Dynamic Ember Mouse Trail (fine pointer only) */}
-      <EmberMouseTrail active={liveEffects && perfTier === 'full'} />
 
       {/* Solid translucent dark glass footer bar (overflow visible so hover signature glow is unclipped) */}
       <footer
@@ -441,7 +482,7 @@ export function CoverView({
                       startDelayMs={0}
                       intensity="hero"
                       svgClassName="h-[30px] w-auto max-w-none sm:h-[36px]"
-                      onComplete={onSignatureComplete}
+                      onComplete={sigActive ? onSignatureComplete : undefined}
                     />
                   )}
                 </span>
@@ -492,4 +533,4 @@ export function CoverView({
       </footer>
     </section>
   );
-}
+});

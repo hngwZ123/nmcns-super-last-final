@@ -174,19 +174,28 @@ export class EmberSoAEngine {
   private syncMistBufferSize() {
     if (!this.mistCanvas) return;
     // #08 0.75x internal resolution buffer strictly for ultra-soft ambient mist wash
-    this.mistCanvas.width = Math.max(1, Math.floor(this.width * 0.75));
-    this.mistCanvas.height = Math.max(1, Math.floor(this.height * 0.75));
+    const nextW = Math.max(1, Math.floor(this.width * 0.75));
+    const nextH = Math.max(1, Math.floor(this.height * 0.75));
+    if (this.mistCanvas.width === nextW && this.mistCanvas.height === nextH) return;
+    this.mistCanvas.width = nextW;
+    this.mistCanvas.height = nextH;
   }
 
   configure(opts: EmberEngineOptions) {
     this.width = Math.max(1, opts.width);
     this.height = Math.max(1, opts.height);
     this.dpr = Math.min(Math.max(1, opts.dpr), 1.5);
+    const tierChanged = this.perfTier !== opts.perfTier;
     this.perfTier = opts.perfTier;
     this.emberCount = opts.perfTier === 'eco' ? 15 : 30;
     const bgTotal = opts.perfTier === 'eco' ? 3 : 7;
     const fgTotal = opts.perfTier === 'eco' ? 2 : 4;
     this.bokehCount = Math.min(BOKEH_CAPACITY, bgTotal + fgTotal);
+    if (tierChanged) {
+      for (let i = 0; i < BOKEH_CAPACITY; i += 1) {
+        this.bKind[i] = i >= bgTotal ? 1 : 0;
+      }
+    }
     this.syncMistBufferSize();
   }
 
@@ -246,7 +255,12 @@ export class EmberSoAEngine {
         this.ey[i] += this.evy[i] * FIXED_DT;
         this.elife[i] += FIXED_DT;
 
-        if (this.ey[i] < -18 || this.ex[i] < -36 || this.ex[i] > this.width + 36) {
+        if (
+          this.ey[i] < -18 ||
+          this.ex[i] < -36 ||
+          this.ex[i] > this.width + 36 ||
+          this.elife[i] >= this.emaxLife[i]
+        ) {
           this.resetEmber(i, false);
         }
       }
