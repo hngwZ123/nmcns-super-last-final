@@ -1,0 +1,65 @@
+﻿============================================================
+ĐIỀU HƯỚNG, THANH CÔNG CỤ, PHÍM TẮT & ÂM THANH
+============================================================
+
+--- MENU ĐIỀU HƯỚNG (VI / EN) ---
+
+- cover: Trang bìa / Cover
+- about: Giới Thiệu / About
+- projects: Dự Án / Projects
+- conclusion: Kết Luận / Conclusion
+- files: Tệp bài tập / Assignment Files
+- mystery: Mystery Box / Mystery Box
+
+--- NÚT ĐIỀU KHIỂN CHUNG (VI / EN) ---
+
+- downloadPdf: Tải PDF Portfolio / Download PDF Portfolio
+- effectsOn: Hiệu ứng nền / Background Effects
+- effectsOff: Đã tắt hiệu ứng / Effects Off
+- toggleEffectsAria: Bật hoặc tắt hiệu ứng lửa/hạt nền / Toggle background fire and particle effects
+- toggleThemeDark: Chuyển sang chế độ tối / Switch to dark mode
+- toggleThemeLight: Chuyển sang chế độ sáng / Switch to light mode
+- toggleCursorOn: Tắt con trỏ sao vàng / Disable star reticle cursor
+- toggleCursorOff: Bật con trỏ sao vàng / Enable star reticle cursor
+- langLabel: Đổi ngôn ngữ Việt / Anh / Switch language Vietnamese / English
+- soundOn: Tắt âm thanh nền / Mute ambient sound
+- soundOff: Bật âm thanh nền ấm / Enable warm ambient sound
+- backToTop: Về đầu trang / Back to top
+- zoomIn: Phóng to / Zoom in
+- zoomOut: Thu nhỏ / Zoom out
+- closeLightbox: Đóng ảnh phóng to / Close preview
+
+--- DANH SÁCH NHẠC NỀN (AMBIENT AUDIO TRACKS) ---
+
+1. giữ lấy làm gì - MONSTAR (id: monstar)
+   File: /assets/aistudio/gi__l_y_l_m_g__741398f7.mp3
+2. Lofi (id: lofi)
+   File: /assets/aistudio/YTSave.to_YouTube_Media_NzNQR0930V8_free-lofi-type-beat-be-mine-just-mine-prod-yusei_007_256k_82a5e69d.m4a
+3. seasons - wave to earth (id: seasons)
+   File: /assets/aistudio/YTSave.to_YouTube_Media_CnVVjLOGVoY_wave-to-earth-seasons_008_128k__1__98017b03.m4a
+
+--- BẢNG PHÍM TẮT TOÀN CỤC (KEYBOARD SHORTCUTS) ---
+
+Hệ thống / System:
+  ?       : Bật / tắt bảng phím tắt | Toggle shortcuts modal
+  Esc     : Đóng hộp thoại, menu hoặc lớp phủ đang mở | Close open modal, drawer, or overlay
+  L       : Đổi nhanh ngôn ngữ VI | EN | Toggle language VI | EN
+  T       : Cuộn mượt lên đầu trang | Scroll smoothly to top
+  B       : Cuộn xuống cuối trang | Scroll to bottom (Footer / Conclusion)
+  Ctrl+K  : Mở bảng lệnh nhanh | Open Command Palette
+  Alt+P   : Mở / thoát Bản đồ 3D lái xe (Easter Egg) | Toggle hidden 3D Driving Portfolio
+Điều hướng nhanh / Quick Navigation:
+  G rồi H : Về trang bìa / Hero | Go to Cover / Hero
+  G rồi A : Mục Giới thiệu | Go to About
+  G rồi P : Khu Dự án / Tuần 01–07 | Go to Projects / Weeks 01–07
+  G rồi K : Trang Kết luận | Go to Conclusion
+  G rồi F : Kho tệp PDF gốc | Go to PDF Files Archive
+  1–7     : Mở trực tiếp báo cáo Tuần 01 đến Tuần 07 | Open Week 01 to 07 directly
+  Lưu ý: Tự động bỏ qua khi đang gõ trong ô nhập liệu.
+
+--- BẢNG LỆNH NHANH (COMMAND PALETTE ACTIONS) ---
+
+- Chuyển sang English (EN) / Switch to Tiếng Việt (VI)
+- Tắt / Bật âm thanh / Mute / Enable sound
+- Bật / tắt chế độ đọc Zen / Toggle Zen reading mode
+- Tải PDF toàn bộ Portfolio / Download full web PDF

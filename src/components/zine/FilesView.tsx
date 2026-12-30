@@ -290,6 +290,47 @@ export function FilesView({
               <span>{zipLoading ? `${t.packagingZip} ${zipProgress}%` : t.downloadZip}</span>
             </button>
 
+            <a
+              href="/portfolio-text-export.zip"
+              download="portfolio-text-export.zip"
+              onClick={async (e) => {
+                e.preventDefault();
+                try {
+                  const res = await fetch('/portfolio-text-export.zip');
+                  if (!res.ok) throw new Error('download failed');
+                  const blob = await res.blob();
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'portfolio-text-export.zip';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+                  onNotify?.(
+                    lang === 'vi'
+                      ? 'Đã tải bộ 17 file .txt nội dung Portfolio (.zip)'
+                      : 'Downloaded 17 portfolio text files (.zip)',
+                  );
+                } catch {
+                  onNotify?.(
+                    lang === 'vi'
+                      ? 'Không thể tải tệp .zip nội dung text lúc này.'
+                      : 'Could not download the text .zip archive right now.',
+                  );
+                }
+              }}
+              data-testid="download-text-zip-btn"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#F59E0B]/55 bg-[#F59E0B]/15 px-5 py-2 text-xs font-semibold text-[#B45309] transition-colors hover:bg-[#F59E0B] hover:text-[#070403] dark:text-[#FDE68A] dark:hover:bg-[#F59E0B] dark:hover:text-[#070403] cursor-pointer"
+            >
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {lang === 'vi'
+                  ? 'Tải trọn bộ 17 file .txt (.zip)'
+                  : 'Download 17 Text Files (.zip)'}
+              </span>
+            </a>
+
             {selectedIds.length > 0 && (
               <button
                 type="button"

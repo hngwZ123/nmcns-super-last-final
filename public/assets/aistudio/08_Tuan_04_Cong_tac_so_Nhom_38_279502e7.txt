@@ -1,0 +1,154 @@
+﻿============================================================
+TUẦN 04 — TRẢI NGHIỆM THIẾT LẬP VÀ SỬ DỤNG CÔNG CỤ HỢP TÁC TRỰC TUYẾN
+============================================================
+
+Mã bài: bai-04-together | Poster word: Together
+Danh mục: CỘNG TÁC SỐ
+Ngày nộp: 2026-11-08
+Tệp gốc: Bài tập tuần 4 - Nguyễn Tuấn Hưng.docx | PDF: Bài tập tuần 4 - Nguyễn Tuấn Hưng.pdf
+Từ khóa: Messenger, Google Docs, Google Drive
+
+Tóm tắt: Báo cáo cá nhân Bài tập bắt buộc Chương 4 (Nhóm số 38 — 6 sinh viên): phối hợp trên Messenger, Google Docs và Google Drive (15/11/2026).
+Câu hỏi trọng tâm: Phối hợp nhóm 6 thành viên trực tuyến thế nào để rõ đầu việc và không thất lạc tệp?
+
+Đề bài / Mục tiêu:
+Trong dự án nhóm “Lợi ích của việc sử dụng AI trong quá trình học ngoại ngữ Anh của học sinh, sinh viên” (1/11/2026–7/12/2026), thiết lập và vận hành bộ 3 công cụ: Messenger/Facebook để trao đổi và giao việc, Google Docs để cùng biên soạn kèm Version History và Google Drive để tổ chức thư mục 2 cấp và phân quyền.
+
+--- QUY TRÌNH THỰC HIỆN (READING STEPS) ---
+
+01. Điều phối nhiệm vụ qua Messenger: Tạo nhóm chat riêng cho Nhóm 38, ghim đầu việc kèm deadline, dùng Poll thống nhất lịch họp và cập nhật tiến độ tối thiểu 3 lần/tuần.
+02. Cộng tác văn bản trên Google Docs: Soạn thảo trực tiếp trên bản chung, đối chiếu đóng góp qua Lịch sử phiên bản (Version History) và góp ý bằng Comment / Suggesting.
+03. Tổ chức & phân quyền Google Drive: Xây dựng thư mục 2 cấp (01_DeCuong, 02_TaiLieu_KhaoSat, 03_BanThao_NoiDung), đặt tên [MãNhóm]_[TênĐầuViệc]_[Ngày] và phân quyền Editor / Viewer.
+
+--- KẾT QUẢ, KHÓ KHĂN & KHẮC PHỤC ---
+
+Kết quả đạt được: Hoàn thành 100% cả 5 nhiệm vụ cá nhân đúng hạn trong tuần, duy trì hơn 10 lượt tương tác hỗ trợ nhóm và lưu đủ 11 ảnh minh chứng (Hình 1–9).
+Khó khăn gặp phải: Khó thống nhất khung giờ họp chung, dễ chồng chéo khi nhiều người sửa Google Docs cùng lúc và giai đoạn đầu tên tệp trên Drive còn thiếu nhất quán.
+Cách khắc phục: Dùng Poll chốt khung 21h30–22h30 kèm ghim tóm tắt cuộc họp, phân rõ phạm vi từng mục + trao đổi qua Comment/Suggesting và chuyển tệp cũ vào thư mục Archive.
+Kinh nghiệm học tập và cộng tác số: Hiệu quả làm việc nhóm không chỉ nằm ở công cụ mà ở quy ước sử dụng rõ ràng, giúp chủ động quản lý thời gian, theo sát deadline và trao đổi có trách nhiệm.
+
+Trích dẫn nổi bật (VI): “Hoàn thành 5/5 đầu việc (100%) trong nhóm 6 thành viên nhờ lịch họp 21:30–22:30 và quy tắc đặt tên thống nhất [Nhóm]_[Việc]_[Ngày].”
+
+Ghi chú của Hưng:
+- Điều bất ngờ: Khung giờ họp ngắn 21:30–22:30 đều đặn mỗi tối lại hiệu quả gấp đôi những buổi họp kéo dài cuối tuần.
+- Điều tốn thời gian: Thống nhất một quy ước đặt tên tệp và cập nhật tiến độ cho đủ 6 thành viên trong cùng không gian số.
+- Bài học: Công cụ chỉ hỗ trợ tốt khi cả nhóm cùng chia sẻ một nhịp làm việc rõ ràng và tôn trọng deadline nhau.
+
+--- MINH CHỨNG ĐÍNH KÈM NGUYÊN BẢN ---
+
+[Trang 1] Mở đầu & Khái quát dự án nhóm
+ĐẠI HỌC QUỐC GIA HÀ NỘI
+TRƯỜNG ĐẠI HỌC NGOẠI NGỮ
+────────────── ❖ ──────────────
+BÁO CÁO CÁ NHÂN
+BÀI TẬP BẮT BUỘC CHƯƠNG 4 
+Học phần: Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo
+(Mã lớp HP: VNU1001 QHF9)
+Đề tài: Trải nghiệm cá nhân trong thiết lập và sử dụng công cụ hợp tác trực tuyến (Messenger, Google Docs, Google Drive) tại dự án nhóm môn học
+  | Họ và tên sinh viên: | Nguyễn Tuấn Hưng |
+  | Mã sinh viên: | 26042489 |
+  | Lớp sinh hoạt: | QH2026.F.1.P.1 |
+  | Nhóm dự án: | Nhóm số 38 |
+Hà Nội, ngày 15 tháng 11 năm 2026
+MỞ ĐẦU
+Sự phân tán về thời gian và địa điểm học tập khiến việc phối hợp trực tuyến trở thành một phương thức thiết yếu trong quá trình thực hiện các bài tập nhóm ở bậc đại học. Khi được sử dụng đúng cách, những nền tảng cộng tác số không chỉ giúp các thành viên duy trì tiến độ chung mà còn tạo điều kiện hình thành năng lực tổ chức công việc, tự quản lý và giao tiếp trong môi trường số.
+Trong học phần Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo (VNU1001), nhóm chúng tôi thực hiện dự án với chủ đề: Lợi ích của việc sử dụng AI trong quá trình học ngoại ngữ Anh của học sinh, sinh viên . Dự án diễn ra trong khoảng thời gian từ 1/11/2026 đến 7/12/2026. Ở phạm vi công việc được giao, tôi phụ trách tìm kiếm và nghiên cứu tài liệu, xây dựng một phần nội dung báo cáo, đồng thời quản lý các tệp khảo sát liên quan.
+Từ trải nghiệm triển khai thực tế, báo cáo tập trung mô tả cách tôi thiết lập và khai thác ba nền tảng gồm Messenger/Facebook để trao đổi, điều phối nhiệm vụ; Google Docs phục vụ biên soạn chung; và Google Drive để tổ chức, lưu trữ dữ liệu. Bên cạnh quy trình sử dụng, nội dung cũng xem xét mức độ hữu ích, những trở ngại phát sinh và cách thức xử lý trong quá trình phối hợp.
+I. KHÁI QUÁT DỰ ÁN NHÓM VÀ LỰA CHỌN CÔNG CỤ CỘNG TÁC
+1.1. Bối cảnh triển khai và mục tiêu của dự án
+Dự án được giao cho nhóm gồm 6 sinh viên, với yêu cầu xây dựng một báo cáo hoàn chỉnh thông qua sự phối hợp giữa các thành viên. Trước sự khác biệt về lịch học cũng như thời gian sinh hoạt, nhóm lựa chọn chuyển các hoạt động trao đổi, biên soạn và quản lý tài liệu lên môi trường trực tuyến. Cách tổ chức này hướng đến việc công khai tiến độ, thuận tiện kiểm tra công việc và bảo đảm tài liệu được tập hợp tại một không gian chung.
+1.2. Các nền tảng hợp tác trực tuyến được sử dụng
+Sau khi thống nhất, nhóm đưa vào vận hành ba công cụ tương ứng với ba nhu cầu cơ bản của dự án: trao đổi và phân công, cùng biên soạn nội dung, tổ chức lưu trữ và chia sẻ tệp.
+Bảng 1: Danh mục công cụ hợp tác trực tuyến sử dụng trong dự án nhóm
+  | Nhóm chức năng | Công cụ số | Công dụng trong dự án | Phần việc cá nhân |
+  | --- | --- | --- | --- |
+  | Trao đổi và điều phối nhiệm vụ | Facebook & Messenger | Trao đổi nhanh, ghim đầu việc, nhắc deadline, tổ chức Poll để thống nhất và gọi video họp nhóm. | Tiếp nhận nhiệm vụ kèm deadline, báo cáo tiến độ tối thiểu 3 lần/tuần và chủ động tham gia thảo luận. |
+  | Biên soạn văn bản cộng tác | Google Docs | Cùng chỉnh sửa tài liệu, trao đổi đề xuất qua Comment và tra cứu lịch sử thay đổi. | Viết phần nội dung được giao, cập nhật bản thảo và tiếp thu hoặc phản hồi góp ý của các thành viên. |
+  | Lưu trữ và chia sẻ dữ liệu | Google Drive | Tập hợp tài liệu, xây dựng hệ thống thư mục hai cấp, thống nhất tên tệp và quản lý quyền truy cập. | Tạo thư mục cho phần việc cá nhân, áp dụng quy tắc đặt tên và cấp quyền phù hợp. |
+
+[Trang 2] II. Thiết lập Messenger & Google Docs
+II. QUÁ TRÌNH THIẾT LẬP VÀ VẬN HÀNH CÁC CÔNG CỤ
+2.1. Thiết lập kênh trao đổi và phân công công việc bằng Messenger
+Để duy trì liên lạc xuyên suốt, nhóm tạo một cuộc trò chuyện riêng trên Messenger dành cho dự án. Tôi sử dụng tài khoản hiển thị tên thật cùng ảnh đại diện dễ nhận biết, qua đó hạn chế nhầm lẫn giữa các thành viên. Trong quá trình trao đổi, nhóm tận dụng chức năng ghim tin nhắn để lưu lại những đầu việc quan trọng, đồng thời dùng Poll nhằm thống nhất thời gian họp.
+  [Ảnh minh chứng: Hình 1: Minh chứng thiết lập tài khoản và tham gia nhóm làm việc trên Messenger]
+Các đầu việc được giao kèm phần mô tả và thời hạn hoàn thành cụ thể. Nhờ vậy, toàn bộ nhiệm vụ thuộc phạm vi cá nhân đảm nhận đều có căn cứ để theo dõi, kiểm tra và đối chiếu tiến độ một cách rõ ràng.
+  [Ảnh minh chứng: Hình 2: Minh chứng nhiệm vụ cá nhân được phân công kèm deadline trên Messenger]
+2.2. Phối hợp biên soạn nội dung trên Google Docs
+Nhóm thống nhất sử dụng một tài liệu Google Docs chung làm bản thảo trung tâm của báo cáo. Tôi trực tiếp đảm nhiệm phần Lên ý tưởng, chọn lĩnh vực chuyên ngành và tìm kiếm nội dung ứng dụng AI, đồng thời cập nhật nội dung ngay trên tài liệu để các thành viên có thể theo dõi và phối hợp.
+  [Ảnh minh chứng: Hình 3: Minh chứng đoạn nội dung do cá nhân trực tiếp biên soạn trên Google Docs]
+Thông qua chức năng Lịch sử phiên bản (Version History), quá trình thay đổi tài liệu được lưu lại theo từng thời điểm, tài khoản thao tác và nội dung chỉnh sửa. Đây là cơ sở giúp xác định cụ thể phần việc mà tôi đã đóng góp.
+  [Ảnh minh chứng: Hình 4: Minh chứng lịch sử phiên bản (Version History) ghi nhận đóng góp trên Google Docs]
+Khi cần trao đổi hoặc đề xuất điều chỉnh, tôi sử dụng Comment và Suggesting thay vì sửa trực tiếp mà không thông báo. Nhờ đó, ý kiến của từng thành viên được thể hiện rõ ràng, trong khi nội dung ban đầu vẫn được bảo toàn để nhóm cân nhắc trước khi thống nhất.
+  [Ảnh minh chứng: Hình 5: Minh chứng trao đổi, phản biện qua tính năng bình luận trên Google Docs]
+
+[Trang 3] II. Google Drive & III. Theo dõi tiến độ
+2.3. Sắp xếp tài liệu và quản lý quyền truy cập trên Google Drive
+Trên Google Drive, tôi tổ chức không gian lưu trữ của nhóm theo mô hình thư mục hai cấp. Thư mục dự án chính được chia thành các thư mục chuyên môn gồm 01_DeCuong, 02_TaiLieu_KhaoSat và 03_BanThao_NoiDung. Những tệp thuộc phần việc cá nhân được đặt theo một định dạng thống nhất: [MãNhóm]_[TênĐầuViệc]_[Ngày]. Cách sắp xếp này giúp phân loại tài liệu theo mục đích và rút ngắn thời gian tìm kiếm. 
+  [Ảnh minh chứng: /assets/evidence/week4/hinh6a_drive_folders.png]
+  [Ảnh minh chứng: Hình 6: Minh chứng hệ thống thư mục 2 cấp và quy tắc đặt tên tệp trên Google Drive]
+Việc chia sẻ tài liệu được thực hiện theo đúng nhu cầu sử dụng: thành viên trực tiếp tham gia dự án được cấp quyền chỉnh sửa (Editor), còn những trường hợp chỉ cần tham khảo nội dung được giới hạn ở quyền xem (Viewer).
+  [Ảnh minh chứng: /assets/evidence/week4/hinh7a_drive_share1.png]
+  [Ảnh minh chứng: Hình 7: Minh chứng thiết lập phân quyền truy cập phù hợp trên Google Drive]
+III. THEO DÕI QUÁ TRÌNH THỰC HIỆN VÀ MINH CHỨNG ĐÓNG GÓP CÁ NHÂN
+3.1. Theo dõi đầu việc và kiểm soát tiến độ cá nhân
+Trong thời gian một tuần triển khai dự án, tôi phụ trách năm đầu việc chính và chủ động cập nhật tình hình thực hiện theo từng giai đoạn. Việc báo cáo tiến độ được duy trì ít nhất ba lần trong tuần nhằm giúp nhóm nắm bắt kịp thời mức độ hoàn thành công việc.
+Bảng 2: Danh sách và tiến độ 5 nhiệm vụ cá nhân trong tuần thực hiện dự án
+  | STT | Nội dung công việc cá nhân | Hạn hoàn thành | Số lần cập nhật | Kết quả cuối tuần |
+  | --- | --- | --- | --- | --- |
+  | 1 | Xây dựng đề cương chi tiết cho mục nghiên cứu | Ngày 1 (Thứ Hai) | Cập nhật 2 lần | Hoàn thành 100% |
+  | 2 | Tìm kiếm tài liệu và thiết kế câu hỏi khảo sát | Ngày 3 (Thứ Tư) | Cập nhật 3 lần | Hoàn thành 100% |
+  | 3 | Tổng hợp dữ liệu khảo sát, xây dựng bảng số liệu | Ngày 4 (Thứ Năm) | Cập nhật 3 lần | Hoàn thành 100% |
+  | 4 | Hoàn thiện phần nội dung được giao trên Docs | Ngày 6 (Thứ Bảy) | Cập nhật 4 lần | Hoàn thành 100% |
+  | 5 | Kiểm tra lỗi, thống nhất định dạng và tải tệp lên Drive | Ngày 7 (Chủ Nhật) | Cập nhật 3 lần | Hoàn thành 100% |
+3.2. Minh chứng cập nhật tiến độ định kỳ trên Messenger
+Ở những thời điểm quan trọng của từng nhiệm vụ, tôi thường xuyên gửi thông tin cập nhật, báo cáo tiến độ và trao đổi trực tiếp lên nhóm chat Messenger của nhóm. Các nội dung cập nhật bao gồm trạng thái hoàn thành công việc (đã xong, đang làm hay gặp khó khăn cần hỗ trợ), chia sẻ các tài liệu tham khảo nhanh và thảo luận trực tiếp với trưởng nhóm cùng các thành viên khác để đảm bảo tiến độ chung của dự án nhóm. Việc này giúp mọi người nắm bắt tình hình công việc kịp thời mà không cần chờ đến các buổi họp trực tuyến chính thức.
+  [Ảnh minh chứng: Hình 8: Minh chứng cá nhân cập nhật tiến độ công việc định kỳ trên Messenger]
+3.3. Góp ý, trao đổi và hỗ trợ các thành viên
+Bên cạnh việc hoàn thành nhiệm vụ được giao, tôi đã chủ động tham gia hơn 10 lượt tương tác trong tuần. Các hoạt động này bao gồm việc đọc và nhận xét bản thảo do các thành viên khác phụ trách trực tiếp trên Google Docs, chia sẻ thêm các tài liệu tham khảo hữu ích để làm phong phú nội dung bài báo cáo, cũng như góp mặt đầy đủ và đóng góp ý kiến xây dựng trong các buổi họp nhóm trực tuyến qua Messenger. Qua đó, quá trình làm việc không chỉ dừng lại ở phần việc riêng lẻ mà còn có sự hỗ trợ, tương tác qua lại gắn kết giữa các thành viên để cùng hướng đến chất lượng chung tốt nhất.
+  [Ảnh minh chứng: Hình 9: Minh chứng tương tác chủ động, thảo luận sôi nổi và hỗ trợ thành viên trên Messenger]
+
+[Trang 4] IV–V. Đánh giá, trở ngại & Kết luận
+IV. NHẬN XÉT HIỆU QUẢ CỦA CÁC CÔNG CỤ TRONG QUÁ TRÌNH THỰC HIỆN NHIỆM VỤ
+Việc kết hợp ba nền tảng trên tạo nên một quy trình làm việc tương đối liền mạch. Tuy nhiên, trải nghiệm sử dụng cũng cho thấy mỗi công cụ đều có những lợi thế nhất định và một số giới hạn cần lưu ý.
+4.1. Messenger/Facebook – Trao đổi và điều phối nhiệm vụ
+Ưu điểm: Thông báo được gửi gần như tức thời, giúp các thành viên phản hồi nhanh chóng. Những chức năng như ghim tin nhắn, Poll và gọi video hỗ trợ việc thống nhất công việc, lựa chọn lịch họp mà không cần cài đặt thêm ứng dụng chuyên biệt.
+Hạn chế: Thông tin phân công có thể bị đẩy lên bởi các tin nhắn mới nếu không được ghim hoặc ghi chú cẩn thận. Ngoài ra, những thông báo cá nhân trên mạng xã hội đôi khi làm gián đoạn sự tập trung vào nhiệm vụ học tập.
+4.2. Google Docs – Biên soạn văn bản theo hình thức cộng tác
+Ưu điểm: Nhiều thành viên có thể cùng chỉnh sửa tài liệu theo thời gian thực, nhờ đó giảm nhu cầu gửi qua lại nhiều tệp đính kèm và hạn chế tình trạng tồn tại các bản sao khác nhau. Version History cũng hỗ trợ truy xuất quá trình chỉnh sửa, qua đó làm rõ đóng góp của từng cá nhân.
+Hạn chế: Hoạt động chỉnh sửa phụ thuộc vào chất lượng kết nối Internet. Trong một số trường hợp, việc sao chép nội dung từ nguồn bên ngoài có thể khiến căn lề hoặc phông chữ của tài liệu bị thay đổi, làm phát sinh thêm thao tác định dạng.
+4.3. Google Drive – Lưu trữ và quản trị tài nguyên số
+Ưu điểm: Cơ chế đồng bộ đám mây giúp tài liệu được tập trung tại một nơi, trong khi hệ thống thư mục được phân chia hợp lý hỗ trợ tra cứu nhanh. Bên cạnh đó, khả năng xem trước nhiều định dạng tệp giúp người dùng kiểm tra nội dung mà không nhất thiết phải tải tài liệu về thiết bị.
+Hạn chế: Dung lượng lưu trữ miễn phí có giới hạn. Việc chia sẻ cũng đòi hỏi người quản lý kiểm tra kỹ quyền truy cập, bởi thiết lập thiếu chính xác có thể dẫn đến chỉnh sửa hoặc xóa nhầm tài liệu gốc.
+V. NHỮNG TRỞ NGẠI TRONG PHỐI HỢP NHÓM VÀ GIẢI PHÁP KHẮC PHỤC
+Trong quá trình triển khai, nhóm ghi nhận ba vấn đề nổi bật ảnh hưởng trực tiếp đến khả năng phối hợp. Từ từng tình huống cụ thể, các thành viên đã thống nhất những biện pháp xử lý tương ứng nhằm duy trì tiến độ và hạn chế sai sót.
+5.1. Thách thức thứ nhất: Khó thống nhất thời gian làm việc chung
+Phân tích thách thức: Do các thành viên theo học những lớp tín chỉ khác nhau và có lịch sinh hoạt riêng, quỹ thời gian có thể tham gia họp không đồng nhất. Điều này khiến việc lựa chọn một thời điểm phù hợp với toàn nhóm trở nên khó khăn.
+Giải pháp áp dụng: Tôi đề xuất sử dụng chức năng Poll trên Messenger để các thành viên biểu quyết và tìm ra khung giờ chung từ 21h30 đến 22h30. Với những người không thể tham dự, nhóm ghim bản tóm tắt nội dung cuộc họp lên đầu cuộc trò chuyện để họ vẫn tiếp cận được các quyết định và công việc đã thống nhất.
+5.2. Thách thức thứ hai: Chồng chéo nội dung khi cùng chỉnh sửa Google Docs
+Phân tích thách thức: Việc nhiều người thao tác trên cùng một tài liệu trong cùng thời điểm đôi khi dẫn đến nội dung bị lặp lại hoặc câu chữ của thành viên này bị người khác thay đổi ngoài dự kiến. Nếu thiếu quy ước phối hợp, quá trình biên tập có thể phát sinh bất đồng và mất thêm thời gian rà soát.
+Giải pháp áp dụng: Nhóm xác định rõ phạm vi từng mục và người chịu trách nhiệm chính cho mỗi phần nội dung. Đồng thời, các thành viên được yêu cầu trao đổi thông qua Comment hoặc Suggesting khi muốn đề xuất chỉnh sửa, thay vì tự ý xóa phần nội dung do người khác thực hiện.
+5.3. Thách thức thứ ba: Tệp lưu trữ thiếu tập trung và không thống nhất tên gọi
+Phân tích thách thức: Ở giai đoạn đầu, một số tài liệu được tải lên thư mục chung với cách đặt tên tùy ý. Sự thiếu nhất quán này khiến việc nhận diện, tìm kiếm và xác định phiên bản mới nhất trở nên mất thời gian khi tổng hợp báo cáo.
+Giải pháp áp dụng: Tôi sắp xếp lại hệ thống thư mục hai cấp trên Google Drive, đồng thời áp dụng quy tắc đặt tên chung [MãNhóm]_[TênĐầuViệc]_[NgàyTháng]. Những tệp không còn sử dụng thường xuyên được chuyển vào thư mục lưu trữ riêng (Archive), nhờ đó khu vực làm việc chính được giữ gọn và dễ quản lý hơn.
+KẾT LUẬN VÀ BÀI HỌC KINH NGHIỆM
+Một tuần làm việc với Messenger, Google Docs và Google Drive cho thấy hiệu quả của dự án nhóm không chỉ phụ thuộc vào việc lựa chọn công cụ, mà còn nằm ở cách các thành viên tổ chức và sử dụng chúng. Thông qua quá trình thực hiện nhiệm vụ, tôi có cơ hội củng cố khả năng quản lý thời gian, chủ động theo sát deadline và trao đổi có trách nhiệm trong môi trường số. Việc phân định chức năng cho từng nền tảng, kết hợp với quy ước làm việc rõ ràng, đã hỗ trợ tôi hoàn thành phần việc cá nhân và góp phần duy trì tiến độ chung. Đây cũng là kinh nghiệm thiết thực để thích nghi tốt hơn với phương thức học tập, cộng tác trong môi trường số.
+TÀI LIỆU THAM KHẢO
+1. Đại học Quốc gia Hà Nội (2025), Đề cương chi tiết học phần Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo (VNU1001), Tài liệu lưu hành nội bộ, Hà Nội.
+2. Google Workspace Learning Center (2025), Hướng dẫn cộng tác và quản lý lịch sử phiên bản trên Google Docs, truy cập ngày 10/11/2026.
+3. Google Drive Help (2025), Quản lý tệp tin và phân quyền truy cập an toàn trên Google Drive, truy cập ngày 10/11/2026.
+4. Meta Platforms (2025), Hướng dẫn sử dụng Messenger trong quản lý trao đổi công việc nhóm, truy cập ngày 10/11/2026.
+
+--- ENGLISH SUMMARY ---
+
+Category: DIGITAL COLLABORATION
+Title: Setting Up and Using Online Collaboration Tools
+Subtitle: Coordinating a 6-member team across Messenger, Google Docs, and Google Drive with naming rules, version history, and role permissions.
+Task: Document personal setup and contributions in a 1-week team project using Messenger for coordination, Google Docs for co-writing, and Google Drive for storage.
+Result: Delivered 5/5 assigned tasks (100%) with pinned Messenger updates, Google Docs Suggesting/Version History logs, and a 2-level Drive structure.
+Obstacle: Divergent class schedules, simultaneous editing overwrites, and inconsistent file names slowed team assembly.
+Handling: Used Messenger polls (21:30–22:30 slot), enforced Comment/Suggesting rules, and unified Drive naming as [Group]_[Task]_[Date].
+Steps:
+  01. Channel Setup: Launch dedicated Messenger group with pinned deadlines and meeting polls.
+  02. Co-authoring Docs: Draft sections live with Comment, Suggesting, and Version History audits.
+  03. Drive Governance: Organize 2-level folders with Editor vs Viewer access controls.
+  04. Progress Tracking: Report updates 3+ times weekly and review teammates’ drafts.

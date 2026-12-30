@@ -1,0 +1,82 @@
+﻿============================================================
+KẾT LUẬN, THƯ TRI ÂN & LIÊN HỆ (CONCLUSION & GRATITUDE)
+============================================================
+
+Dòng chạy: Nhật ký sau học phần | VOL. 03 / 04
+Tiêu đề (VI): Kết Luận ( Ghi chú cuối kỳ )
+Khung thử chồng 3 lớp màu: Góc nhỏ của mình.
+Trích dẫn: Công nghệ không thay thế cách nghĩ — nó mở rộng cách một người sắp xếp và chia sẻ góc nhìn của mình.
+Hướng dẫn: Chạm vào từng bản màu để bật hoặc tắt lớp in trên khung trưng bày.
+Các lớp màu: Hổ phách | Đỏ sẫm | Đen tuyền
+
+--- 6 THẺ TỔNG KẾT (TIẾNG VIỆT) ---
+
+[01 / KIẾN THỨC] Chất lượng hơn số lượng nguồn (liên kết: Tuần 02)
+Ban đầu mình cứ tưởng gom thật nhiều đường dẫn là bài sẽ thuyết phục hơn. Tới khi đưa vào bảng so sánh, mình mới thấy một vài nguồn uy tín đúng trọng tâm có giá trị hơn hẳn hàng loạt bài tổng hợp không rõ bối cảnh.
+
+[02 / KỸ NĂNG] Đặt câu hỏi có chủ đích (liên kết: Tuần 03)
+Muốn nhận câu trả lời hữu ích, trước hết mình phải biết mình đang cần gì: gợi ý phản biện, kiểm tra ngữ pháp hay giải thích dễ hiểu. Khi nói rõ bối cảnh và giới hạn nguồn, kết quả trả về bớt lan man đi rất nhiều.
+
+[03 / HẠN CHẾ] Dễ phân tán khi mở quá nhiều kênh (liên kết: Tuần 04)
+Trong giai đoạn chạy tiến độ nhóm, việc nhắn tin ở một app nhưng sửa bài và lưu hạn nộp ở hai nơi khác khiến mình từng bỏ lỡ một nhận xét quan trọng ngay sát ngày tổng duyệt.
+
+[04 / KHẮC PHỤC] Gom mọi thứ về một luồng cố định (liên kết: Tuần 01)
+Mình bắt đầu từ thao tác cơ bản trong File Explorer: lưu bài vào thư mục riêng ngoài ổ hệ thống, đặt tên rõ ràng không dấu và cẩn trọng giữa Delete thường với Shift + Delete, đồng thời giữ góp ý nhóm ngay trên Google Docs để ai đọc cũng theo kịp mạch.
+
+[05 / ỨNG DỤNG] Trình bày thoáng cho người đọc (liên kết: Tuần 05)
+Cách tiết chế chữ thừa và giữ khoảng nghỉ rõ ràng không chỉ làm bài slide đẹp hơn mà còn rất hợp với cách làm tài liệu ôn tập. Cứ mỗi ý chính đi kèm một ví dụ cụ thể là dễ nhớ hơn hẳn.
+
+[06 / ĐỊNH HƯỚNG] Giữ tiếng nói riêng khi học cùng AI (liên kết: Tuần 06)
+Ở các môn chuyên ngành sắp tới tại ULIS-VNU, mình sẽ luôn tự phác thảo suy nghĩ trước khi dùng AI hỗ trợ, đồng thời ghi chú ngắn những gì mình đã chỉnh sửa để bảo toàn tính minh bạch và chiều sâu cá nhân.
+
+--- 6 REFLECTION CARDS (ENGLISH) ---
+
+[01 / KNOWLEDGE] Source quality beats raw quantity
+At first I assumed more links meant a stronger report. Comparing them side by side showed a few credible, focused sources outweigh dozens of unverified summaries.
+
+[02 / SKILLS] Ask with clear intention
+Useful AI answers start from knowing what you actually need: critique, grammar polish, or plain explanation. Defining context and limits cuts filler dramatically.
+
+[03 / CHALLENGE] Easy to scatter across too many apps
+During group deadlines, chatting in one app while editing drafts elsewhere caused me to nearly miss a crucial review comment right before final submission.
+
+[04 / FIX] Anchor everything to one workflow
+I started with clean File Explorer folders, consistent ASCII naming, careful Delete vs Shift+Delete checks, and keeping all team feedback directly inside Google Docs.
+
+[05 / APPLICATION] Design breathing room for readers
+Whether writing an academic report or designing an infographic, hierarchy, short paragraphs, and balanced contrast let readers grasp key points without fatigue.
+
+[06 / OUTLOOK] Keep your own voice with AI
+AI speeds up outlining and language checks, yet judgment, cultural empathy, and academic responsibility always belong to the learner submitting the work.
+
+--- THƯ TRI ÂN MÔN HỌC (TIẾNG VIỆT) ---
+
+Kicker: GỬI LỜI CẢM ƠN · 2026
+Tiêu đề: Thư tri ân môn học
+Em xin gửi lời cảm ơn chân thành đến giảng viên học phần Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo đã xây dựng lộ trình học trực tuyến mạch lạc, hệ thống học liệu rõ ràng cùng những hướng dẫn và phản hồi kịp thời xuyên suốt khóa học. Đồng thời, em cũng cảm ơn các bạn trong lớp đã phối hợp ăn ý và hỗ trợ nhau hiệu quả qua các hoạt động làm việc nhóm trực tuyến.
+
+Qua bảy bài tập thực tế, điều quý giá nhất em nhận được không chỉ là kỹ năng dùng công cụ số hay viết prompt hiệu quả, mà là ý thức giữ vững liêm chính học thuật và sử dụng AI một cách tỉnh táo, có trách nhiệm. Hành trang này chắc chắn sẽ theo em trong suốt chặng đường học tập và nghiên cứu phía trước.
+
+Ký tên: Nguyễn Tuấn Hưng · MSSV 26042489 · QH2026
+
+--- GRATITUDE NOTE (ENGLISH) ---
+
+Kicker: WITH GRATITUDE · 2026
+Title: Gratitude Note
+I would like to express my sincere thanks to the lecturer of Introduction to Digital Technology and AI Applications for designing a clear online curriculum, well-structured materials, and timely remote guidance throughout the course. I am also grateful to my classmates for collaborating smoothly and supporting one another across our online group milestones.
+
+Across these seven assignments, the most meaningful takeaway has been more than digital tools or structured prompting—it has been the commitment to academic integrity and mindful, responsible AI use. These habits will stay with me throughout the rest of my studies and research.
+
+Sign-off: Nguyễn Tuấn Hưng · MSSV 26042489 · QH2026
+
+--- LIÊN HỆ, MÃ QR & GỬI LỜI NHẮN ---
+
+Email: kayash0904@gmail.com
+Portfolio URL: https://nguyentuanhung-portfolio.vercel.app/
+QR Kicker (VI): Liên hệ & Chia sẻ nhanh — Kết nối & mã QR truy cập Portfolio
+Gợi ý QR (VI): Quét để mở trực tiếp portfolio trên điện thoại hoặc chèn vào slide thuyết trình.
+QR Hint (EN): Scan to open the portfolio on mobile or place directly inside printed reports and slides.
+Chủ đề gợi ý form Gửi lời nhắn (VI): Góp ý Portfolio | Trao đổi bài tập | Liên hệ học tập
+Subject presets (EN): Portfolio Feedback | Assignment Discussion | Study Inquiry
+Placeholder (VI): Nhập góp ý hoặc câu hỏi cho Tuấn Hưng...
+Placeholder (EN): Write feedback or questions for Tuan Hung...

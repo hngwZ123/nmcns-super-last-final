@@ -1,0 +1,43 @@
+﻿============================================================
+TỪ ĐIỂN THUẬT NGỮ HỌC THUẬT & KỸ THUẬT (GLOSSARY)
+============================================================
+
+1. ULIS-VNU
+   VI: Trường Đại học Ngoại ngữ — Đại học Quốc gia Hà Nội, đơn vị đào tạo nơi thực hiện học phần.
+   EN: University of Languages and International Studies — Vietnam National University, Hanoi.
+
+2. QH2026
+   VI: Khóa tuyển sinh đại học chính quy năm 2026 của Đại học Quốc gia Hà Nội.
+   EN: The 2026 undergraduate cohort admitted to Vietnam National University, Hanoi.
+
+3. R-C-T-E
+   VI: Khung viết prompt 4 thành phần: Role (Vai trò), Context (Bối cảnh), Task (Nhiệm vụ), Examples (Ví dụ mẫu).
+   EN: A 4-part prompt framework: Role, Context, Task, and Examples for structured AI responses.
+
+4. Chain-of-Thought
+   VI: Kỹ thuật gợi mở AI suy luận từng bước trước khi kết luận, giúp giảm sai sót logic.
+   EN: A prompting technique asking AI to reason step-by-step before answering to reduce logical errors.
+
+5. Prompt Injection
+   VI: Kiểu tấn công chèn chỉ dẫn độc hại vào dữ liệu đầu vào nhằm làm lệch hành vi ban đầu của mô hình AI.
+   EN: An attack inserting hidden instructions into input data to override an AI model’s original intent.
+
+6. Halation
+   VI: Hiệu ứng quầng sáng đỏ-hổ phách mềm quanh vùng tương phản cao trên phim 35mm cổ điển.
+   EN: A soft crimson-amber glow blooming around bright highlights in classic 35mm celluloid film.
+
+7. CRAAP
+   VI: Thang đánh giá nguồn tin học thuật: Tính cập nhật, Mức liên quan, Uy tín tác giả, Độ chính xác, Mục đích.
+   EN: Academic source rubric: Currency, Relevance, Authority, Accuracy, and Purpose.
+
+8. A4 Print CSS
+   VI: Bộ quy tắc @media print tối ưu trang web thành bố cục giấy A4 sạch sẽ, giữ nguyên dấu tiếng Việt và hình ảnh.
+   EN: Dedicated @media print rules formatting web content into crisp A4 pages with intact fonts and imagery.
+
+9. Zotero
+   VI: Phần mềm quản lý tài liệu tham khảo mã nguồn mở hỗ trợ lưu trữ, gắn thẻ và trích dẫn APA/MLA tự động.
+   EN: Open-source reference manager for organizing sources, tagging papers, and generating APA/MLA citations.
+
+10. Canva
+   VI: Nền tảng thiết kế đồ họa trực tuyến dùng để dựng Infographic, slide thuyết trình và bố cục học thuật.
+   EN: Web-based design studio used to craft infographics, slide decks, and academic visual layouts.

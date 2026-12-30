@@ -1,0 +1,92 @@
+﻿============================================================
+TUẦN 01 — THỰC HÀNH QUẢN LÝ TỆP TIN VÀ THƯ MỤC TRÊN WINDOWS
+============================================================
+
+Mã bài: bai-01-archive | Poster word: Archive
+Danh mục: QUẢN LÝ TỆP TIN
+Ngày nộp: 2026-10-17
+Tệp gốc: Bài tập tuần 1 - Nguyễn Tuấn Hưng.docx | PDF: Bài tập tuần 1 - Nguyễn Tuấn Hưng.pdf
+Từ khóa: File Explorer, Copy vs Cut, Thùng rác
+
+Tóm tắt: Thực hiện trọn vẹn 12 thao tác cơ bản trong File Explorer: tạo, đổi tên, sao chép, di chuyển, xóa và khôi phục tệp tin từ Thùng rác.
+Câu hỏi trọng tâm: Thao tác tệp tin trên File Explorer thế nào cho đúng và tránh mất dữ liệu?
+
+Đề bài / Mục tiêu:
+Bài tập tuần 1 thực hành trực tiếp trên Windows File Explorer (mở bằng Windows + E), truy cập thư mục Tài liệu (Documents) để tạo thư mục Thuchanh_NguyenTuanHung, tạo và đổi tên tệp văn bản, tạo thư mục con TaiLieu, phân biệt Sao (Copy) với Cắt (Cut), thực hiện xóa thường (Delete), xóa hẳn (Shift + Delete) và Khôi phục (Restore) từ Thùng rác.
+
+--- QUY TRÌNH THỰC HIỆN (READING STEPS) ---
+
+01. Mở File Explorer & vào Documents: Nhấn Windows + E (hoặc chọn biểu tượng thư mục vàng), mở mục Tài liệu (Documents) để tạo nơi lưu bài thực hành.
+02. Tạo thư mục, tệp tin & đổi tên: Tạo thư mục Thuchanh_NguyenTuanHung, tạo tệp GhiChu.txt rồi đổi tên thành GhiChuQuanTrong.txt và tạo thư mục con TaiLieu.
+03. Phân biệt Sao (Copy) và Cắt (Cut): Sao chép GhiChuQuanTrong.txt (Ctrl + C → Ctrl + V) vào TaiLieu; tạo DiChuyen.txt và di chuyển hẳn (Ctrl + X → Ctrl + V) vào TaiLieu.
+04. Xóa thường, xóa hẳn & khôi phục: Xóa GhiChuQuanTrong.txt vào Thùng rác, dùng Shift + Delete xác nhận xóa vĩnh viễn DiChuyen.txt, sau đó vào Thùng rác chọn Khôi phục.
+
+--- KẾT QUẢ, KHÓ KHĂN & KHẮC PHỤC ---
+
+Kết quả đạt được: Hoàn thành trọn vẹn 12 bước kèm 16 ảnh chụp màn hình thực tế (ngày 17/10/2026), phân biệt rõ thao tác sao chép/di chuyển và hai mức độ xóa tệp.
+Khó khăn gặp phải: Người mới rất dễ nhầm giữa Copy (giữ lại bản gốc) và Cut (dời hẳn tệp khỏi chỗ cũ), hoặc nhấn Shift + Delete mà chưa đọc kỹ hộp thoại cảnh báo.
+Cách khắc phục: Ưu tiên dùng Delete thông thường để tệp còn nằm trong Thùng rác có thể Khôi phục khi cần, và đặt tên thư mục không dấu kèm họ tên sinh viên.
+Nền tảng cho các học phần tiếp theo: Quản lý thư mục dữ liệu tách khỏi ổ hệ thống và dùng thành thạo phím tắt (Windows + E, Ctrl + C/X/V) giúp giảm rủi ro thất lạc bài làm khi học nhiều môn cùng lúc.
+
+Ghi chú của Hưng:
+- Điều bất ngờ: Chỉ cần đổi cách đặt tên sang chuẩn có số thứ tự và ngày tháng, thời gian tìm lại tệp cũ giảm xuống còn vài giây.
+- Điều tốn thời gian: Rà soát toàn bộ ảnh chụp minh chứng cũ để xóa bản trùng và phân loại đúng nhánh thư mục học phần.
+- Bài học: Kỷ luật lưu trữ số là nền móng thầm lặng giúp mọi bài nhóm sau đó không bị thất lạc tài liệu.
+
+--- MINH CHỨNG ĐÍNH KÈM NGUYÊN BẢN ---
+
+[Trang 1] Bước 1–4
+1.         Mở File Explorer: Nhấn tổ hợp phím Windows + E hoặc nhấp vào biểu tượng thư mục màu vàng trên thanh tác vụ.
+  [Ảnh minh chứng: /assets/evidence/week1/step01_open_explorer.png]
+2.         Truy cập ổ đĩa/thư mục: Ở cột bên trái, nhấp vào This PC, sau đó nhấp đúp vào một ổ đĩa không phải ổ hệ thống (ví dụ: ổ D: hoặc E:). Nếu chỉ có ổ C:, hãy vào thư mục Documents.
+  [Ảnh minh chứng: /assets/evidence/week1/step02_open_documents.png]
+3.         Tạo thư mục mới: Nhấp chuột phải vào một khoảng trống -> chọn New -> Folder. Đặt tên thư mục là ThucHanh_hotensinhvien (ví dụ: ThucHanh_NguyenVanA). Nhấn Enter.
+  [Ảnh minh chứng: /assets/evidence/week1/step03_create_folder.png]
+4.         Vào thư mục vừa tạo: Nhấp đúp vào thư mục ThucHanh_NguyenVanA.
+  [Ảnh minh chứng: /assets/evidence/week1/step04_enter_folder.png]
+
+[Trang 2] Bước 5–7
+5.         Tạo tệp tin văn bản: Nhấp chuột phải vào khoảng trống -> New -> Text Document. Đặt tên là GhiChu.txt. Nhấn Enter.
+  [Ảnh minh chứng: /assets/evidence/week1/step05_create_ghichu.png]
+6.         Đổi tên tệp tin: Nhấp chuột phải vào tệp GhiChu.txt -> chọn Rename. Đổi tên thành GhiChuQuanTrong.txt. Nhấn Enter.
+  [Ảnh minh chứng: /assets/evidence/week1/step06_rename_ghichuquantrong.png]
+7.         Tạo thư mục con: Trong thư mục ThucHanh_NguyenVanA, nhấp chuột phải -> New -> Folder. Đặt tên là TaiLieu.
+  [Ảnh minh chứng: /assets/evidence/week1/step07_create_tailieu.png]
+
+[Trang 3] Bước 8–9
+8.         Sao chép tệp tin (Copy & Paste):
+  * Nhấp chuột phải vào tệp GhiChuQuanTrong.txt -> chọn Copy (hoặc chọn tệp rồi nhấn Ctrl + C).
+  * Nhấp đúp vào thư mục TaiLieu, nhấp chuột phải vào khoảng trống bên trong -> chọn Paste (hoặc nhấn Ctrl + V). Bây giờ bạn có một bản sao của tệp trong thư mục TaiLieu.
+  [Ảnh minh chứng: /assets/evidence/week1/step08a_copy_file.png]
+  [Ảnh minh chứng: /assets/evidence/week1/step08b_paste_tailieu.png]
+9.         Di chuyển tệp tin (Cut & Paste):
+  * Quay lại thư mục ThucHanh_NguyenVanA. Tạo một tệp mới tên là DiChuyen.txt.
+  * Nhấp chuột phải vào tệp DiChuyen.txt -> chọn Cut (hoặc chọn tệp rồi nhấn Ctrl + X).
+  * Nhấp đúp vào thư mục TaiLieu, nhấp chuột phải vào khoảng trống bên trong -> chọn Paste (hoặc nhấn Ctrl + V). Tệp gốc đã biến mất khỏi vị trí cũ và chỉ còn ở vị trí mới.
+  [Ảnh minh chứng: /assets/evidence/week1/step09a_cut_dichuyen.png]
+  [Ảnh minh chứng: /assets/evidence/week1/step09b_paste_dichuyen.png]
+
+[Trang 4] Bước 10–12
+10. Xóa tệp tin: Trong thư mục TaiLieu, nhấp chuột phải vào tệp GhiChuQuanTrong.txt -> chọn Delete. Tệp sẽ được chuyển vào Thùng rác (Recycle Bin).
+  [Ảnh minh chứng: /assets/evidence/week1/step10_delete_copy.png]
+11. Xóa vĩnh viễn: Chọn tệp DiChuyen.txt, nhấn giữ phím Shift và nhấn phím Delete. Một cảnh báo sẽ hiện ra. Nếu đồng ý, tệp sẽ bị xóa vĩnh viễn mà không qua Thùng rác.
+  [Ảnh minh chứng: /assets/evidence/week1/step11a_select_dichuyen.png]
+  [Ảnh minh chứng: /assets/evidence/week1/step11b_confirm_perm_delete.png]
+12. Khôi phục từ Thùng rác (Tùy chọn): Tìm biểu tượng Recycle Bin trên màn hình nền, nhấp đúp để mở. Tìm tệp GhiChuQuanTrong.txt đã xóa, nhấp chuột phải vào nó và chọn Restore. Tệp sẽ quay trở lại vị trí ban đầu.
+  [Ảnh minh chứng: /assets/evidence/week1/step12a_recycle_bin_restore.png]
+  [Ảnh minh chứng: /assets/evidence/week1/step12b_restored_file.png]
+
+--- ENGLISH SUMMARY ---
+
+Category: FILE MANAGEMENT
+Title: File and Folder Management Practice on Windows
+Subtitle: Organizing academic directory trees, verifying Copy vs Cut workflows, and safely practicing Delete vs Shift+Delete recovery in Windows File Explorer.
+Task: Create a structured multi-level academic folder system, practice file operations without risking originals, and document every Windows File Explorer step.
+Result: Completed a clean hierarchical folder tree with consistent ASCII naming and verified recovery workflow between Recycle Bin and permanent deletion.
+Obstacle: Initial nested folders risked breaking paths and mixing draft copies with final submission files.
+Handling: Separated raw drafts from final exports in dedicated archive folders outside system directories and double-checked targets before deleting.
+Steps:
+  01. Directory Design: Build a clear multi-level folder hierarchy separated by week and file type.
+  02. Copy vs Cut Check: Verify source persistence when copying versus moving across folders.
+  03. Safe Deletion: Compare standard Delete recovery from Recycle Bin against permanent Shift+Delete.
+  04. Evidence Log: Capture sequential screenshots proving each completed operation.

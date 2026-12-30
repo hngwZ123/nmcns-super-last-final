@@ -1,0 +1,135 @@
+﻿============================================================
+TUẦN 06 — SỬ DỤNG TRÍ TUỆ NHÂN TẠO CÓ TRÁCH NHIỆM TRONG HỌC TẬP VÀ NGHIÊN CỨU
+============================================================
+
+Mã bài: bai-06-ethics | Poster word: Ethics
+Danh mục: AI CÓ TRÁCH NHIỆM
+Ngày nộp: 2026-11-22
+Tệp gốc: Bài tập tuần 6 - Nguyễn Tuấn Hưng.docx | PDF: Bài tập tuần 6 - Nguyễn Tuấn Hưng.pdf
+Từ khóa: Liêm chính học thuật, 7 nguyên tắc, Minh bạch AI
+
+Tóm tắt: Đối chiếu bối cảnh ULIS với hướng dẫn University of Sydney, thử nghiệm quy trình 6 bước kiểm chứng, 7 nguyên tắc cá nhân và infographic “AI CÓ TRÁCH NHIỆM”.
+Câu hỏi trọng tâm: Nhờ AI tới đâu thì còn là học, tới đâu là để nó nghĩ hộ?
+
+Đề bài / Mục tiêu:
+Phân tích việc sử dụng AI có trách nhiệm trong bối cảnh ULIS (đối chiếu cách phân loại đánh giá của University of Sydney), thực hành xây dựng bài luận tiếng Anh “Responsible Use of Artificial Intelligence in University Learning” với nhật ký prompt theo từng công đoạn và đúc kết 7 nguyên tắc cá nhân.
+
+--- QUY TRÌNH THỰC HIỆN (READING STEPS) ---
+
+01. Phạm vi chính sách & góc nhìn quốc tế: Phân biệt rõ nguyên tắc học thuật tại ULIS với hướng dẫn cụ thể của University of Sydney về bài cấm AI, bài được phép và yêu cầu khai báo.
+02. Thực hành bài luận qua quy trình 6 bước: Dùng AI hỗ trợ dàn ý, ý tưởng và rà lỗi câu chữ; tự thực hiện Đọc phân loại → Kiểm chứng → Đánh giá → Viết lại → Rà soát → Công khai.
+03. Đúc kết 7 nguyên tắc & Infographic: Hệ thống hóa 7 cam kết thực hành cá nhân (đúng mục đích, tự tư duy trước, kiểm chứng, minh bạch, quyền tác giả, bảo vệ dữ liệu, chịu trách nhiệm cuối cùng).
+
+--- KẾT QUẢ, KHÓ KHĂN & KHẮC PHỤC ---
+
+Kết quả đạt được: Báo cáo gồm nhật ký 5 prompt, quy trình 6 bước xử lý đầu ra, bảng 7 nguyên tắc và infographic “AI CÓ TRÁCH NHIỆM”.
+Khó khăn gặp phải: AI viết trơn tru mà vẫn có thể sai, bịa nguồn, thiên lệch, và mình dễ lỡ tay đưa thông tin cá nhân lên.
+Cách khắc phục: Nhờ AI từng khúc nhỏ, tự tìm nguồn gốc kiểm tra rồi mới trích, và có mẫu khai báo dùng AI.
+Nguyên tắc an toàn cho sinh viên ULIS: Xem quy định môn trước khi dùng AI, lập luận là của mình, dùng công cụ gì tới đâu thì nói thật.
+
+Ghi chú của Hưng:
+- Điều bất ngờ: Mấy tình huống “vùng xám” khó trả lời hơn nhiều so với quy tắc đúng sai ghi trên giấy.
+- Điều tốn thời gian: Nghĩ cho ra khi nào được nhờ AI, khi nào phải tự làm, rồi viết thành lời.
+- Bài học: Nói thẳng mình dùng AI ở đâu không làm bài kém đi, người đọc còn tin hơn.
+
+--- MINH CHỨNG ĐÍNH KÈM NGUYÊN BẢN ---
+
+[Trang 1] 1. Khái quát sử dụng AI tại đại học
+SỬ DỤNG TRÍ TUỆ NHÂN TẠO CÓ TRÁCH NHIỆM
+TRONG HỌC TẬP VÀ NGHIÊN CỨU
+BÁO CÁO
+  | Họ và tên sinh viên: | Nguyễn Tuấn Hưng |
+  | Mã sinh viên: | 26042489 |
+  | Lớp sinh hoạt: | QH2026.F.1.P.1 |
+1. KHÁI QUÁT VỀ VIỆC SỬ DỤNG AI TRONG MÔI TRƯỜNG ĐẠI HỌC
+1.1. Bối cảnh và ý nghĩa
+Trí tuệ nhân tạo tạo sinh đang trở thành một phần quen thuộc trong hoạt động học tập ở bậc đại học. Những hệ thống hội thoại, công cụ hỗ trợ viết, dịch thuật, tìm kiếm và phân tích dữ liệu có thể giúp người học tiếp cận vấn đề nhanh hơn, mở rộng góc nhìn và thử nghiệm nhiều cách diễn đạt. Khi được sử dụng đúng mục đích, AI có thể đóng vai trò như một trợ lý học tập: gợi mở câu hỏi, giải thích khái niệm khó, đề xuất cấu trúc bài viết hoặc hỗ trợ rà soát ngôn ngữ.
+Tuy vậy, khả năng tạo câu trả lời trôi chảy không đồng nghĩa với độ chính xác. AI đôi khi đưa ra thông tin sai, nguồn tham khảo không tồn tại, lập luận thiếu căn cứ hoặc nội dung thiên lệch. Nếu người học sao chép kết quả mà không kiểm tra, công cụ hỗ trợ có thể làm suy giảm quá trình tự suy nghĩ, gây nhầm lẫn về quyền tác giả và ảnh hưởng đến tính trung thực học thuật. Vì thế, vấn đề cốt lõi không nằm ở việc có sử dụng AI hay không, mà ở cách sử dụng, mức độ can thiệp và trách nhiệm của người nộp sản phẩm.
+1.2. Phạm vi chính sách và định hướng tại ULIS
+Trong phạm vi báo cáo này, Trường Đại học Ngoại ngữ – Đại học Quốc gia Hà Nội (ULIS) được chọn làm bối cảnh xem xét. Khi chưa có văn bản nội bộ cụ thể được cung cấp để đối chiếu, không nên khẳng định nhà trường đã ban hành một quy định thống nhất, chi tiết cho mọi hình thức sử dụng AI. Do đó, phần đánh giá dưới đây phân biệt giữa nguyên tắc học thuật cần tuân thủ và đề xuất thực hành dành cho sinh viên; người học cần kiểm tra đề cương học phần, hướng dẫn của giảng viên và các quy định chính thức đang có hiệu lực trước khi áp dụng.
+Có thể khái quát các yêu cầu nền tảng đối với người học như sau: bài làm phải phản ánh năng lực và đóng góp thực chất của sinh viên; thông tin, dữ liệu và tài liệu tham khảo cần được kiểm chứng; không trình bày sản phẩm do hệ thống tạo ra như thể hoàn toàn do mình thực hiện; đồng thời phải tuân thủ yêu cầu riêng của từng môn học về việc được phép, hạn chế hoặc không được phép dùng AI.
+1.3. Đối chiếu với cách tiếp cận quốc tế
+Một ví dụ cụ thể là University of Sydney, nơi hướng dẫn hiện hành phân loại nhiệm vụ đánh giá theo mức độ được phép dùng AI. Đề cương học phần cần chỉ rõ AI bị cấm, được phép, hay chỉ được dùng trong một số công đoạn; với bài đánh giá mở, sinh viên phải khai báo việc sử dụng AI, còn các bài kiểm tra có giám sát thường bị hạn chế trừ khi có cho phép rõ ràng. Nhà trường cũng yêu cầu người học kiểm tra đầu ra, không tạo nguồn giả và không đưa tài liệu giảng dạy, thông tin cá nhân hoặc dữ liệu nhạy cảm vào công cụ công khai. Cách tiếp cận này cho thấy quy định hiệu quả cần gắn với mục tiêu đánh giá: nếu bài tập nhằm đo năng lực viết độc lập, việc để AI viết thay có thể làm sai lệch kết quả; nếu nhiệm vụ nhằm rèn kỹ năng đánh giá đầu ra AI, việc sử dụng công cụ có thể là một phần hợp lệ khi được hướng dẫn.
+1.4. Nhận xét
+Theo quan điểm của người viết, cách tiếp cận phù hợp là xem AI như một công cụ có điều kiện, không phải người làm bài thay. Nhà trường nên công bố hướng dẫn dễ tra cứu, còn giảng viên cần nêu rõ giới hạn sử dụng cho từng nhiệm vụ. Sinh viên cần chủ động hỏi lại khi yêu cầu chưa rõ, lưu dấu quá trình làm việc và chịu trách nhiệm cuối cùng đối với mọi nội dung đã nộp.
+
+[Trang 2] 2. Nhiệm vụ học tập có AI hỗ trợ
+2. THỰC HIỆN NHIỆM VỤ HỌC TẬP CÓ SỰ HỖ TRỢ CỦA AI
+2.1. Nhiệm vụ được lựa chọn
+Nhiệm vụ minh họa là xây dựng một bài luận ngắn bằng tiếng Anh với chủ đề: “Responsible Use of Artificial Intelligence in University Learning”. Mục tiêu của nhiệm vụ là phân tích lợi ích, giới hạn và rủi ro khi sinh viên đưa AI vào quá trình học; từ đó đề xuất cách sử dụng giúp tăng hiệu quả nhưng vẫn bảo toàn tư duy độc lập và tính liêm chính học thuật.
+2.2. Nhật ký prompt và mục đích sử dụng
+  | Prompt đã sử dụng | Mục đích |
+  | --- | --- |
+  | Suggest a clear outline for an essay on responsible AI use in university learning. | Tạo cấu trúc ban đầu và xác định các luận điểm chính. |
+  | List potential benefits and risks of generative AI for university students. | Mở rộng góc nhìn, tạo danh sách ý để tự chọn lọc. |
+  | Explain how students can verify AI-generated claims and references. | Tìm gợi ý về quy trình kiểm chứng thông tin. |
+  | Provide a practical example of transparent AI disclosure in a student assignment. | Tham khảo cách trình bày việc có sử dụng AI. |
+  | Review this paragraph for grammar and clarity without adding new claims: [đoạn tự viết]. | Rà soát ngôn ngữ, giữ nguyên nội dung do người viết xây dựng. |
+Các prompt trên được thiết kế theo hướng yêu cầu hỗ trợ từng công đoạn, thay vì giao toàn bộ nhiệm vụ cho hệ thống. Đặc biệt, prompt rà soát ngôn ngữ giới hạn rõ phạm vi chỉnh sửa và yêu cầu không tự bổ sung luận điểm chưa được người viết xác nhận.
+2.3. Tóm tắt đầu ra và cách chọn lọc
+Ở bước lên ý tưởng, AI gợi ý chia nội dung thành ba nhóm: cơ hội hỗ trợ học tập, nguy cơ khi phụ thuộc và nguyên tắc sử dụng có trách nhiệm. Các nhóm ý này giúp định hình bố cục, nhưng không được xem là kết luận đã được chứng minh. Người viết tiếp tục lựa chọn những luận điểm phù hợp với mục tiêu bài luận, loại bỏ ý trùng lặp và yêu cầu hệ thống giải thích các khái niệm chưa rõ.
+Khi tìm ví dụ, AI có thể đưa ra tình huống như dùng chatbot để diễn giải một khái niệm, dùng công cụ dịch để đối chiếu cách diễn đạt hoặc dùng trợ lý viết để phát hiện lỗi ngữ pháp. Những ví dụ này chỉ được giữ lại sau khi người viết đánh giá tính phù hợp. Các dữ kiện cụ thể, số liệu, tên nghiên cứu và trích dẫn do AI đề xuất phải được truy tìm ở nguồn gốc độc lập; nếu không xác minh được thì không đưa vào bài.
+2.4. Đánh giá, chỉnh sửa và hoàn thiện
+Người viết không tiếp nhận nguyên trạng câu trả lời do AI tạo ra. Quy trình xử lý được thực hiện qua các bước sau:
+  | Bước | Cách thực hiện |
+  | --- | --- |
+  | 1. Đọc và phân loại | Đọc toàn bộ đầu ra, tách ý tưởng, dữ kiện, ví dụ và nhận định. |
+  | 2. Kiểm chứng | Đối chiếu thông tin có thể kiểm tra với tài liệu học thuật hoặc nguồn chính thức. |
+  | 3. Đánh giá lập luận | Xem xét ý nào liên quan trực tiếp đến câu hỏi, ý nào thiếu căn cứ hoặc thiên lệch. |
+  | 4. Viết lại | Tự diễn đạt bằng cấu trúc và lập luận của người viết; không ghép nối máy móc các câu AI. |
+  | 5. Rà soát | Kiểm tra tính mạch lạc, ngữ pháp, trích dẫn và sự nhất quán giữa luận điểm với bằng chứng. |
+  | 6. Công khai | Mô tả trung thực công cụ đã dùng và công đoạn AI đã hỗ trợ. |
+Ví dụ, thay vì giữ một nhận định chung chung như “AI makes learning better”, người viết cần làm rõ AI hỗ trợ ở khía cạnh nào, trong điều kiện nào và giới hạn ra sao. Một cách diễn đạt thận trọng hơn là: “AI-based tools may support learning by offering explanations and feedback, but their usefulness depends on the accuracy of the output and the student's ability to evaluate it.” Cách viết này tránh biến một khả năng thành kết luận tuyệt đối.
+2.5. Tích hợp và khai báo việc sử dụng AI
+Trong nhiệm vụ minh họa, AI được dùng để gợi ý bố cục, mở rộng câu hỏi, đề xuất ví dụ và rà soát ngôn ngữ. Việc xác định luận điểm cuối cùng, lựa chọn bằng chứng, kiểm tra độ tin cậy, diễn giải và hoàn thiện bài viết thuộc trách nhiệm của người học. Nếu giảng viên yêu cầu khai báo, sinh viên cần mô tả đúng công cụ, mục đích và phạm vi sử dụng; không nên dùng một câu khai báo chung chung nếu thực tế AI đã tham gia nhiều công đoạn.
+Ví dụ khai báo bằng tiếng Anh: “I used ChatGPT to brainstorm possible sections, generate questions for further investigation, and review language clarity. I independently selected and verified the information, developed the arguments, and made the final decisions about the submitted work.”
+
+[Trang 3] 3–5. Đạo đức học thuật & 7 nguyên tắc
+3. PHÂN TÍCH CÁC VẤN ĐỀ ĐẠO ĐỨC HỌC THUẬT
+3.1. Ranh giới giữa hỗ trợ hợp lý và gian lận
+Ranh giới này phụ thuộc vào mục tiêu đánh giá và quy định của học phần. Việc nhờ AI giải thích một thuật ngữ, gợi ý câu hỏi nghiên cứu hoặc chỉ ra lỗi diễn đạt thường có thể được xem là hỗ trợ quá trình học nếu giảng viên cho phép và sinh viên vẫn tự thực hiện phần tư duy cốt lõi. Ngược lại, giao cho AI viết toàn bộ bài rồi nộp như sản phẩm độc lập, sử dụng AI trong bài kiểm tra bị cấm hoặc che giấu mức độ đóng góp của công cụ có thể vi phạm yêu cầu học thuật.
+3.2. Quyền tác giả, trích dẫn và tính minh bạch
+Đầu ra AI không tự động thay thế nghĩa vụ trích dẫn tài liệu gốc. Nếu hệ thống tóm tắt một nghiên cứu, người viết vẫn cần tìm và đọc nghiên cứu đó trước khi sử dụng. Không nên ghi một tài liệu vào danh mục tham khảo chỉ vì chatbot nêu tên, bởi thông tin thư mục có thể bị tạo sai. Bên cạnh đó, sinh viên cần phân biệt rõ phần ý tưởng do mình phát triển, nội dung lấy từ nguồn khác và phần được AI hỗ trợ chỉnh sửa.
+3.3. Độ tin cậy, thiên lệch và quyền riêng tư
+AI có thể tạo ra câu trả lời nghe hợp lý nhưng không chính xác, phản ánh dữ liệu thiên lệch hoặc bỏ qua bối cảnh. Vì vậy, người học cần kiểm tra chéo các thông tin quan trọng, ưu tiên tài liệu gốc và không sử dụng câu trả lời của AI như bằng chứng duy nhất. Người dùng cũng cần thận trọng với dữ liệu cá nhân, bài làm chưa công bố, thông tin nội bộ hoặc tài liệu có giới hạn chia sẻ; không tải chúng lên nền tảng khi chưa được phép.
+3.4. Tác động đến năng lực học tập
+Nếu giao cho AI thực hiện cả việc đọc, lập luận và viết, sinh viên có thể hoàn thành nhiệm vụ nhanh hơn nhưng bỏ lỡ cơ hội rèn luyện năng lực. Ngược lại, sử dụng AI để đặt câu hỏi, yêu cầu giải thích nhiều cách, tự làm trước rồi mới đối chiếu có thể thúc đẩy quá trình học sâu. Giá trị giáo dục vì thế không nằm ở số lần dùng công cụ mà ở việc người học có hiểu, đánh giá và vận dụng được kiến thức sau khi sử dụng hay không.
+4. BỘ NGUYÊN TẮC CÁ NHÂN KHI SỬ DỤNG AI
+Từ quá trình phân tích trên, em đề xuất bảy nguyên tắc thực hành:
+  | Nguyên tắc | Cam kết thực hiện |
+  | --- | --- |
+  | 1. Đúng mục đích | Chỉ dùng AI cho những công đoạn được giảng viên hoặc yêu cầu nhiệm vụ cho phép. |
+  | 2. Tự tư duy trước | Tự đọc đề, xác định quan điểm và thử giải quyết vấn đề trước khi nhờ AI hỗ trợ. |
+  | 3. Kiểm chứng thông tin | Không sử dụng dữ kiện, số liệu hoặc trích dẫn nếu chưa xác minh từ nguồn đáng tin cậy. |
+  | 4. Minh bạch | Khai báo trung thực công cụ, mục đích và phạm vi AI đã tham gia khi được yêu cầu. |
+  | 5. Tôn trọng quyền tác giả | Ghi nhận nguồn gốc ý tưởng, trích dẫn tài liệu gốc và không biến đầu ra AI thành sản phẩm tự làm. |
+  | 6. Bảo vệ dữ liệu | Không nhập thông tin cá nhân hoặc tài liệu hạn chế chia sẻ khi chưa có quyền và căn cứ phù hợp. |
+  | 7. Chịu trách nhiệm cuối cùng | Đọc lại, chỉnh sửa và chịu trách nhiệm về toàn bộ nội dung trước khi nộp. |
+5. KẾT LUẬN
+AI đang mở rộng cách sinh viên tiếp cận tri thức, thực hành ngôn ngữ và triển khai nhiệm vụ học thuật. Tuy nhiên, tốc độ tạo nội dung không thể thay thế khả năng suy xét, kiểm chứng và chịu trách nhiệm của con người. Một cách sử dụng có trách nhiệm cần kết hợp ba yếu tố: tuân thủ quy định của học phần, minh bạch về sự hỗ trợ của công cụ và duy trì vai trò chủ động của người học.
+Đối với sinh viên ULIS, lựa chọn an toàn và có tính học thuật là luôn đọc hướng dẫn của giảng viên trước khi dùng AI, xác minh thông tin bằng nguồn độc lập và công khai mức độ hỗ trợ theo yêu cầu. AI nên giúp người học làm việc có phương pháp hơn, chứ không làm mất đi quá trình học tập mà bài tập hướng tới.
+
+[Trang 4] 6. Infographic & Tài liệu tham khảo
+6. INFOGRAPHIC “AI CÓ TRÁCH NHIỆM”
+  [Ảnh minh chứng: /assets/evidence/week6/infographic_ai_co_trach_nhiem.png]
+TÀI LIỆU THAM KHẢO VÀ NGUỒN TRA CỨU
+* UNESCO. (2023). Guidance for generative AI in education and research. https://unesdoc.unesco.org/ark:/48223/pf0000386693
+* University of Sydney. (2026). Using artificial intelligence tools responsibly. https://www.sydney.edu.au/students/exams-assessments/responsible-ai-use.html
+* University of Sydney. (2026). Using AI to learn. https://www.sydney.edu.au/students/exams-assessments/responsible-ai-use/using-ai-to-learn.html
+* Trường Đại học Ngoại ngữ – Đại học Quốc gia Hà Nội. Cổng thông tin chính thức và hướng dẫn học vụ/học phần có liên quan. https://ulis.vnu.edu.vn/
+Trang
+
+--- ENGLISH SUMMARY ---
+
+Category: AI ETHICS
+Title: Responsible Use of Artificial Intelligence in Learning & Research
+Subtitle: Where help ends and cheating starts: UNESCO and University of Sydney guidance, a prompt log, and seven rules for myself.
+Task: Look at responsible AI use at university, draft an English essay with a prompt log, and set personal rules.
+Result: A 5-prompt log, a 6-step checking routine, 7 rules and an infographic.
+Obstacle: AI can sound smooth and still be wrong, biased or invent sources.
+Handling: Used AI for small steps only, checked sources myself and wrote a disclosure statement.
+Steps:
+  01. Policy Review: Compare ULIS academic expectations with University of Sydney & UNESCO guidance.
+  02. Prompt Audit Log: Document each English essay prompt and its exact supportive purpose.
+  03. 6-Step Verification: Read, classify, fact-check, critique, rewrite independently, and disclose.
+  04. 7-Rule Charter: Commit to purpose, independent thinking, verification, transparency, and privacy.

@@ -1,0 +1,95 @@
+﻿============================================================
+TRANG GIỚI THIỆU & HỒ SƠ CÁ NHÂN (ABOUT)
+============================================================
+
+[TIẾNG VIỆT]
+Dòng chạy: Hồ sơ học tập · ULIS VNU | VOL. 01 / 04
+Tem: Giới thiệu
+Tiêu đề: Giới Thiệu
+Mục nhỏ: Đôi dòng về mình
+Họ tên: Nguyễn Tuấn Hưng
+Mã số sinh viên: 26042489
+Ngành học: Tâm lý học giáo dục liên văn hóa
+Trường: Trường Đại học Ngoại ngữ — ĐHQGHN (ULIS-VNU)
+Học phần: Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo
+Email: kayash0904@gmail.com
+URL: https://nguyentuanhung-portfolio.vercel.app/
+
+Đoạn giới thiệu 1:
+Mình là Hưng, học Tâm lý học giáo dục liên văn hóa ở ULIS. Mình hay thắc mắc vì sao cùng một câu nói mà mỗi người lại hiểu một kiểu, do ngôn ngữ, văn hóa hay những gì họ từng trải qua. Học công cụ số xong mình còn thấy thêm một chuyện: sắp ý có gọn hay không cũng làm người đọc dễ chịu hoặc khó chịu hẳn.
+
+Đoạn giới thiệu 2:
+Qua môn này mình tập làm việc có nếp hơn: chọn nguồn đáng tin, hỏi AI cho rõ, và giữ lại các bản sửa để sau còn nhìn xem mình đã khá lên chỗ nào.
+
+Ghi chú: “Quan sát chậm một chút. Hiểu sâu thêm một tầng.”
+Câu trích dẫn cuối hồ sơ: “Giữ lại bản cũ thì mới thấy mình đã nghĩ rõ hơn tới đâu.”
+
+Điểm nhanh:
+  - Cơ sở học tập: ULIS — ĐHQGHN
+  - Thú vui ngoài giờ: Ảnh phim & quan sát phố
+  - Hướng quan tâm: Tâm lý học & học tập cùng AI
+
+--- 4 TAB NHÌN GẦN HƠN (VI) ---
+
+[01] Sở thích — Chụp phim & quan sát đời sống thường nhật
+Lúc rời màn hình, mình thích xách máy phim đi dạo phố, chụp mấy khoảnh khắc người ta nói chuyện với nhau. Để ý ánh sáng, cử chỉ, không gian lâu thành quen, nên khi dàn một trang mình cũng biết chỗ nào đang làm mỏi mắt.
+
+[02] Kỹ năng — Kiểm tra sắc thái trước khi kết luận
+Đọc nghiên cứu tiếng Anh, mình hay so câu gốc với bản mình tóm lại, xem có lỡ biến "có thể" thành "chắc chắn" không. Trong tâm lý và giáo dục, lệch một chữ chỉ mức độ là kết quả khảo sát đã mang nghĩa khác.
+
+[03] Mục tiêu — Kết nối đa nguồn thành góc nhìn rõ ràng
+Kỳ này mình muốn đặt được hai nghiên cứu ở hai bối cảnh văn hóa cạnh nhau rồi viết ra một đoạn phân tích ngắn: chúng giống nhau ở đâu, khác ở đâu, và bằng chứng của mỗi bên thật ra nói được tới đâu.
+
+[04] Portfolio — Ghi chép cả chặng đường thử sai
+Ở đây không chỉ có bài nộp. Mình giữ cả những câu hỏi còn dở, mấy prompt viết hỏng và cách mình đối chiếu tài liệu, để sau này học chuyên ngành còn biết mình đã sửa gì, vì sao.
+
+--- BỘ CÂU TRÍCH DẪN (QUOTE DECK - VI) ---
+
+1. “Quan sát chậm một chút. Hiểu sâu thêm một tầng.” (Ghi chú cá nhân)
+2. “Một khung hình phim đẹp không nằm ở độ nét, mà ở cảm xúc người chụp dừng lại để nhìn.” (Nhiếp ảnh phim 35mm)
+3. “Trong tâm lý học liên văn hóa, hiểu khác biệt luôn bắt đầu từ việc tạm ngừng phán xét.” (Tâm lý học giáo dục)
+4. “AI không thay thế tư duy — nó khuếch đại độ rõ ràng trong câu hỏi mà ta đặt ra.” (Công nghệ số & AI)
+
+--- TIẾNG ANH (ABOUT & CLOSER LOOK) ---
+
+Kicker: Student Dossier · ULIS VNU
+Heading: About Me
+Bio 1: I'm Hung, studying Intercultural Educational Psychology at ULIS-VNU. I keep wondering why the same sentence lands differently for different people: language, culture, or whatever they've lived through. This course also showed me that how tidily you lay ideas out changes how readers feel.
+Bio 2: This course got me working in a more orderly way: picking sources I can trust, asking AI clearer questions, and keeping old drafts so I can see where I actually improved.
+Major: Intercultural Educational Psychology
+University: University of Languages & International Studies — VNU (ULIS)
+Course: Introduction to Digital Technology & AI Applications
+Note: “Observe a little slower. Understand one layer deeper.”
+Quick Facts: ULIS — VNU Hanoi | Film photography & street observation | Psychology & AI-assisted learning
+
+4 Closer Look Tabs (EN):
+- Hobbies (hobbies) — Film photography & everyday observation
+Off screen, I like walking around with a film camera, catching people mid-conversation. Watching light, gesture and space for long enough, you start noticing when a page tires the eyes.
+
+- Skills (skills) — Checking nuance before concluding
+My major makes me ask where a claim comes from and who it applies to. Over seven weeks I practised academic search, Harvard/APA citation, R-C-T-E prompting and open teamwork.
+
+- Goals (goals) — Turning scattered sources into clear perspective
+I want AI to help me research faster and argue with my ideas, while the writing in the final paper stays mine.
+
+- Portfolio (portfolio) — Documenting the full trail of iteration
+You'll find the finished work here, plus the messy bits: folder trees, source tables, prompt drafts, team logs and the original PDFs for Weeks 1–7.
+
+Quote Deck (EN):
+1. “Observe a little slower. Understand one layer deeper.” (Personal note)
+2. “A good film frame is never about sharpness—it is about pausing long enough to notice.” (35mm analog film)
+3. “In intercultural psychology, understanding difference begins when we pause judgment.” (Educational psychology)
+4. “AI does not replace thinking—it amplifies the clarity of the questions we ask.” (Digital tech & AI)
+
+--- DANH BẠ VCARD (.VCF) ---
+
+BEGIN:VCARD
+VERSION:3.0
+N:Nguyễn;Tuấn Hưng;;;
+FN:Nguyễn Tuấn Hưng
+ORG:ULIS-VNU (University of Languages & International Studies)
+TITLE:Student · Intercultural Educational Psychology
+EMAIL;TYPE=INTERNET:kayash0904@gmail.com
+URL:https://nguyentuanhung-portfolio.vercel.app/
+NOTE:MSSV 26042489 · Portfolio Nhập môn Công nghệ số & Ứng dụng AI (2026)
+END:VCARD

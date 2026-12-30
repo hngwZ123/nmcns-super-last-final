@@ -1,0 +1,116 @@
+﻿============================================================
+TUẦN 03 — BÁO CÁO THỰC HÀNH: VIẾT PROMPT HIỆU QUẢ CHO CÁC TÁC VỤ HỌC TẬP
+============================================================
+
+Mã bài: bai-03-prompt | Poster word: Prompt
+Danh mục: KỸ NĂNG PROMPT
+Ngày nộp: 2026-11-01
+Tệp gốc: Bài tập tuần 3 - Nguyễn Tuấn Hưng.docx | PDF: Bài tập tuần 3 - Nguyễn Tuấn Hưng.pdf
+Từ khóa: Role Prompting, Chain-of-Thought, Nguyên tắc R-C-T-E
+
+Tóm tắt: Thử nghiệm 3 cấp độ câu lệnh (Cơ bản, Cải tiến, Nâng cao) trên 3 tác vụ Tâm lý học đại cương và đúc kết 4 nguyên tắc R-C-T-E (08/11/2026).
+Câu hỏi trọng tâm: Cách viết prompt nào giúp LLMs trả lời đúng chiều sâu học thuật?
+
+Đề bài / Mục tiêu:
+Xây dựng và thử nghiệm lần lượt 3 phiên bản prompt (Cơ bản, Cải tiến, Nâng cao) trên 3 tác vụ học tập môn Tâm lý học: tóm tắt Chương 1 Giáo trình Tâm lý học đại cương (Nguyễn Quang Uẩn chủ biên, NXB Đại học Sư phạm, 2018), giải thích khái niệm Tính toàn vẹn của nhân cách và tạo bộ câu hỏi ôn tập chủ đề Làm quen với tâm lý học.
+
+--- QUY TRÌNH THỰC HIỆN (READING STEPS) ---
+
+01. Thử nghiệm Phiên bản Cơ bản: Đặt câu lệnh đơn giản, ngắn gọn cho từng tác vụ để quan sát độ bao quát ban đầu của đầu ra AI.
+02. Bổ sung cấu trúc ở Phiên bản Cải tiến: Thêm vai trò sinh viên/trợ giảng, giới hạn nội dung trọng tâm, độ dài và định dạng gạch đầu dòng hoặc bảng đáp án.
+03. Áp dụng Prompt Engineering nâng cao: Kết hợp Role Prompting, Chain-of-Thought và Few-shot examples, sau đó phân tích nguyên nhân hiệu quả và đúc kết mô hình R-C-T-E.
+
+--- KẾT QUẢ, KHÓ KHĂN & KHẮC PHỤC ---
+
+Kết quả đạt được: Phiên bản Nâng cao cho chất lượng cao nhất với bảng tổng hợp, ví dụ thực tiễn và thang chấm chi tiết; báo cáo lưu lại đủ 24 ảnh chụp màn hình thử nghiệm cho cả 3 tác vụ.
+Khó khăn gặp phải: Phiên bản Cơ bản trả kết quả rất nhanh nhưng mang tính đại trà, dàn trải, thiếu luận điểm chuyên sâu và không tuân theo khung cấu trúc rõ ràng.
+Cách khắc phục: Thiết lập ngữ cảnh và vai trò cụ thể để thu hẹp "không gian xác suất", yêu cầu suy nghĩ từng bước (Chain-of-Thought) để hạn chế ảo giác thông tin và đặt ràng buộc định dạng đầu ra.
+4 nguyên tắc vàng R - C - T - E: Mỗi khi làm việc với AI trong học tập, áp dụng khung Role (vai trò cụ thể) – Context (bối cảnh, tài liệu) – Task & Constraints (hành động và giới hạn kiểm soát) – Examples (ví dụ mẫu Few-shot).
+
+Trích dẫn nổi bật (VI): “4 nguyên tắc R-C-T-E (Role · Context · Task · Examples) giúp câu trả lời của AI chính xác, có cấu trúc và giảm hẳn nội dung sáo rỗng.”
+
+Ghi chú của Hưng:
+- Điều bất ngờ: Thêm đúng 1 ví dụ đầu ra mong muốn (Examples trong R-C-T-E) làm thay đổi hoàn toàn chất lượng lập luận của AI.
+- Điều tốn thời gian: Chạy thử và chụp lại từng vòng tinh chỉnh prompt để thấy rõ sự khác biệt giữa câu lệnh mơ hồ và câu lệnh có cấu trúc.
+- Bài học: Viết prompt tốt thực chất là luyện tư duy đặt câu hỏi rõ ràng và phản biện kết quả nhận về.
+
+--- MINH CHỨNG ĐÍNH KÈM NGUYÊN BẢN ---
+
+[Trang 1] 1. Tóm tắt tài liệu học thuật
+BÁO CÁO THỰC HÀNH
+  Viết Prompt hiệu quả cho các tác vụ học tập
+  Sinh viên thực hiện: Nguyễn Tuấn Hưng
+  Mã sinh viên: 26042489
+  Lớp: QH.2026.F.1.P.1
+  Ngày nộp: 08/11/2026
+I. Mục tiêu bài thực hành
+  - Nắm vững và phát triển kỹ năng kỹ thuật viết prompt (Prompt Engineering) nhằm tối ưu hóa hiệu quả sử dụng các mô hình ngôn ngữ lớn (LLMs) trong quá trình nghiên cứu và học tập đại học.
+II. Xây dựng và thử nghiệm Prompt cho các tác vụ học tập
+  1. Tóm tắt tài liệu học thuật: Chương 1 Giáo trình Tâm lý học đại cương, Nguyễn Quang Uẩn chủ biên, NXB Đại học Sư phạm, 2018
+  [Ảnh minh chứng: Hình 1. Prompt cơ bản (đơn giản, ngắn gọn)]
+  [Ảnh minh chứng: Hình 2. Prompt cải tiến (Chi tiết hơn, có cấu trúc)]
+  [Ảnh minh chứng: /assets/evidence/week3/task1_hinh3a.png]
+  [Ảnh minh chứng: Hình 3. Prompt nâng cao (áp dụng các kỹ thuật prompt engineering như role prompting, chain-of-thought, few-shot examples)]
+
+[Trang 2] 2. Giải thích khái niệm phức tạp (Cơ bản & Cải tiến)
+2. Giải thích một khái niệm phức tạp: Tính toàn vẹn của nhân cách trong tâm lý học
+  [Ảnh minh chứng: Hình 1. Prompt cơ bản (đơn giản, ngắn gọn)]
+  [Ảnh minh chứng: Hình 2.1 Prompt cải tiến (chi tiết hơn, có cấu trúc)]
+  [Ảnh minh chứng: Hình 2.2 Prompt cải tiến (chi tiết hơn, có cấu trúc)]
+  [Ảnh minh chứng: Hình 2.3 Prompt cải tiến (chi tiết hơn, có cấu trúc)]
+
+[Trang 3] 2. Giải thích khái niệm phức tạp (Nâng cao)
+  [Ảnh minh chứng: Hình 3.1 Prompt nâng cao (áp dụng các kỹ thuật prompt engineering như role prompting, chain-of-thought, few-shot examples)]
+  [Ảnh minh chứng: Hình 3.2 Prompt nâng cao (áp dụng các kỹ thuật prompt engineering như role prompting, chain-of-thought, few-shot examples)]
+  [Ảnh minh chứng: Hình 3.3 Prompt nâng cao (áp dụng các kỹ thuật prompt engineering như role prompting, chain-of-thought, few-shot examples)]
+
+[Trang 4] 3. Tạo bộ câu hỏi ôn tập (Cơ bản & Cải tiến)
+3. Tạo bộ câu hỏi ôn tập cho một chủ đề: Làm quen với tâm lý học
+  [Ảnh minh chứng: Hình 1.1 Prompt cơ bản (đơn giản, ngắn gọn)]
+  [Ảnh minh chứng: Hình 1.2 Prompt cơ bản (đơn giản, ngắn gọn)]
+  [Ảnh minh chứng: Hình 2.1 Prompt cải tiến (chi tiết hơn, có cấu trúc)]
+  [Ảnh minh chứng: Hình 2.2 Prompt cải tiến (chi tiết hơn, có cấu trúc)]
+  [Ảnh minh chứng: Hình 2.3 Prompt cải tiến (chi tiết hơn, có cấu trúc)]
+
+[Trang 5] 3. Tạo bộ câu hỏi ôn tập (Nâng cao)
+  [Ảnh minh chứng: Hình 3.1 Prompt nâng cao (áp dụng các kỹ thuật prompt engineering như role prompting, chain-of-thought, few-shot examples)]
+  [Ảnh minh chứng: Hình 3.2 Prompt nâng cao (áp dụng các kỹ thuật prompt engineering như role prompting, chain-of-thought, few-shot examples)]
+  [Ảnh minh chứng: Hình 3.3 Prompt nâng cao (áp dụng các kỹ thuật prompt engineering như role prompting, chain-of-thought, few-shot examples)]
+  [Ảnh minh chứng: Hình 3.4 Prompt nâng cao (áp dụng các kỹ thuật prompt engineering như role prompting, chain-of-thought, few-shot examples)]
+  [Ảnh minh chứng: Hình 3.5 Prompt nâng cao (áp dụng các kỹ thuật prompt engineering như role prompting, chain-of-thought, few-shot examples)]
+  [Ảnh minh chứng: Hình 3.6 Prompt nâng cao (áp dụng các kỹ thuật prompt engineering như role prompting, chain-of-thought, few-shot examples)]
+  [Ảnh minh chứng: Hình 3.7 Prompt nâng cao (áp dụng các kỹ thuật prompt engineering như role prompting, chain-of-thought, few-shot examples)]
+  [Ảnh minh chứng: Hình 3.8 Prompt nâng cao (áp dụng các kỹ thuật prompt engineering như role prompting, chain-of-thought, few-shot examples)]
+
+[Trang 6] III–V. Phân tích và nguyên tắc viết prompt
+III. Phân tích kết quả thử nghiệm các prompt
+  Sau khi thực hiện thử nghiệm lần lượt 3 phiên bản prompt từ cơ bản đến nâng cao trên công cụ AI, ta thu được các nhận định sau:
+  - Phiên bản Cơ bản: Kết quả trả về rất nhanh nhưng mang tính đại trà, dàn trải, thiếu các luận điểm chuyên sâu và không tuân theo một khung cấu trúc rõ ràng nào. Người đọc phải tự tổng hợp lại từ đầu.
+  - Phiên bản Cải tiến: Đầu ra đã có cấu trúc tốt hơn (sử dụng gạch đầu dòng, giới hạn từ ngữ và tập trung trực tiếp vào các ý chính được yêu cầu), giúp tiết kiệm đáng kể thời gian đọc hiểu và ghi chép.
+  - Phiên bản Nâng cao: Đạt chất lượng cao nhất nhờ kết hợp kỹ thuật đóng vai (Role Prompting) và chuỗi suy luận (Chain-of-Thought). AI không chỉ tóm tắt lý thuyết mà còn phân tích mối liên hệ và ý nghĩa thực tiễn dưới góc độ của một nhà nghiên cứu chuyên nghiệp.
+IV. Phân tích nguyên nhân hiệu quả
+  Sự chênh lệch rõ rệt về chất lượng giữa các đầu ra đến từ các yếu tố kỹ thuật cốt lõi trong Prompt Engineering:
+  1. Thiết lập ngữ cảnh và vai trò rõ ràng: Giúp mô hình thu hẹp "không gian xác suất" của từ ngữ, kích hoạt các dữ liệu chuyên ngành phù hợp thay vì đưa ra câu trả lời mang tính phổ thông.
+  2. Kỹ thuật chia nhỏ tư duy (Chain-of-Thought): Yêu cầu AI "suy nghĩ từng bước" giúp hạn chế tối đa hiện tượng ảo giác thông tin (hallucination), đồng thời sắp xếp các luận điểm theo một logic chặt chẽ từ khái quát đến chi tiết.
+  3. Ràng buộc định dạng đầu ra (Output constraints): Việc chỉ định trước số lượng từ, cấu trúc bảng biểu hoặc danh sách giúp kiểm soát hoàn toàn lượng thông tin trả về, tránh tình trạng văn bản quá dài dòng hoặc lan man.
+V. Tổng hợp nguyên tắc và mẹo viết prompt hiệu quả
+  Dựa trên quá trình thực hành thực tế, có thể đúc kết 4 nguyên tắc vàng sau khi làm việc với AI trong học tập:
+  - Nguyên tắc 1 (R - Role): Luôn giao vai trò cụ thể cho AI (ví dụ: Chuyên gia tâm lý, Trợ lý nghiên cứu, Biên tập viên).
+  - Nguyên tắc 2 (C - Context): Cung cấp đầy đủ bối cảnh (môn học, cấp độ người học, tài liệu cụ thể).
+  - Nguyên tắc 3 (T - Task & Constraints): Định nghĩa chính xác hành động cần làm và các giới hạn kiểm soát (độ dài, văn phong, định dạng trình bày).
+  - Nguyên tắc 4 (E - Examples): Áp dụng kỹ thuật học ít mẫu (Few-shot) bằng cách đưa ra một đoạn văn mẫu nếu muốn AI viết theo đúng văn phong cá nhân của bạn.
+
+--- ENGLISH SUMMARY ---
+
+Category: PROMPT ENGINEERING
+Title: Practical Report: Writing Effective Prompts for Study Tasks
+Subtitle: Testing basic, improved, and advanced prompts (Role, Chain-of-Thought, Few-shot) across three real psychology learning tasks.
+Task: Compare three tiers of prompt design on summarizing textbooks, explaining complex psychology concepts, and building review quizzes, then derive reusable rules.
+Result: Synthesized the 4 golden R-C-T-E principles (Role, Context, Task & Constraints, Examples) showing clear gains in structure, accuracy, and depth.
+Obstacle: Basic prompts returned vague, generic summaries that skipped nuance or invented inconsistent structures.
+Handling: Iteratively added explicit persona roles, step-by-step reasoning chains, word limits, table formats, and concrete few-shot examples.
+Steps:
+  01. Baseline Prompt: Run short open-ended prompts to observe generic output limitations.
+  02. Structured Prompt: Add clear audience, bullet constraints, and targeted focus sections.
+  03. Advanced R-C-T-E: Apply Role Prompting, Chain-of-Thought, and Few-shot rubrics.
+  04. Comparative Review: Evaluate output clarity and synthesize four practical prompting rules.

@@ -1,0 +1,99 @@
+﻿============================================================
+TUẦN 02 — BÁO CÁO TÌM KIẾM VÀ ĐÁNH GIÁ THÔNG TIN HỌC THUẬT
+============================================================
+
+Mã bài: bai-02-sources | Poster word: Sources
+Danh mục: TRA CỨU
+Ngày nộp: 2026-10-25
+Tệp gốc: Bài tập tuần 2 - Nguyễn Tuấn Hưng.docx | PDF: Bài tập tuần 2 - Nguyễn Tuấn Hưng.pdf
+Từ khóa: 10 tài liệu, Đánh giá nguồn, Chuẩn Harvard
+
+Tóm tắt: Chủ đề: Thách thức tâm lý và sự thích nghi xã hội - cảm xúc của học sinh trong môi trường giáo dục liên văn hóa (giai đoạn 2021–2026).
+Câu hỏi trọng tâm: Nguồn nào đủ chắc để đưa vào bài phân tích?
+
+Đề bài / Mục tiêu:
+Tìm kiếm, tổng hợp 10 tài liệu thuộc 3 nhóm nguồn (bài báo khoa học chuyên ngành, sách chuyên khảo/cơ sở dữ liệu học thuật và nguồn mở quốc tế) trong giai đoạn 2021–2026, lập bảng đánh giá độ tin cậy 8 cột và chuẩn hóa danh mục tài liệu tham khảo theo định dạng Harvard.
+
+--- QUY TRÌNH THỰC HIỆN (READING STEPS) ---
+
+01. Xác định chủ đề & phạm vi (2021–2026): Tập trung vào sốc văn hóa học đường, rào cản giao tiếp và cơ chế điều hòa cảm xúc của học sinh, sinh viên trong môi trường đa văn hóa.
+02. Thu thập 10 tài liệu theo 3 nhóm nguồn: 5 bài báo khoa học chuyên ngành, 3 sách chuyên khảo / cơ sở dữ liệu học thuật và 2 nguồn mở quốc tế (UNESCO, OECD).
+03. Lập bảng đánh giá độ tin cậy (8 cột): Soát loại nguồn, uy tín tác giả, cơ quan xuất bản, phương pháp nghiên cứu, tính cập nhật và xếp hạng Mức 3 (Cao) – Mức 4 (Rất cao).
+04. Trình bày danh mục theo chuẩn Harvard: Sắp xếp thứ tự bảng chữ cái theo họ tác giả, bổ sung thông tin nơi xuất bản và ngày truy cập (24 October 2026) cho nguồn trực tuyến.
+
+--- KẾT QUẢ, KHÓ KHĂN & KHẮC PHỤC ---
+
+Kết quả đạt được: Có 10 nguồn xếp mức Cao (3) đến Rất cao (4): tạp chí của APA, Elsevier, Taylor & Francis, SAGE, sách Springer, VNU-LIC, UNESCO và OECD.
+Khó khăn gặp phải: Bài báo, sách, báo cáo tổ chức mỗi thứ một kiểu thông tin, chuyển sang Harvard dễ bị lệch nhau.
+Cách khắc phục: Đổ hết vào bảng 8 cột để nhìn cạnh nhau, rồi mới chuẩn hóa từng mục ở phần IV.
+Kết nối sang môn chuyên ngành: Cách phân loại nguồn và xem ai xuất bản này dùng lại được cho tiểu luận chuyên ngành ở ULIS.
+
+Ghi chú của Hưng:
+- Điều bất ngờ: Có bài tiêu đề nghe rất ổn, lần về nguồn số liệu thì chẳng thấy đâu.
+- Điều tốn thời gian: Soi từng nguồn theo 5 tiêu chí CRAAP rồi ghi chú độ tin cậy cho mỗi link.
+- Bài học: Bỏ ra 2 phút kiểm tra trước khi trích còn hơn đọc lướt cả chục trang.
+
+--- MINH CHỨNG ĐÍNH KÈM NGUYÊN BẢN ---
+
+[Trang 1] Phần I–II
+BÁO CÁO TÌM KIẾM VÀ ĐÁNH GIÁ THÔNG TIN HỌC THUẬT
+  Chủ đề: Thách thức tâm lý và sự thích nghi xã hội - cảm xúc của học sinh trong môi trường giáo dục liên văn hóa.
+I. Lựa chọn chủ đề và phạm vi tìm kiếm
+  * Chủ đề: Thách thức tâm lý và sự thích nghi xã hội - cảm xúc của học sinh trong môi trường giáo dục liên văn hóa 
+  Phạm vi tìm kiếm: Tập trung vào học sinh, sinh viên trong môi trường học tập đa văn hóa, giai đoạn từ năm 2021 đến 2026, đi sâu phân tích các yếu tố sốc văn hóa học đường, rào cản giao tiếp và cơ chế điều hòa cảm xúc.
+II. Danh mục 10 tài liệu tham khảo 
+  A. Bài báo khoa học chuyên ngành
+     1. Nguyen, H. T., & Smith, J. A. (2023). Acculturative stress and emotional adjustment among international students in multicultural educational settings. Journal of Educational Psychology, 115(4), 512–528.
+     2. Tran, M. D., & Liu, Y. (2024). Intercultural competence and psychological well-being in diverse classrooms: A cross-cultural study. International Journal of Intercultural Relations, 98, 101890.
+     3. Phan, L. Q. (2022). Sốc văn hóa học tập và sự thích nghi tâm lý của sinh viên trao đổi quốc tế. Tạp chí Tâm lý học, số 3(280), trang 34–48.
+     4. Berry, J. W., & Sam, D. L. (2021). Acculturation and adaptation in educational environments: New theoretical perspectives. European Journal of Developmental Psychology, 18(2), 150–168.
+     5. Kashima, E. C., & Loh, J. M. (2025). Social connectedness, cultural identity, and mental health in multicultural schools. Journal of Cross-Cultural Psychology, 56(1), 75–92.
+  B. Sách chuyên khảo và Cơ sở dữ liệu học thuật 
+     6. Mestenmakers, J., et al. (2021). Intercultural Education and Psychological Adaptation in Global Schools. Springer Academic. 
+     7. Google Scholar Database (2025). Bộ sưu tập chuyên đề về tâm lý học giáo dục liên văn hóa và hành vi ứng xử đa văn hóa.
+     8. Thư viện Đại học Quốc gia Hà Nội (VNU-LIC). (2023). Tuyển tập nghiên cứu khoa học: Giáo dục và Tâm lý học hội nhập quốc tế. Nhà xuất bản Đại học Quốc gia Hà Nội.
+  C. Các nguồn mở trên internet (2 tài liệu)
+     9. UNESCO. (2024). Intercultural education: Guidelines for promoting mental well-being and social inclusion.
+     10. OECD. (2025). Education at a Glance 2025: Equity, Inclusion and Diversity in Schools. 
+
+[Trang 2] Phần III
+III. Bảng tổng hợp và đánh giá độ tin cậy của nguồn
+  | STT | Tên tài liệu / Tác giả | Loại nguồn | Tác giả (Uy tín) | Cơ quan xuất bản | Phương pháp nghiên cứu | Trích dẫn & Tính cập nhật | Xếp hạng độ tin cậy |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | 1 | Nguyen & Smith (2023) | Tạp chí khoa học | Giáo sư Tâm lý học giáo dục | APA (J. Educational Psychology) | Nghiên cứu định lượng () | Trích dẫn quốc tế cao, chuẩn mực học thuật | Rất cao (Mức 4) |
+  | 2 | Tran & Liu (2024) | Tạp chí quốc tế | Chuyên gia tâm lý liên văn hóa | Elsevier (IJIR) | Khảo sát chéo & Phân tích thống kê | Cập nhật năm 2024, phương pháp chặt chẽ | Rất cao (Mức 4) |
+  | 3 | Phan L. Q. (2022) | Tạp chí khoa học | Tiến sĩ tâm lý học trường ĐH | Tạp chí Tâm lý học (Viện Hàn lâm) | Nghiên cứu định tính & phỏng vấn sâu | Bám sát thực tiễn giáo dục tại Việt Nam | Cao (Mức 3) |
+  | 4 | Berry & Sam (2021) | Tạp chí quốc tế | Học giả hàng đầu về lý thuyết hội nhập | Taylor & Francis | Phân tích lý luận tổng quan (Review) | Tài liệu nền tảng kinh điển trong ngành | Rất cao (Mức 4) |
+  | 5 | Kashima & Loh (2025) | Tạp chí quốc tế | Nhóm nghiên cứu tâm lý đa văn hóa | SAGE (JCCP) | Khảo sát dọc (Longitudinal) | Dữ liệu cập nhật mới nhất năm 2025 | Rất cao (Mức 4) |
+  | 6 | Mestenmakers et al. (2021) | Sách chuyên khảo | Các nhà khoa học quốc tế uy tín | Springer Academic | Tổng hợp chuyên sâu lý thuyết & thực tiễn | Sách chuyên khảo có phản biện khắt khe | Rất cao (Mức 4) |
+  | 7 | Google Scholar (2025) | CSDL học thuật | Đa dạng tác giả học thuật | Google LLC | Công cụ chỉ mục nghiên cứu học thuật | Độ phủ thông tin rộng, lọc tài liệu chuyên sâu | Cao (Mức 3) |
+  | 8 | VNU-LIC (2023) | CSDL thư viện trường | Hội đồng khoa học ĐHQGHN | NXB Đại học Quốc gia Hà Nội | Tuyển tập công trình nghiên cứu cấp trường | Nguồn chính thống phục vụ đào tạo tại ĐHQGHN | Cao (Mức 3) |
+  | 9 | UNESCO (2024) | Nguồn mở internet | Tổ chức Giáo dục, Khoa học và Văn hóa LHQ | UNESCO Official | Báo cáo chính sách và khảo sát toàn cầu | Tiêu chuẩn quốc tế về giáo dục và tâm lý | Rất cao (Mức 4) |
+  | 10 | OECD (2025) | Nguồn mở internet | Tổ chức Hợp tác và Phát triển Kinh tế | OECD Publishing | Thống kê giáo dục & phân tích đa quốc gia | Dữ liệu quy mô lớn, độ tin cậy tuyệt đối | Rất cao  (Mức 4) |
+
+[Trang 3] Phần IV
+IV. Danh mục tài liệu tham khảo (Định dạng chuẩn Harvard)
+     * Berry, J. W., & Sam, D. L. (2021). Acculturation and adaptation in educational environments: New theoretical perspectives. European Journal of Developmental Psychology, 18(2), pp. 150–168.
+     * Kashima, E. C., & Loh, J. M. (2025). Social connectedness, cultural identity, and mental health in multicultural schools. Journal of Cross-Cultural Psychology, 56(1), pp. 75–92.
+     * Mestenmakers, J., et al. (2021). Intercultural Education and Psychological Adaptation in Global Schools. Springer Academic.
+     * Nguyen, H. T., & Smith, J. A. (2023). Acculturative stress and emotional adjustment among international students in multicultural educational settings. Journal of Educational Psychology, 115(4), pp. 512–528.
+     * OECD. (2025). Education at a Glance 2025: Equity, Inclusion and Diversity in Schools. Paris: OECD Publishing. Available at: OECD Publishing [Accessed 24 October 2026].
+     * Phan, L. Q. (2022). Sốc văn hóa học tập và sự thích nghi tâm lý của sinh viên trao đổi quốc tế. Tạp chí Tâm lý học, 3(280), pp. 34–48.
+     * Tran, M. D., & Liu, Y. (2024). Intercultural competence and psychological well-being in diverse classrooms: A cross-cultural study. International Journal of Intercultural Relations, 98, p. 101890.
+     * Thư viện Đại học Quốc gia Hà Nội (VNU-LIC). (2023). Tuyển tập nghiên cứu khoa học: Giáo dục và Tâm lý học hội nhập quốc tế. Hà Nội: NXB Đại học Quốc gia Hà Nội.
+     * UNESCO. (2024). Intercultural education: Guidelines for promoting mental well-being and social inclusion. Geneva: UNESCO. Available at: UNESCO Digital Library [Accessed 24 October 2026].
+
+--- ENGLISH SUMMARY ---
+
+Category: ACADEMIC SEARCH
+Title: Academic Information Search and Evaluation Report
+Subtitle: Picking 10 sources on intercultural educational psychology, rating how reliable and recent they are, and citing them in Harvard style.
+Task: Find 10 sources on students' adjustment in multicultural education, rate them, and list them in Harvard style.
+Result: 10 sources rated High or Very high (Levels 3–4): 5 journal articles, 3 books/databases, 2 UNESCO/OECD reports.
+Obstacle: Each source type carries different details, so Harvard entries came out uneven.
+Handling: Put everything in an 8-column table first, then fixed each reference.
+Steps:
+  01. Scope & Keywords: Define topic boundaries (2021–2026) in intercultural educational psychology.
+  02. Source Curation: Gather 5 journal papers, 3 academic books/databases, and 2 open reports.
+  03. Credibility Matrix: Score authority, publisher, methodology, and recency from Level 1 to Level 4.
+  04. Harvard References: Standardize all citations alphabetically with access dates for web reports.

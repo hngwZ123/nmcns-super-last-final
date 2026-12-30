@@ -1,0 +1,38 @@
+﻿============================================================
+TỆP BÀI TẬP GỐC & XUẤT PDF (FILES ARCHIVE & PRINT EXPORT)
+============================================================
+
+Tiêu đề (VI): Tệp bài tập — Lưu trữ minh chứng gốc
+Mô tả (VI): Bài tập của mình để hết ở đây, bấm vào thư mục là mở.
+Tiêu đề ngăn kéo: Thư mục bài tập tuần 1 – 7
+Nút tải ZIP: Tải trọn bộ 7 PDF gốc (.zip)
+Thông báo lỗi ZIP: Không thể đóng gói tệp .zip lúc này. Bạn có thể tải từng tệp bên dưới.
+Title (EN): Assignment Files — Original Evidence Archive
+Subtitle (EN): All 7 original PDF assignments are stored here. Click the folder to open.
+Download ZIP (EN): Download All 7 Original PDFs (.zip)
+
+--- DANH SÁCH 7 TỆP PDF MINH CHỨNG GỐC ---
+
+Tuần 01: Bài tập tuần 1 - Nguyễn Tuấn Hưng.pdf (4 trang)
+  Đường dẫn: /assets/aistudio/B_i_t_p_tu_n_1__Nguy_n_Tu_n_H_ng_aa0bf5c4.pdf
+Tuần 02: Bài tập tuần 2 - Nguyễn Tuấn Hưng.pdf (3 trang)
+  Đường dẫn: /assets/aistudio/B_i_t_p_tu_n_2__Nguy_n_Tu_n_H_ng_f5d2db2e.pdf
+Tuần 03: Bài tập tuần 3 - Nguyễn Tuấn Hưng.pdf (6 trang)
+  Đường dẫn: /assets/aistudio/B_i_t_p_tu_n_3__Nguy_n_Tu_n_H_ng.docx_a256f957.pdf
+Tuần 04: Bài tập tuần 4 - Nguyễn Tuấn Hưng.pdf (4 trang)
+  Đường dẫn: /assets/aistudio/B_i_t_p_tu_n_4__Nguy_n_Tu_n_H_ng_1d0e476e.pdf
+Tuần 05: Bài tập tuần 5 - Nguyễn Tuấn Hưng.pdf (3 trang)
+  Đường dẫn: /assets/aistudio/B_i_t_p_tu_n_5__Nguy_n_Tu_n_H_ng_9b5b9d3a.pdf
+Tuần 06: Bài tập tuần 6 - Nguyễn Tuấn Hưng.pdf (4 trang)
+  Đường dẫn: /assets/aistudio/B_i_t_p_tu_n_6__Nguy_n_Tu_n_H_ng_a1d127de.pdf
+Tuần 07: Bài tập tuần 7 - Nguyễn Tuấn Hưng.pdf (4 trang)
+  Đường dẫn: /assets/aistudio/B_i_t_p_tu_n_7__Nguy_n_Tu_n_H_ng_daf764de.pdf
+
+--- CÁC CHẾ ĐỘ XUẤT PDF / IN (PRINT EDITION POPOVER) ---
+
+1. Tải PDF toàn bộ web (Khuyên dùng) / Full Web Capture PDF (Recommended):
+   Chụp trọn bộ như ảnh màn hình theo giao diện web: Bìa, Giới thiệu + Lộ trình + Heatmap, 7 Poster + Chòm sao, Tổng quan 7 tuần + nguyên mục Minh chứng đính kèm, Kết luận + 3 lớp mực + Thư tri ân, Thư mục 7 PDF & Mystery Box.
+2. Bản in A4 nền sáng (Đầy đủ) / Light A4 Print Edition (Full):
+   Tối ưu in giấy: Bìa + Giới thiệu + Đủ 7 tuần & minh chứng.
+3. Bản tóm tắt A4 (Rút gọn) / Compact A4 Summary:
+   Chỉ 4 trang: Bìa + 7 thẻ tuần + Kết luận & chữ ký.

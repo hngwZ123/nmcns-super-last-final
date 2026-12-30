@@ -1,0 +1,32 @@
+﻿============================================================
+MỤC LỤC BỘ VĂN BẢN TRÍCH XUẤT PORTFOLIO — NGUYỄN TUẤN HƯNG
+============================================================
+
+Sinh viên: Nguyễn Tuấn Hưng | MSSV: 26042489
+Trường: Trường Đại học Ngoại ngữ — ĐHQGHN (ULIS-VNU)
+Ngành: Tâm lý học giáo dục liên văn hóa
+Học phần: Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo
+Email: kayash0904@gmail.com | Web: https://nguyentuanhung-portfolio.vercel.app/
+Ngày trích xuất: 2026-12-30
+
+--- DANH SÁCH CÁC FILE .TXT THEO TỪNG TÍNH NĂNG ---
+
+00_MUC_LUC_TONG_HOP.txt — Mục lục tổng quan bộ tệp.
+01_Trang_bia_Cover.txt — Văn bản Trang bìa, lời chào theo buổi (sáng/chiều/tối) & thông điệp theo mùa.
+02_Gioi_thieu_Ho_so_About.txt — Tiểu sử, thông tin cá nhân, 4 tab Nhìn gần hơn, Quote Deck & vCard.
+03_Lo_trinh_va_Ban_do_tien_do_Roadmap_Heatmap.txt — Lộ trình năng lực số, danh mục kỹ năng, Heatmap & Chòm sao kỹ năng.
+04_Du_an_Danh_sach_va_Ghi_chu_Projects.txt — Giao diện Dự án, tìm kiếm, tóm tắt 7 tuần (VI/EN) & Ghi chú hậu trường.
+05_Tuan_01_Quan_ly_tep_tin_Windows.txt — Nội dung chi tiết + minh chứng gốc Tuần 01.
+06_Tuan_02_Tim_kiem_va_Danh_gia_nguon_hoc_thuat.txt — Nội dung chi tiết + bảng 8 cột + chuẩn Harvard Tuần 02.
+07_Tuan_03_Ky_nang_Viet_Prompt_R-C-T-E.txt — Nội dung chi tiết + phân tích & 4 nguyên tắc R-C-T-E Tuần 03.
+08_Tuan_04_Cong_tac_so_Nhom_38.txt — Báo cáo cá nhân hợp tác nhóm (Messenger, Google Docs, Drive) Tuần 04.
+09_Tuan_05_Sang_tao_Infographic_voi_AI.txt — Quy trình sáng tạo Infographic (ChatGPT, DALL·E, Canva AI) Tuần 05.
+10_Tuan_06_Dao_duc_va_Su_dung_AI_co_trach_nhiem.txt — Chính sách ULIS/Sydney, nhật ký prompt & 7 nguyên tắc Tuần 06.
+11_Tuan_07_Hoc_lieu_ngoai_ngu_ca_nhan_hoa_AI.txt — Bộ 4 học liệu CEFR B1+, thử nghiệm người học & 6 prompt mẫu Tuần 07.
+12_Ket_luan_Thu_tri_an_va_Lien_he_Conclusion.txt — 6 thẻ kết luận, Thư tri ân (VI/EN), mã QR & form gửi lời nhắn.
+13_Thu_muc_Tep_bai_tap_va_Xuat_PDF_Files_Export.txt — Khu vực Tệp bài tập (7 PDF gốc) & các chế độ xuất PDF/In.
+14_Dieu_huong_Phim_tat_va_Am_thanh_UI_Audio.txt — Menu, nút điều khiển, 3 bản nhạc nền, phím tắt & bảng lệnh nhanh.
+15_Mystery_Box_va_Ban_do_3D.txt — Văn bản Mystery Box, lưu ý Bản đồ 3D & Easter Egg từ khóa ẩn.
+16_Tu_dien_thuat_ngu_Glossary.txt — Toàn bộ 10 thuật ngữ học thuật & kỹ thuật (VI/EN).
+
+Tổng số file: 17 file (.txt, mã hóa UTF-8 có BOM để mở tiếng Việt không lỗi font trên Windows Notepad).

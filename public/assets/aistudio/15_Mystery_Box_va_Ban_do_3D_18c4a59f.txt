@@ -1,0 +1,43 @@
+﻿============================================================
+MYSTERY BOX, BẢN ĐỒ 3D & EASTER EGG
+============================================================
+
+--- MYSTERY BOX (TIẾNG VIỆT) ---
+
+Trạng thái niêm phong: MYSTERY BOX — NHẤN ĐỂ MỞ
+Mô tả ARIA: Mở niêm phong Mystery Box để khám phá bản đồ 3D ẩn bên trong
+Kicker khi mở: Mục ẩn · Thế giới 3D tương tác
+Tiêu đề: Mystery Box
+Mô tả: Mở ra là một thế giới tí hon để lái xe vòng vòng: ghé ngã tư tượng ULIS, ném bowling, xem lại 7 tuần bài tập.
+Điểm nổi bật: 01. Tượng ULIS low-poly | 02. Sân chơi & bowling | 03. 7 tuần trên bản đồ
+Nút chính: Khám phá bản đồ 3D | Phím tắt: Alt + P
+Nút đóng lại: Đóng niêm phong
+
+--- MYSTERY BOX (ENGLISH) ---
+
+Sealed: MYSTERY BOX — CLICK TO UNSEAL
+Kicker: Hidden chapter · Interactive 3D world
+Description: Break the seal and you get a tiny world to drive around: ULIS sculptures, a bowling lane and all seven weeks.
+Highlights: 01. ULIS low-poly statues | 02. Bowling playground | 03. 7 weekly stops
+CTA: Explore 3D map | Shortcut: Alt + P | Close seal
+
+--- HỘP THOẠI LƯU Ý BẢN ĐỒ 3D (FOLIO3D NOTICE MODAL) ---
+
+[TIẾNG VIỆT]
+Lưu ý nhỏ trước khi mở — Giới thiệu về bản đồ 3D
+Cảm ơn bạn và thầy cô đã ghé xem.
+Bản đồ 3D là phần làm thêm, để xem portfolio theo kiểu vừa đi vừa nghịch.
+Trong này không có đủ nội dung. Muốn xem bài viết và minh chứng đầy đủ thì quay lại portfolio chính nha.
+Nút: Quay lại bài chính | Đã hiểu · Vào bản đồ 3D
+
+[ENGLISH]
+A quick note before entering — About this 3D experience
+Thanks for stopping by.
+The 3D map is a side project, a more playful way to look around.
+It doesn't have everything. For full write-ups and evidence, head back to the main portfolio.
+Buttons: Back to main portfolio | Enter 3D map
+
+--- EASTER EGG GÕ TỪ KHÓA ẨN ---
+
+Từ khóa kích hoạt: ulis, fire, 35mm
+Huy hiệu hiển thị: Khung hình ẩn #00 · [TỪ KHÓA] / Hidden Frame #00 · [WORD]

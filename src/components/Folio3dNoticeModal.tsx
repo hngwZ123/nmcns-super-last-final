@@ -82,52 +82,30 @@ export const Folio3dNoticeModal: React.FC<Folio3dNoticeModalProps> = ({
         <div className="space-y-3.5 px-5 py-5 text-sm leading-relaxed text-[#FFF7ED]/88 sm:px-6">
           {isEn ? (
             <>
-              <p>
-                Thank you for taking the time to explore this portfolio.
-              </p>
+              <p>Thank you for taking the time to explore this portfolio.</p>
               <p>
                 The 3D interactive map you are about to open is a{' '}
                 <span className="font-semibold text-[#FDE68A]">
                   supplementary side portfolio
                 </span>{' '}
-                created to offer a{' '}
-                <span className="font-semibold text-[#FDE68A]">
-                  multi-sensory, interactive experience
-                </span>{' '}
-                alongside the main site.
+                created to offer a multi-sensory, interactive experience alongside the main site.
               </p>
               <p>
-                Please note that the information shown inside{' '}
-                <span className="font-semibold text-[#FDE68A]">
-                  does not cover all content from the primary portfolio
-                </span>
-                . For complete details, written reflections, and full evidence files, please
-                refer back to the main portfolio.
+                Please note that the information shown inside does not cover all content from the primary portfolio. For complete details, written reflections, and full evidence files, please refer back to the main portfolio.
               </p>
             </>
           ) : (
             <>
-              <p>
-                Cảm ơn bạn và quý thầy cô đã dành thời gian khám phá portfolio này.
-              </p>
+              <p>Cảm ơn bạn và quý thầy cô đã dành thời gian khám phá portfolio này.</p>
               <p>
                 Phần bản đồ 3D sắp mở là một{' '}
                 <span className="font-semibold text-[#FDE68A]">
                   portfolio phụ
                 </span>{' '}
-                được xây dựng với mục tiêu{' '}
-                <span className="font-semibold text-[#FDE68A]">
-                  tạo ra đa trải nghiệm tương tác
-                </span>{' '}
-                mới mẻ và trực quan hơn cho người sử dụng.
+                được xây dựng với mục tiêu tạo ra đa trải nghiệm tương tác mới mẻ và trực quan hơn cho người sử dụng.
               </p>
               <p>
-                Những thông tin hiển thị trong không gian 3D này{' '}
-                <span className="font-semibold text-[#FDE68A]">
-                  không bao gồm toàn bộ nội dung của portfolio chính
-                </span>
-                . Để xem đầy đủ chi tiết, bài viết và toàn bộ minh chứng hoàn chỉnh, vui lòng
-                quay lại xem tại portfolio chính.
+                Những thông tin hiển thị trong không gian 3D này không bao gồm toàn bộ nội dung của portfolio chính. Để xem đầy đủ chi tiết, bài viết và toàn bộ minh chứng hoàn chỉnh, vui lòng quay lại xem tại portfolio chính.
               </p>
             </>
           )}

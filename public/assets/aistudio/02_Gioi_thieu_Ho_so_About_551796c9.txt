@@ -1,0 +1,95 @@
+﻿============================================================
+TRANG GIỚI THIỆU & HỒ SƠ CÁ NHÂN (ABOUT)
+============================================================
+
+[TIẾNG VIỆT]
+Dòng chạy: Hồ sơ học tập · ULIS VNU | VOL. 01 / 04
+Tem: Giới thiệu
+Tiêu đề: Giới Thiệu
+Mục nhỏ: Đôi dòng về mình
+Họ tên: Nguyễn Tuấn Hưng
+Mã số sinh viên: 26042489
+Ngành học: Tâm lý học giáo dục liên văn hóa
+Trường: Trường Đại học Ngoại ngữ — ĐHQGHN (ULIS-VNU)
+Học phần: Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo
+Email: kayash0904@gmail.com
+URL: https://nguyentuanhung-portfolio.vercel.app/
+
+Đoạn giới thiệu 1:
+Mình là Nguyễn Tuấn Hưng, sinh viên ngành Tâm lý học giáo dục liên văn hóa tại ULIS-VNU. Mình luôn tò mò cách ngôn ngữ, bối cảnh văn hóa và trải nghiệm sống tạo nên cách mỗi người hiểu một thông điệp — và khi học các công cụ số, mình nhận ra việc tổ chức ý tưởng rõ ràng cũng ảnh hưởng mạnh mẽ đến cảm giác của người đọc.
+
+Đoạn giới thiệu 2:
+Xuyên suốt học phần này, mình rèn thói quen làm việc có hệ thống hơn: biết chọn lọc nguồn học thuật đáng tin, đặt yêu cầu mạch lạc khi trao đổi với AI và giữ lại trọn vẹn dấu vết từng lần chỉnh sửa để tự nhìn lại quá trình tiến bộ.
+
+Ghi chú: “Quan sát chậm một chút. Hiểu sâu thêm một tầng.”
+Câu trích dẫn cuối hồ sơ: “Lưu giữ lại các phiên bản cũ là cách tốt nhất để thấy tư duy mình đã rõ ràng hơn ra sao.”
+
+Điểm nhanh:
+  - Cơ sở học tập: ULIS — ĐHQGHN
+  - Thú vui ngoài giờ: Ảnh phim & quan sát phố
+  - Hướng quan tâm: Tâm lý học & học tập cùng AI
+
+--- 4 TAB NHÌN GẦN HƠN (VI) ---
+
+[01] Sở thích — Chụp phim & quan sát đời sống thường nhật
+Khi không ngồi trước màn hình, mình thích cầm chiếc máy phim dạo quanh phố và ghi lại những khoảnh khắc giao tiếp nhỏ giữa con người với nhau. Thói quen quan sát chi tiết ánh sáng, cử chỉ và không gian cũng giúp mình nhạy hơn khi thiết kế một trang nội dung dễ chịu cho mắt người xem.
+
+[02] Kỹ năng — Kiểm tra sắc thái trước khi kết luận
+Khi đọc tài liệu nghiên cứu bằng tiếng Anh, mình luôn đối chiếu câu gốc với bản rút gọn xem có vô tình biến giả thuyết thành sự thật hay không. Trong tâm lý học và giáo dục, chỉ một từ chỉ mức độ thôi cũng có thể làm thay đổi hoàn toàn ý nghĩa kết quả khảo sát.
+
+[03] Mục tiêu — Kết nối đa nguồn thành góc nhìn rõ ràng
+Điều mình hướng tới trong học kỳ này là có thể đặt hai nghiên cứu khác bối cảnh văn hóa cạnh nhau, rồi tự viết thành một đoạn phân tích súc tích. Người đọc cần nhận ra điểm giao thoa, chỗ khác biệt và phạm vi bằng chứng mà từng tác giả thực sự đề cập.
+
+[04] Portfolio — Ghi chép cả chặng đường thử sai
+Thay vì chỉ trưng bày thành phẩm cuối cùng, không gian này lưu lại cả các câu hỏi chưa trọn vẹn, những lượt prompt chưa ổn và cách mình đối chiếu tài liệu. Nhờ vậy, khi quay lại ở các môn chuyên ngành sau, mình biết chính xác mình từng điều chỉnh điều gì và vì sao.
+
+--- BỘ CÂU TRÍCH DẪN (QUOTE DECK - VI) ---
+
+1. “Quan sát chậm một chút. Hiểu sâu thêm một tầng.” (Ghi chú cá nhân)
+2. “Một khung hình phim đẹp không nằm ở độ nét, mà ở cảm xúc người chụp dừng lại để nhìn.” (Nhiếp ảnh phim 35mm)
+3. “Trong tâm lý học liên văn hóa, hiểu khác biệt luôn bắt đầu từ việc tạm ngừng phán xét.” (Tâm lý học giáo dục)
+4. “AI không thay thế tư duy — nó khuếch đại độ rõ ràng trong câu hỏi mà ta đặt ra.” (Công nghệ số & AI)
+
+--- TIẾNG ANH (ABOUT & CLOSER LOOK) ---
+
+Kicker: Student Dossier · ULIS VNU
+Heading: About Me
+Bio 1: I am Nguyen Tuan Hung, majoring in Intercultural Educational Psychology at ULIS-VNU. I am deeply curious about how language, cultural context, and lived experience shape how people interpret messages—and how structured digital work improves clarity for readers.
+Bio 2: Throughout this course, I built more systematic habits: evaluating credible academic sources, crafting structured prompts when working with AI, and preserving full revision trails so I can reflect honestly on progress.
+Major: Intercultural Educational Psychology
+University: University of Languages & International Studies — VNU (ULIS)
+Course: Introduction to Digital Technology & AI Applications
+Note: “Observe a little slower. Understand one layer deeper.”
+Quick Facts: ULIS — VNU Hanoi | Film photography & street observation | Psychology & AI-assisted learning
+
+4 Closer Look Tabs (EN):
+- Hobbies (hobbies) — Film photography & everyday observation
+Away from the screen, I enjoy walking with a film camera and noticing small moments of human interaction. Observing light, gesture, and space sharpens how I lay out content that feels calm and readable.
+
+- Skills (skills) — Checking nuance before concluding
+My major trains me to weigh context, cultural bias, and credibility. Across seven weeks I practiced academic search, Harvard/APA citations, R-C-T-E prompting, and transparent team collaboration.
+
+- Goals (goals) — Turning scattered sources into clear perspective
+I aim to use digital tools and AI deliberately as thinking partners—helping research faster while preserving an honest, independent student voice in every final paper.
+
+- Portfolio (portfolio) — Documenting the full trail of iteration
+This portfolio preserves both polished outputs and authentic process artifacts: folder trees, source matrices, prompt iterations, team logs, and original PDF evidence for Weeks 1–7.
+
+Quote Deck (EN):
+1. “Observe a little slower. Understand one layer deeper.” (Personal note)
+2. “A good film frame is never about sharpness—it is about pausing long enough to notice.” (35mm analog film)
+3. “In intercultural psychology, understanding difference begins when we pause judgment.” (Educational psychology)
+4. “AI does not replace thinking—it amplifies the clarity of the questions we ask.” (Digital tech & AI)
+
+--- DANH BẠ VCARD (.VCF) ---
+
+BEGIN:VCARD
+VERSION:3.0
+N:Nguyễn;Tuấn Hưng;;;
+FN:Nguyễn Tuấn Hưng
+ORG:ULIS-VNU (University of Languages & International Studies)
+TITLE:Student · Intercultural Educational Psychology
+EMAIL;TYPE=INTERNET:kayash0904@gmail.com
+URL:https://nguyentuanhung-portfolio.vercel.app/
+NOTE:MSSV 26042489 · Portfolio Nhập môn Công nghệ số & Ứng dụng AI (2026)
+END:VCARD

@@ -1,0 +1,82 @@
+﻿============================================================
+KẾT LUẬN, THƯ TRI ÂN & LIÊN HỆ (CONCLUSION & GRATITUDE)
+============================================================
+
+Dòng chạy: Nhật ký sau học phần | VOL. 03 / 04
+Tiêu đề (VI): Kết Luận ( Ghi chú cuối kỳ )
+Khung thử chồng 3 lớp màu: Góc nhỏ của mình.
+Trích dẫn: Công nghệ không nghĩ hộ mình. Nó giúp mình xếp và kể góc nhìn của mình rõ hơn.
+Hướng dẫn: Chạm vào từng bản màu để bật hoặc tắt lớp in trên khung trưng bày.
+Các lớp màu: Hổ phách | Đỏ sẫm | Đen tuyền
+
+--- 6 THẺ TỔNG KẾT (TIẾNG VIỆT) ---
+
+[01 / KIẾN THỨC] Chất lượng hơn số lượng nguồn (liên kết: Tuần 02)
+Lúc đầu mình nghĩ càng nhiều link càng thuyết phục. Xếp vào bảng so sánh mới thấy vài nguồn chắc, đúng chủ đề ăn đứt một đống bài tổng hợp chẳng rõ bối cảnh.
+
+[02 / KỸ NĂNG] Đặt câu hỏi có chủ đích (liên kết: Tuần 03)
+Trước khi hỏi phải biết mình cần gì: phản biện, sửa ngữ pháp hay giải thích cho dễ hiểu. Nói rõ bối cảnh và giới hạn nguồn là bớt lan man hẳn.
+
+[03 / HẠN CHẾ] Dễ phân tán khi mở quá nhiều kênh (liên kết: Tuần 04)
+Lúc nhóm chạy deadline, nhắn một app mà sửa bài và lưu hạn ở hai chỗ khác, mình suýt lỡ một góp ý quan trọng ngay trước tổng duyệt.
+
+[04 / KHẮC PHỤC] Gom mọi thứ về một luồng cố định (liên kết: Tuần 01)
+Mình sửa từ gốc: bài để thư mục riêng ngoài ổ hệ thống, tên không dấu, cẩn thận Delete với Shift + Delete, còn góp ý nhóm thì để hết trên Google Docs.
+
+[05 / ỨNG DỤNG] Trình bày thoáng cho người đọc (liên kết: Tuần 05)
+Bớt chữ, chừa khoảng thở giúp slide đẹp, mà làm tài liệu ôn cũng hợp. Ý nào có ví dụ đi kèm là nhớ lâu hơn.
+
+[06 / ĐỊNH HƯỚNG] Giữ tiếng nói riêng khi học cùng AI (liên kết: Tuần 06)
+Lên chuyên ngành, mình sẽ tự phác ý trước rồi mới nhờ AI, và ghi lại mình đã sửa gì.
+
+--- 6 REFLECTION CARDS (ENGLISH) ---
+
+[01 / KNOWLEDGE] Source quality beats raw quantity
+I thought more links meant a stronger report. Side by side, a few solid, on-topic sources beat a pile of vague summaries.
+
+[02 / SKILLS] Ask with clear intention
+Know what you want first: critique, grammar, or a plain explanation. Give the context and limits and the filler drops.
+
+[03 / CHALLENGE] Easy to scatter across too many apps
+Chatting in one app and editing in another, I almost missed an important comment right before we submitted.
+
+[04 / FIX] Anchor everything to one workflow
+I went back to basics: tidy folders, names without accents, care with Shift+Delete, and all team feedback inside Google Docs.
+
+[05 / APPLICATION] Design breathing room for readers
+Fewer words and more space help a report as much as a poster. An example next to each point helps it stick.
+
+[06 / OUTLOOK] Keep your own voice with AI
+AI can help me outline and check language. The judgement and the responsibility are still mine.
+
+--- THƯ TRI ÂN MÔN HỌC (TIẾNG VIỆT) ---
+
+Kicker: GỬI LỜI CẢM ƠN · 2026
+Tiêu đề: Thư tri ân môn học
+Em cảm ơn thầy/cô dạy học phần Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo. Lộ trình online rõ ràng, tài liệu dễ theo, em vướng chỗ nào cũng được phản hồi kịp. Mình cũng cảm ơn các bạn trong lớp đã làm nhóm cùng và đỡ nhau.
+
+Sau bảy bài, cái em giữ lại nhiều nhất không hẳn là công cụ hay cách viết prompt, mà là chuyện dùng AI phải tỉnh và trung thực. Em sẽ mang theo nó khi học tiếp.
+
+Ký tên: Nguyễn Tuấn Hưng · MSSV 26042489 · QH2026
+
+--- GRATITUDE NOTE (ENGLISH) ---
+
+Kicker: WITH GRATITUDE · 2026
+Title: Gratitude Note
+Thank you to our lecturer for Introduction to Digital Technology and AI Applications. The course was easy to follow online, and help came when I needed it. Thanks also to my classmates for pulling together on the group work.
+
+After seven assignments, what stays with me most isn't a tool or a prompting trick. It's using AI carefully and being honest about it.
+
+Sign-off: Nguyễn Tuấn Hưng · MSSV 26042489 · QH2026
+
+--- LIÊN HỆ, MÃ QR & GỬI LỜI NHẮN ---
+
+Email: kayash0904@gmail.com
+Portfolio URL: https://nguyentuanhung-portfolio.vercel.app/
+QR Kicker (VI): Liên hệ & Chia sẻ nhanh — Kết nối & mã QR truy cập Portfolio
+Gợi ý QR (VI): Quét để mở trực tiếp portfolio trên điện thoại hoặc chèn vào slide thuyết trình.
+QR Hint (EN): Scan to open the portfolio on mobile or place directly inside printed reports and slides.
+Chủ đề gợi ý form Gửi lời nhắn (VI): Góp ý Portfolio | Trao đổi bài tập | Liên hệ học tập
+Subject presets (EN): Portfolio Feedback | Assignment Discussion | Study Inquiry
+Placeholder (VI): Nhập góp ý hoặc câu hỏi cho Tuấn Hưng...
+Placeholder (EN): Write feedback or questions for Tuan Hung...

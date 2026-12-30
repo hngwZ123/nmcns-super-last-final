@@ -1,0 +1,126 @@
+﻿============================================================
+TỔNG QUAN DỰ ÁN, TÌM KIẾM & GHI CHÚ HẬU TRƯỜNG (PROJECTS)
+============================================================
+
+Tiêu đề (VI): DựÁn (Bộ sưu tập: 7 bài thực hành)
+Gợi ý tìm kiếm (VI): Tìm tuần, chủ đề hoặc kỹ năng (VD: Prompt, Google Drive, Harvard)…
+Thông báo rỗng (VI): Không tìm thấy bài tập phù hợp — Hãy thử từ khóa khác (có dấu hoặc không dấu) hoặc chọn lại bộ lọc “Tất cả”.
+Tiêu đề (EN): Projects (Collection: 7 assignments)
+Search placeholder (EN): Search week, title, topic, or skill (e.g., Prompt, Google Drive, Harvard)…
+Nhãn chi tiết (VI): Đề bài / Mục tiêu | Quy trình thực hiện | Kết quả đạt được | Khó khăn gặp phải | Cách khắc phục | Minh chứng đính kèm
+
+--- TUẦN 01: ARCHIVE — Thực hành quản lý tệp tin và thư mục trên Windows ---
+
+Ngày nộp: 2026-10-17
+Nhóm (VI): QUẢN LÝ TỆP TIN | Từ khóa: File Explorer, Copy vs Cut, Thùng rác
+Tóm tắt (VI): Làm đủ 12 thao tác trong File Explorer: tạo, đổi tên, sao chép, di chuyển, xóa, rồi lôi tệp từ Thùng rác về.
+Title (EN): File and Folder Management Practice on Windows
+Category (EN): FILE MANAGEMENT
+Summary (EN): Setting up course folders, telling Copy from Cut, and trying Delete vs Shift+Delete in Windows File Explorer.
+Ghi chú hậu trường (Ghi chú của Hưng):
+  - Điều bất ngờ (VI): Mình chỉ thêm số thứ tự với ngày tháng vào tên, thế mà tìm tệp cũ còn có vài giây.
+  - Điều tốn thời gian (VI): Ngồi lọc lại đống ảnh chụp, xóa bản trùng, xếp đúng thư mục. Lâu nhất là khúc đó.
+  - Bài học rút ra (VI): Lưu tệp đàng hoàng từ đầu thì làm bài nhóm sau đó đỡ phải đi tìm.
+  - Surprising (EN): Just adding numbers and dates to names got old files found in seconds.
+  - Time-consuming (EN): Going through old screenshots, deleting duplicates and filing the rest took the longest.
+  - Takeaway (EN): File things properly early and you don't lose drafts later.
+
+--- TUẦN 02: SOURCES — Báo cáo tìm kiếm và đánh giá thông tin học thuật ---
+
+Ngày nộp: 2026-10-25
+Nhóm (VI): TRA CỨU | Từ khóa: 10 tài liệu, Đánh giá nguồn, Chuẩn Harvard
+Tóm tắt (VI): Chủ đề: Thách thức tâm lý và sự thích nghi xã hội - cảm xúc của học sinh trong môi trường giáo dục liên văn hóa (giai đoạn 2021–2026).
+Title (EN): Academic Information Search and Evaluation Report
+Category (EN): ACADEMIC SEARCH
+Summary (EN): Picking 10 sources on intercultural educational psychology, rating how reliable and recent they are, and citing them in Harvard style.
+Ghi chú hậu trường (Ghi chú của Hưng):
+  - Điều bất ngờ (VI): Có bài tiêu đề nghe rất ổn, lần về nguồn số liệu thì chẳng thấy đâu.
+  - Điều tốn thời gian (VI): Soi từng nguồn theo 5 tiêu chí CRAAP rồi ghi chú độ tin cậy cho mỗi link.
+  - Bài học rút ra (VI): Bỏ ra 2 phút kiểm tra trước khi trích còn hơn đọc lướt cả chục trang.
+  - Surprising (EN): Some headlines sounded solid, but I couldn't trace any source behind them.
+  - Time-consuming (EN): Checking every source against the five CRAAP points and noting how much to trust each link.
+  - Takeaway (EN): Two minutes of checking beats skimming a dozen pages.
+
+--- TUẦN 03: PROMPT — Báo cáo thực hành: Viết Prompt hiệu quả cho các tác vụ học tập ---
+
+Ngày nộp: 2026-11-01
+Nhóm (VI): KỸ NĂNG PROMPT | Từ khóa: Role Prompting, Chain-of-Thought, Nguyên tắc R-C-T-E
+Tóm tắt (VI): Thử nghiệm 3 cấp độ câu lệnh (Cơ bản, Cải tiến, Nâng cao) trên 3 tác vụ Tâm lý học đại cương và đúc kết 4 nguyên tắc R-C-T-E (08/11/2026).
+Pull-quote (VI): “4 nguyên tắc R-C-T-E (Role · Context · Task · Examples) giúp câu trả lời của AI chính xác, có cấu trúc và giảm hẳn nội dung sáo rỗng.”
+Pull-quote (EN): “The 4 R-C-T-E principles (Role · Context · Task · Examples) sharply improve accuracy, structure, and nuance in AI outputs.”
+Title (EN): Practical Report: Writing Effective Prompts for Study Tasks
+Category (EN): PROMPT ENGINEERING
+Summary (EN): Trying basic, better and advanced prompts (Role, Chain-of-Thought, Few-shot) on three psychology study tasks.
+Ghi chú hậu trường (Ghi chú của Hưng):
+  - Điều bất ngờ (VI): Chỉ thêm một ví dụ mẫu (chữ E trong R-C-T-E) mà câu trả lời khác hẳn.
+  - Điều tốn thời gian (VI): Chạy rồi chụp từng lần sửa prompt để thấy hỏi mơ hồ với hỏi rõ khác nhau ra sao.
+  - Bài học rút ra (VI): Viết prompt hay hóa ra là tập hỏi cho rõ, rồi đừng tin ngay câu trả lời.
+  - Surprising (EN): One sample answer (the E in R-C-T-E) changed the reply completely.
+  - Time-consuming (EN): Running and screenshotting every version to compare vague asks with clear ones.
+  - Takeaway (EN): Good prompting is mostly asking clearly, then not believing the first answer.
+
+--- TUẦN 04: TOGETHER — Trải nghiệm thiết lập và sử dụng công cụ hợp tác trực tuyến ---
+
+Ngày nộp: 2026-11-08
+Nhóm (VI): CỘNG TÁC SỐ | Từ khóa: Messenger, Google Docs, Google Drive
+Tóm tắt (VI): Báo cáo cá nhân Bài tập bắt buộc Chương 4 (Nhóm số 38 — 6 sinh viên): phối hợp trên Messenger, Google Docs và Google Drive (15/11/2026).
+Pull-quote (VI): “Hoàn thành 5/5 đầu việc (100%) trong nhóm 6 thành viên nhờ lịch họp 21:30–22:30 và quy tắc đặt tên thống nhất [Nhóm]_[Việc]_[Ngày].”
+Pull-quote (EN): “Delivered 5/5 assigned tasks (100%) across a 6-member team using a shared 21:30–22:30 window and unified [Group]_[Task]_[Date] naming.”
+Title (EN): Setting Up and Using Online Collaboration Tools
+Category (EN): DIGITAL COLLABORATION
+Summary (EN): Six people working through Messenger, Google Docs and Drive, with shared file names, version history and access roles.
+Ghi chú hậu trường (Ghi chú của Hưng):
+  - Điều bất ngờ (VI): Họp ngắn 21:30–22:30 đều mỗi tối lại được việc hơn hẳn họp dồn cuối tuần.
+  - Điều tốn thời gian (VI): Cho cả 6 người đặt tên tệp một kiểu và cập nhật tiến độ cùng một chỗ, khúc này tốn công nhất.
+  - Bài học rút ra (VI): App nào cũng vậy thôi, cả nhóm phải cùng nhịp và giữ deadline thì mới chạy.
+  - Surprising (EN): Short nightly check-ins (21:30–22:30) got more done than long weekend meetings.
+  - Time-consuming (EN): Getting all six to name files the same way and report in one place was the slow part.
+  - Takeaway (EN): The app matters less than everyone keeping the same pace and the deadlines.
+
+--- TUẦN 05: CREATE — Ứng dụng AI tạo sinh trong thiết kế Infographic sức khỏe tinh thần ---
+
+Ngày nộp: 2026-11-15
+Nhóm (VI): SÁNG TẠO SỐ | Từ khóa: ChatGPT, Canva AI, Infographic
+Tóm tắt (VI): Quy trình kết hợp ChatGPT, DALL·E / Canva AI Image Generator và Canva Magic Design cho ấn phẩm “5 Thói Quen Bảo Vệ Sức Khỏe Tinh Thần Cho Học Sinh”.
+Title (EN): Applying Generative AI to Design a Mental Health Infographic
+Category (EN): AI CREATION
+Summary (EN): ChatGPT for the wording, Canva AI for the layout, and a student mental health infographic at the end.
+Ghi chú hậu trường (Ghi chú của Hưng):
+  - Điều bất ngờ (VI): Cắt chừng 30% chữ đi, infographic thoáng hẳn và đọc ra ý chính ngay.
+  - Điều tốn thời gian (VI): Chỉnh màu, chỉnh tương phản, rồi dò lại từng thông tin sức khỏe mà AI đưa ra. Lâu phết.
+  - Bài học rút ra (VI): AI phác nhanh thật, còn giữ gì bỏ gì vẫn phải tự mình quyết.
+  - Surprising (EN): Cutting about 30% of the text made the infographic breathe.
+  - Time-consuming (EN): Fixing colours and contrast, then fact-checking every health claim the AI gave me.
+  - Takeaway (EN): AI drafts fast. Deciding what stays is still my job.
+
+--- TUẦN 06: ETHICS — Sử dụng Trí tuệ nhân tạo có trách nhiệm trong học tập và nghiên cứu ---
+
+Ngày nộp: 2026-11-22
+Nhóm (VI): AI CÓ TRÁCH NHIỆM | Từ khóa: Liêm chính học thuật, 7 nguyên tắc, Minh bạch AI
+Tóm tắt (VI): Đối chiếu bối cảnh ULIS với hướng dẫn University of Sydney, thử nghiệm quy trình 6 bước kiểm chứng, 7 nguyên tắc cá nhân và infographic “AI CÓ TRÁCH NHIỆM”.
+Title (EN): Responsible Use of Artificial Intelligence in Learning & Research
+Category (EN): AI ETHICS
+Summary (EN): Where help ends and cheating starts: UNESCO and University of Sydney guidance, a prompt log, and seven rules for myself.
+Ghi chú hậu trường (Ghi chú của Hưng):
+  - Điều bất ngờ (VI): Mấy tình huống “vùng xám” khó trả lời hơn nhiều so với quy tắc đúng sai ghi trên giấy.
+  - Điều tốn thời gian (VI): Nghĩ cho ra khi nào được nhờ AI, khi nào phải tự làm, rồi viết thành lời.
+  - Bài học rút ra (VI): Nói thẳng mình dùng AI ở đâu không làm bài kém đi, người đọc còn tin hơn.
+  - Surprising (EN): The grey-area cases were much harder than the clear rules on paper.
+  - Time-consuming (EN): Working out, in words, when AI may help and when I have to do it myself.
+  - Takeaway (EN): Saying where I used AI makes the work easier to trust, not weaker.
+
+--- TUẦN 07: LEARN — Ứng dụng AI trong tạo học liệu cá nhân hóa cho học ngoại ngữ ---
+
+Ngày nộp: 2026-12-01
+Nhóm (VI): HỌC LIỆU AI | Từ khóa: CEFR B1+, Học liệu 4 kỹ năng, Human-in-the-loop
+Tóm tắt (VI): Bài tập 2 – Bài 7C (Tuần 11): xây dựng bộ 4 học liệu CEFR B1+ chủ đề Sustainable Urban Mobility & Green Commuting, thử nghiệm người học và 6 prompt mẫu.
+Title (EN): Applying AI to Build Personalized Foreign Language Study Materials
+Category (EN): AI LEARNING MATERIALS
+Summary (EN): A CEFR B1+ study kit (Reading, Grammar & Vocabulary, Speaking, Writing), checked by a human before use.
+Ghi chú hậu trường (Ghi chú của Hưng):
+  - Điều bất ngờ (VI): Gom 7 tuần lại một chỗ mình mới thấy mình đi từ chuyện lưu tệp tới chuyện dùng AI sao cho đàng hoàng.
+  - Điều tốn thời gian (VI): Sắp lại minh chứng gốc, làm lại giao diện kiểu phim 35mm, dò lỗi font khi xuất PDF.
+  - Bài học rút ra (VI): Portfolio đáng xem là cái kể thật mình đã học ra sao, chứ không chỉ khoe bài cuối.
+  - Surprising (EN): Side by side, the seven weeks go from filing basics to thinking about ethics.
+  - Time-consuming (EN): Sorting the original evidence, rebuilding the 35mm look and checking Vietnamese in the PDF export.
+  - Takeaway (EN): A good portfolio shows how you learned, not only what you handed in.

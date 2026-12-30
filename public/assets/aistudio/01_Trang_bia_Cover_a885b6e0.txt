@@ -1,0 +1,49 @@
+﻿============================================================
+TRANG BÌA (COVER)
+============================================================
+
+[TIẾNG VIỆT]
+Thanh trên (trái): PORTFOLIO CÁ NHÂN
+Thanh trên (giữa): NGUYỄN TUẤN HƯNG
+Thanh trên (phải): ULIS • VNU
+Tiêu đề chính: Portfolio
+Phụ đề dòng 1: ( NHẬP MÔN CÔNG NGHỆ SỐ
+Phụ đề dòng 2: VÀ ỨNG DỤNG TRÍ TUỆ NHÂN TẠO )
+Lời chào theo buổi (sáng / chiều / tối):
+  - 05:00–11:59: Chào buổi sáng, mình là
+  - 12:00–17:59: Chào buổi chiều, mình là
+  - 18:00–04:59: Chào buổi tối, mình là
+Họ tên: Nguyễn Tuấn Hưng
+MSSV: MSSV 26042489 · ULIS-VNU
+Nút chính: Vào xem portfolio
+Nhãn chế độ nhẹ: Chế độ tiết kiệm hiệu ứng
+
+--- TIẾNG ANH ---
+
+Top bar (left): PERSONAL PORTFOLIO
+Top bar (center): NGUYỄN TUẤN HƯNG
+Top bar (right): ULIS • VNU
+Main title: Portfolio
+Subtitle line 1: ( INTRODUCTION TO DIGITAL TECHNOLOGY
+Subtitle line 2: AND AI APPLICATIONS )
+Time-of-day greeting:
+  - 05:00–11:59: Good morning, I'm
+  - 12:00–17:59: Good afternoon, I'm
+  - 18:00–04:59: Good evening, I'm
+CTA Button: Explore Portfolio
+Lightweight badge: Lightweight mode active
+
+--- THÔNG ĐIỆP THEO MÙA (SEASONAL WHISPERS) ---
+
+Tết Nguyên Đán (20/01–16/02):
+  VI: Chúc mừng năm mới — an khang & sáng tạo
+  EN: Happy Lunar New Year — warmth & creative spark
+Ngày Nhà giáo Việt Nam (18/11–21/11):
+  VI: Tri ân ngày Nhà giáo Việt Nam 20/11
+  EN: Honoring Vietnamese Teachers' Day — Nov 20
+Giáng sinh (22/12–26/12):
+  VI: Mùa lễ ấm áp — Giáng sinh an lành
+  EN: Warm holiday season — peaceful Christmas
+Cuối học kỳ (10/12–21/12 & 15/05–05/06):
+  VI: Khép lại một học kỳ trọn vẹn tại ULIS-VNU
+  EN: Closing a rewarding semester at ULIS-VNU

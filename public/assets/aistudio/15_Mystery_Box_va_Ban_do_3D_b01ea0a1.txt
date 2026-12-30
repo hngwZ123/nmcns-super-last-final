@@ -1,0 +1,43 @@
+﻿============================================================
+MYSTERY BOX, BẢN ĐỒ 3D & EASTER EGG
+============================================================
+
+--- MYSTERY BOX (TIẾNG VIỆT) ---
+
+Trạng thái niêm phong: MYSTERY BOX — NHẤN ĐỂ MỞ
+Mô tả ARIA: Mở niêm phong Mystery Box để khám phá bản đồ 3D ẩn bên trong
+Kicker khi mở: Mục ẩn · Thế giới 3D tương tác
+Tiêu đề: Mystery Box
+Mô tả: Bên trong niêm phong là một thế giới thu nhỏ có thể tự lái xe khám phá: dạo qua ngã tư tượng điêu khắc ULIS, thử ném bowling và xem lại trọn bộ 7 tuần bài tập.
+Điểm nổi bật: 01. Tượng ULIS low-poly | 02. Sân chơi & bowling | 03. 7 tuần trên bản đồ
+Nút chính: Khám phá bản đồ 3D | Phím tắt: Alt + P
+Nút đóng lại: Đóng niêm phong
+
+--- MYSTERY BOX (ENGLISH) ---
+
+Sealed: MYSTERY BOX — CLICK TO UNSEAL
+Kicker: Hidden chapter · Interactive 3D world
+Description: Behind the seal sits a playable miniature driving world: cruise past the ULIS low-poly sculptures, try the bowling lane, and revisit all seven weekly stops.
+Highlights: 01. ULIS low-poly statues | 02. Bowling playground | 03. 7 weekly stops
+CTA: Explore 3D map | Shortcut: Alt + P | Close seal
+
+--- HỘP THOẠI LƯU Ý BẢN ĐỒ 3D (FOLIO3D NOTICE MODAL) ---
+
+[TIẾNG VIỆT]
+Lưu ý nhỏ trước khi mở — Giới thiệu về bản đồ 3D
+Cảm ơn bạn và quý thầy cô đã dành thời gian khám phá portfolio này.
+Phần bản đồ 3D sắp mở là một portfolio phụ được xây dựng với mục tiêu tạo ra đa trải nghiệm tương tác mới mẻ và trực quan hơn cho người sử dụng.
+Những thông tin hiển thị trong không gian 3D này không bao gồm toàn bộ nội dung của portfolio chính. Để xem đầy đủ chi tiết, bài viết và toàn bộ minh chứng hoàn chỉnh, vui lòng quay lại xem tại portfolio chính.
+Nút: Quay lại bài chính | Đã hiểu · Vào bản đồ 3D
+
+[ENGLISH]
+A quick note before entering — About this 3D experience
+Thank you for taking the time to explore this portfolio.
+The 3D interactive map you are about to open is a supplementary side portfolio created to offer a multi-sensory, interactive experience alongside the main site.
+Please note that the information shown inside does not cover all content from the primary portfolio. For complete details, written reflections, and full evidence files, please refer back to the main portfolio.
+Buttons: Back to main portfolio | Enter 3D map
+
+--- EASTER EGG GÕ TỪ KHÓA ẨN ---
+
+Từ khóa kích hoạt: ulis, fire, 35mm
+Huy hiệu hiển thị: Khung hình ẩn #00 · [TỪ KHÓA] / Hidden Frame #00 · [WORD]

@@ -1,0 +1,89 @@
+﻿============================================================
+LỘ TRÌNH NĂNG LỰC SỐ, HEATMAP & CHÒM SAO KỸ NĂNG
+============================================================
+
+Tiêu đề (VI): Lộ trình Năng lực số — Hành trình 7 tuần thực hành
+Phụ đề (VI): Tuần 1 → Tuần 7 · Chạm vào từng mốc để mở chi tiết bài tập và minh chứng gốc.
+Trạng thái: 7 / 7 hoàn tất
+Tiêu đề (EN): Digital Competency Roadmap — 7-Week Practice Journey
+Subtitle (EN): Week 1 → Week 7 · Click any milestone to open that week’s detailed report and original evidence.
+
+--- DANH MỤC KỸ NĂNG (SKILL CATEGORIES) ---
+
+- all: Tất cả / All
+- file-management: Quản lý tệp / File Management
+- academic-search: Tra cứu học thuật / Academic Search
+- prompt-engineering: Kỹ năng Prompt / Prompt Engineering
+- digital-collaboration: Cộng tác số / Digital Collaboration
+- ai-creation: Sáng tạo cùng AI / AI Creation
+- ai-ethics: Đạo đức AI / AI Ethics
+- ai-learning-materials: Học liệu AI / AI Learning Materials
+
+--- CÁC MỐC LỘ TRÌNH 7 TUẦN ---
+
+Tuần 01: FILE MANAGEMENT — File and Folder Management Practice on Windows
+  Tags (VI): File Explorer · Cấu trúc thư mục · Copy / Cut / Delete
+  Tags (EN): File Explorer · Folder Tree · Copy / Cut / Delete
+  Ngày nộp: 2026-10-17
+Tuần 02: ACADEMIC SEARCH — Academic Information Search and Evaluation Report
+  Tags (VI): 10 tài liệu · Đánh giá nguồn · Chuẩn Harvard / APA
+  Tags (EN): 10 Sources · Credibility Matrix · Harvard / APA
+  Ngày nộp: 2026-10-25
+Tuần 03: PROMPT ENGINEERING — Practical Report: Writing Effective Prompts for Study Tasks
+  Tags (VI): Role Prompting · Chain-of-Thought · R-C-T-E
+  Tags (EN): Role Prompting · Chain-of-Thought · R-C-T-E
+  Ngày nộp: 2026-11-01
+Tuần 04: DIGITAL COLLABORATION — Setting Up and Using Online Collaboration Tools
+  Tags (VI): Messenger · Google Docs · Google Drive
+  Tags (EN): Messenger · Google Docs · Google Drive
+  Ngày nộp: 2026-11-08
+Tuần 05: AI CREATION — Applying Generative AI to Design a Mental Health Infographic
+  Tags (VI): ChatGPT · Canva AI · Infographic
+  Tags (EN): ChatGPT · Canva AI · Infographic
+  Ngày nộp: 2026-11-15
+Tuần 06: AI ETHICS — Responsible Use of Artificial Intelligence in Learning & Research
+  Tags (VI): Liêm chính học thuật · 7 nguyên tắc · Minh bạch AI
+  Tags (EN): Academic Integrity · 7 Personal Rules · AI Disclosure
+  Ngày nộp: 2026-11-22
+Tuần 07: AI LEARNING MATERIALS — Applying AI to Build Personalized Foreign Language Study Materials
+  Tags (VI): CEFR B1+ · Học liệu 4 kỹ năng · Human-in-the-loop
+  Tags (EN): CEFR B1+ · 4-Skill Kit · Human-in-the-loop
+  Ngày nộp: 2026-12-01
+
+--- BẢN ĐỒ TIẾN ĐỘ 7 TUẦN (ACTIVITY HEATMAP: 10–12/2026) ---
+
+12/10/2026: Bắt đầu thiết kế cây thư mục Tuần 01 | Started Week 01 folder hierarchy
+15/10/2026: Thực hành 12 thao tác File Explorer | Practiced 12 File Explorer actions
+17/10/2026: Nộp Tuần 01 — Quản lý tệp tin | Submitted Week 01 — File Management
+21/10/2026: Tìm kiếm & lọc 10 nguồn học thuật | Curated 10 academic sources
+23/10/2026: Chấm điểm ma trận tin cậy Harvard | Scored Harvard credibility matrix
+25/10/2026: Nộp Tuần 02 — Tra cứu học thuật | Submitted Week 02 — Academic Search
+28/10/2026: Thử nghiệm prompt Role & CoT | Tested Role & CoT prompts
+30/10/2026: Tổng hợp 4 nguyên tắc R-C-T-E | Synthesized 4 R-C-T-E principles
+01/11/2026: Nộp Tuần 03 — Kỹ năng Prompt | Submitted Week 03 — Prompt Engineering
+04/11/2026: Khởi tạo nhóm Messenger & Google Drive | Set up team Messenger & Drive
+06/11/2026: Đồng biên tập Google Docs (Suggesting) | Co-edited Google Docs (Suggesting)
+08/11/2026: Nộp Tuần 04 — Cộng tác số | Submitted Week 04 — Collaboration
+11/11/2026: Phác thảo nội dung Infographic | Drafted Infographic outline
+13/11/2026: Chỉnh bố cục & dấu tiếng Việt Canva AI | Refined layout & typography in Canva AI
+15/11/2026: Nộp Tuần 05 — Sáng tạo cùng AI | Submitted Week 05 — AI Creation
+18/11/2026: Đọc hướng dẫn UNESCO & ĐH Sydney | Reviewed UNESCO & Sydney AI policy
+20/11/2026: Soạn 7 nguyên tắc liêm chính AI | Authored 7 AI integrity rules
+22/11/2026: Nộp Tuần 06 — Đạo đức AI | Submitted Week 06 — AI Ethics
+26/11/2026: Thiết kế học liệu 4 kỹ năng B1+ | Designed 4-skill CEFR B1+ kit
+29/11/2026: Rà soát Human-in-the-loop | Human-in-the-loop QA pass
+01/12/2026: Nộp Tuần 07 — Học liệu cá nhân hóa | Submitted Week 07 — AI Learning Kit
+
+--- CHÒM SAO KỸ NĂNG (SKILL CONSTELLATION MAP) ---
+
+VI: Chòm sao kỹ năng · 01 → 07 — Di chuột hoặc chọn một ngôi sao để xem mạch liên kết giữa 7 tuần học.
+EN: Skill Constellation · 01 → 07 — Hover or click a star node to trace connected skills across all 7 weeks.
+Các liên kết:
+  - 01 Archive → 02 Sources: Zotero / Search
+  - 02 Sources → 03 Prompt: CRAAP → Prompt
+  - 03 Prompt → 04 Together: R-C-T-E Team
+  - 03 Prompt → 05 Create: Generative AI
+  - 04 Together → 05 Create: Docs → Canva
+  - 05 Create → 06 Ethics: AI Ethics
+  - 06 Ethics → 07 Learn: Reflection
+  - 01 Archive → 07 Learn: Archive → Portfolio

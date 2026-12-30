@@ -14,8 +14,6 @@ import { detectSeasonalWhisper } from '../../utils/seasonal';
 import { prefetchFilmReelImages } from '../demo/FilmReelPlates';
 import { HeroScriptWordmark } from './HeroScriptWordmark';
 
-const VISITED_KEY = 'portfolio_visited_at';
-
 interface CoverViewProps {
   profile: ZineProfile;
   themeMode: ThemeMode;
@@ -177,24 +175,7 @@ export const CoverView = memo(function CoverView({
       midLayerRef.current.style.opacity = mode === 'cta' ? '0.86' : '1';
     }
   };
-  const [isReturning] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      return Boolean(window.localStorage.getItem(VISITED_KEY));
-    } catch {
-      return false;
-    }
-  });
   const [seasonal] = useState(() => detectSeasonalWhisper());
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem(VISITED_KEY, String(Date.now()));
-    } catch {
-      // Ignore storage restrictions
-    }
-  }, []);
 
   // Only start prefetching film-reel thumbnails AFTER the opacity-only cover entrance completes
   useEffect(() => {
@@ -217,11 +198,7 @@ export const CoverView = memo(function CoverView({
   const isDark = themeMode === 'dark';
   const liveEffects = effectsEnabled && !isExiting && !isPaused && !isEntering;
   const t = UI_TEXT[lang];
-  const greeting = isReturning
-    ? lang === 'vi'
-      ? 'Chào mừng bạn quay lại ·'
-      : 'Welcome back ·'
-    : getTimeOfDayGreeting(lang);
+  const greeting = getTimeOfDayGreeting(lang);
 
   return (
     <section
@@ -391,18 +368,11 @@ export const CoverView = memo(function CoverView({
             </div>
           </div>
 
-          {/* Center: Welcome line */}
+          {/* Center: Seasonal whisper (if any) */}
           <div className="order-1 text-center md:order-2 md:col-span-4">
-            <p className="text-xs font-medium tracking-wide text-[#FFF7ED]/85 sm:text-sm">
-              {t.cover.welcomePrefix}{' '}
-              <span className="font-serif-accent italic text-[#FBBF24]">
-                {t.cover.welcomeHighlight}
-              </span>
-              {t.cover.welcomeSuffix ? ` ${t.cover.welcomeSuffix}` : ''}
-            </p>
             {seasonal && (
               <p
-                className="mt-1 font-mono-tabular text-[10px] tracking-[0.12em] text-[#FDE68A]/70 transition-opacity duration-300 ease-out"
+                className="font-mono-tabular text-[10px] tracking-[0.12em] text-[#FDE68A]/70 transition-opacity duration-300 ease-out"
                 style={{ opacity: effectsEnabled ? 1 : 0 }}
                 aria-hidden={!effectsEnabled}
               >
