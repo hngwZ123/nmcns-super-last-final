@@ -83,7 +83,9 @@ export function useOpticsEngine(effectsEnabled: boolean, paused = false): Optics
     };
 
     if (!activePhysics) {
-      resetVars();
+      if (!effectsEnabled || reduced) {
+        resetVars();
+      }
       return;
     }
 

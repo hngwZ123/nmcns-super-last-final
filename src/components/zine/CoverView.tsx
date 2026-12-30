@@ -13,6 +13,7 @@ import { ScrambleText } from './ScrambleText';
 import { HeroOpticsOverlays } from '../../optics/OpticsBackdropLayers';
 import { SignatureSvg } from './SignatureSvg';
 import { detectSeasonalWhisper } from '../../utils/seasonal';
+import { prefetchFilmReelImages } from '../demo/FilmReelPlates';
 import { HeroScriptBackdropRays, HeroScriptWordmark } from './HeroScriptWordmark';
 
 const VISITED_KEY = 'portfolio_visited_at';
@@ -273,6 +274,19 @@ export const CoverView = memo(function CoverView({
     } catch {
       // Ignore storage restrictions
     }
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (reduced) return;
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(() => prefetchFilmReelImages(5), { timeout: 1500 });
+      return () => win.cancelIdleCallback?.(idleId);
+    }
+    const timer = window.setTimeout(() => prefetchFilmReelImages(5), 750);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const isDark = themeMode === 'dark';

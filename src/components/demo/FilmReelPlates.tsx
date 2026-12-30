@@ -187,19 +187,49 @@ export const FILM_REEL_INTERMEDIATE_PLATES: FilmReelPlateSpec[] = [
   },
 ];
 
-export function getAllFilmReelImageUrls(): string[] {
+export function getFilmReelImageUrlsForCount(frameCount: number): string[] {
   const urls = new Set<string>([
     heroBg,
     '/assets/portfolio-script-demo.png',
     SEED_ZINE.profile.photoUrl,
   ]);
-  for (const plate of FILM_REEL_INTERMEDIATE_PLATES) {
+  const activePlates = FILM_REEL_INTERMEDIATE_PLATES.slice(0, frameCount);
+  for (const plate of activePlates) {
     if (plate.imageUrl) urls.add(plate.imageUrl);
-  }
-  for (const item of CONTACT_GRID_ITEMS) {
-    urls.add(item.src);
+    if (plate.variant === 'contact-grid') {
+      for (const item of CONTACT_GRID_ITEMS) {
+        urls.add(item.src);
+      }
+    }
   }
   return Array.from(urls);
+}
+
+export function getAllFilmReelImageUrls(): string[] {
+  return getFilmReelImageUrlsForCount(FILM_REEL_INTERMEDIATE_PLATES.length);
+}
+
+const PREFETCHED_REEL_URLS = new Set<string>();
+
+/**
+ * Prefetches and pre-decodes film reel images once during browser idle time
+ * so clicking "Enter Portfolio" starts the 35mm whip with zero decode hitch.
+ */
+export function prefetchFilmReelImages(frameCount = 5): void {
+  if (typeof window === 'undefined' || typeof Image === 'undefined') return;
+  const urls = getFilmReelImageUrlsForCount(frameCount);
+  for (const url of urls) {
+    if (PREFETCHED_REEL_URLS.has(url)) continue;
+    PREFETCHED_REEL_URLS.add(url);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {
+        // Ignore decode failures for missing/slow optional assets
+      });
+    }
+  }
 }
 
 function FrFourPointStar({ className }: { className?: string }) {

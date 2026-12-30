@@ -12,7 +12,7 @@ import {
   FilmReelAboutPlate,
   FilmReelCoverPlate,
   FilmReelIntermediatePlate,
-  getAllFilmReelImageUrls,
+  prefetchFilmReelImages,
 } from '../demo/FilmReelPlates';
 import { getPrebakedWordmarkGlowUrl } from './HeroScriptWordmark';
 
@@ -93,6 +93,7 @@ export function LiveFilmReelTransition({
 
   useEffect(() => {
     let cancelled = false;
+    let bootRafId: number | null = null;
     let rafId: number | null = null;
     let settleRaf1: number | null = null;
     let settleRaf2: number | null = null;
@@ -109,16 +110,11 @@ export function LiveFilmReelTransition({
       return;
     }
 
-    // Fire-and-forget warm-up so playback starts instantaneously on frame 0
+    // Ensure only the active 5-frame reel images are warmed/decoded (no-op if already prefetched on Cover)
     void getPrebakedWordmarkGlowUrl();
-    const urls = getAllFilmReelImageUrls();
-    for (const url of urls) {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = url;
-    }
+    prefetchFilmReelImages(FRAME_COUNT);
 
-    const startTime = performance.now();
+    let startTime = 0;
     let lastChromeOpacity = -1;
 
     const apply = (elapsedMs: number) => {
@@ -162,12 +158,15 @@ export function LiveFilmReelTransition({
         bottomRailRef.current.style.transform = `translate3d(${railShiftX.toFixed(2)}px, ${sample.railPeelPct.toFixed(2)}%, 0)`;
       }
 
-      // Cull off-screen slots so the compositor only paints 2–3 frames at a time
+      // Keep a generous 2.4-frame raster buffer so upcoming plates are GPU-uploaded before sliding into view
       for (let i = 0; i < totalSlots; i++) {
         const el = slotRefs.current[i];
         if (!el) continue;
         const dist = Math.abs(i - sample.frameProgress);
-        el.style.visibility = dist <= 1.4 ? 'visible' : 'hidden';
+        const nextVis = dist <= 2.4 ? 'visible' : 'hidden';
+        if (el.style.visibility !== nextVis) {
+          el.style.visibility = nextVis;
+        }
       }
 
       const effectiveSpeed = sample.speedNorm;
@@ -190,11 +189,14 @@ export function LiveFilmReelTransition({
       }
     };
 
-    // Render frame 0 immediately so there is zero flash on mount
+    // Paint frame 0 immediately, then latch startTime on the next RAF so React mount / layer setup never eats into pull-back
     apply(0);
 
     const tick = (now: number) => {
       if (cancelled) return;
+      if (startTime === 0) {
+        startTime = now;
+      }
       const elapsed = Math.max(0, now - startTime);
       const t = Math.min(elapsed, durations.totalMs);
       apply(t);
@@ -224,10 +226,14 @@ export function LiveFilmReelTransition({
       rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    bootRafId = window.requestAnimationFrame(() => {
+      if (cancelled) return;
+      rafId = window.requestAnimationFrame(tick);
+    });
 
     return () => {
       cancelled = true;
+      if (bootRafId !== null) window.cancelAnimationFrame(bootRafId);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (settleRaf1 !== null) window.cancelAnimationFrame(settleRaf1);
       if (settleRaf2 !== null) window.cancelAnimationFrame(settleRaf2);
@@ -255,7 +261,7 @@ export function LiveFilmReelTransition({
         {/* Top 35mm sprocket rail (viewport-wide wrapped strip, zero 10k-px layer allocation) */}
         <div
           ref={topRailRef}
-          className="pointer-events-none absolute z-30 border-y border-[#F59E0B]/25 bg-[#120b08]"
+          className="pointer-events-none absolute z-30 border-y border-[#F59E0B]/25 bg-[#120b08] will-change-transform"
           style={{
             top: -railTrackH,
             left: -railTileW,
@@ -272,7 +278,7 @@ export function LiveFilmReelTransition({
         {/* Horizontal track */}
         <div
           ref={trackRef}
-          className="absolute left-0 top-0 flex h-full items-stretch origin-center"
+          className="absolute left-0 top-0 flex h-full items-stretch will-change-transform"
           style={{
             width: totalTrackW,
             gap: trackGap,
@@ -288,7 +294,7 @@ export function LiveFilmReelTransition({
                   slotRefs.current[slotIdx] = el;
                 }}
                 className="relative shrink-0 bg-[#0b0705]"
-                style={{ width: geom.vw, height: geom.vh, visibility: slotIdx <= 1 ? 'visible' : 'hidden' }}
+                style={{ width: geom.vw, height: geom.vh, visibility: slotIdx <= 2 ? 'visible' : 'hidden' }}
               >
                 <div
                   className="relative h-full w-full overflow-hidden"
@@ -345,7 +351,7 @@ export function LiveFilmReelTransition({
         {/* Bottom 35mm sprocket rail (viewport-wide wrapped strip, zero 10k-px layer allocation) */}
         <div
           ref={bottomRailRef}
-          className="pointer-events-none absolute z-30 border-y border-[#F59E0B]/25 bg-[#120b08]"
+          className="pointer-events-none absolute z-30 border-y border-[#F59E0B]/25 bg-[#120b08] will-change-transform"
           style={{
             top: geom.vh,
             left: -railTileW,
