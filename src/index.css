@@ -246,47 +246,6 @@
   animation: cover-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes cover-rise-wordmark {
-  0% {
-    transform: translate3d(0, 16px, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.cover-rise-wordmark {
-  animation: cover-rise-wordmark 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Isolated crisp white Portfolio core: never blended, never opacity-0, GPU-promoted */
-.hero-wordmark-core {
-  mix-blend-mode: normal;
-  opacity: 1;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transform: translate3d(0, 0, 0);
-}
-
-.audio-popover-surface {
-  background-color: rgba(16, 11, 8, 0.88);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-/* Temporarily suspend costly backdrop-filter surfaces while the 35mm film-strip transition runs */
-.is-transitioning header,
-.is-transitioning footer,
-.is-transitioning .audio-popover-surface,
-.is-transitioning [data-sound-control="true"] {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-.is-transitioning .audio-popover-surface {
-  background-color: rgba(16, 11, 8, 0.96) !important;
-}
-
 .cover-btn-sweep {
   position: relative;
   overflow: hidden;
@@ -1138,7 +1097,6 @@
   }
   .stamp-spin,
   .cover-rise,
-  .cover-rise-wordmark,
   .tab-transition,
   .fire-bg-breathe,
   .fire-ember,

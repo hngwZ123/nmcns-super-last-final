@@ -576,10 +576,10 @@ export const HeroScriptWordmarkLayers = memo(function HeroScriptWordmarkLayers({
           <img
             src={neonTextures.auraUrl}
             alt=""
-            decoding="sync"
+            decoding="async"
             aria-hidden="true"
             className="pointer-events-none absolute max-w-none select-none"
-            style={{ ...GLOW_POS_STYLE, backfaceVisibility: 'hidden', transform: 'translate3d(0, 0, 0)' }}
+            style={GLOW_POS_STYLE}
           />
         ) : (
           <div className="absolute -inset-x-[8%] -inset-y-[20%] rounded-full bg-[radial-gradient(ellipse_56%_50%_at_48%_50%,rgba(251,191,36,0.28)_0%,rgba(234,88,12,0.20)_38%,rgba(153,27,27,0.13)_60%,transparent_78%)]" />
@@ -666,37 +666,32 @@ export const HeroScriptWordmarkLayers = memo(function HeroScriptWordmarkLayers({
         <img
           src={neonTextures.coreUrl}
           alt=""
-          decoding="sync"
+          decoding="async"
           aria-hidden="true"
           className="pointer-events-none absolute z-[1] max-w-none select-none opacity-90"
-          style={{ ...GLOW_POS_STYLE, backfaceVisibility: 'hidden', transform: 'translate3d(0, 0, 0)' }}
+          style={GLOW_POS_STYLE}
         />
       )}
 
-      {/* FRONT CRISP CORE LAYER — isolated mix-blend normal, zero blur, zero opacity drop, GPU-promoted */}
+      {/* FRONT CRISP CORE LAYER — zero blur, zero drop-shadow, zero white clipping */}
       <img
         src={WORDMARK_SRC}
         alt=""
         width={1256}
         height={494}
-        loading="eager"
-        decoding="sync"
+        decoding="async"
         fetchPriority="high"
         draggable={false}
         aria-hidden="true"
-        className="hero-wordmark-core pointer-events-none relative z-[2] block h-full w-full object-contain select-none"
+        className="pointer-events-none relative z-[2] block h-full w-full object-contain select-none"
+        style={{ transform: 'translate3d(0, 0, 0)' }}
       />
 
-      {/* CSS ALPHA-MASKED SPECULAR SHEEN & CURSOR SPOTLIGHT — isolated GPU layer */}
+      {/* CSS ALPHA-MASKED SPECULAR SHEEN & CURSOR SPOTLIGHT — pause & fade, zero remount */}
       <div
         aria-hidden="true"
         className="hsw-letter-mask pointer-events-none absolute inset-0 z-[3] overflow-hidden transition-opacity duration-300 ease-out"
-        style={{
-          opacity: active ? 1 : 0,
-          backfaceVisibility: 'hidden',
-          transform: 'translate3d(0, 0, 0)',
-          isolation: 'isolate',
-        }}
+        style={{ opacity: active ? 1 : 0 }}
       >
         <div
           className="hsw-specular-sweep absolute -inset-y-[10%] left-0 w-[22%]"

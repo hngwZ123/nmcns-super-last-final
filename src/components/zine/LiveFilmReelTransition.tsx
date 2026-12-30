@@ -93,17 +93,12 @@ export function LiveFilmReelTransition({
 
   useEffect(() => {
     let cancelled = false;
-    let bootRaf1: number | null = null;
-    let bootRaf2: number | null = null;
+    let bootRafId: number | null = null;
     let rafId: number | null = null;
     let settleRaf1: number | null = null;
     let settleRaf2: number | null = null;
-    let textFadeTimerId: number | null = null;
     let finishTimerId: number | null = null;
     let switched = false;
-
-    const rootEl = document.documentElement;
-    rootEl.classList.add('is-transitioning');
 
     const reduced =
       typeof window !== 'undefined' &&
@@ -163,7 +158,17 @@ export function LiveFilmReelTransition({
         bottomRailRef.current.style.transform = `translate3d(${railShiftX.toFixed(2)}px, ${sample.railPeelPct.toFixed(2)}%, 0)`;
       }
 
-      // Keep all 7 reel slots visible so GPU raster tiles stay warm and thumbnails never flash blank on re-entry
+      // Keep a generous 2.4-frame raster buffer so upcoming plates are GPU-uploaded before sliding into view
+      for (let i = 0; i < totalSlots; i++) {
+        const el = slotRefs.current[i];
+        if (!el) continue;
+        const dist = Math.abs(i - sample.frameProgress);
+        const nextVis = dist <= 2.4 ? 'visible' : 'hidden';
+        if (el.style.visibility !== nextVis) {
+          el.style.visibility = nextVis;
+        }
+      }
+
       const effectiveSpeed = sample.speedNorm;
       const peakBoost = effectiveSpeed > 0.35 ? clamp((effectiveSpeed - 0.35) / 0.65, 0, 1) : 0;
 
@@ -184,7 +189,7 @@ export function LiveFilmReelTransition({
       }
     };
 
-    // Paint frame 0 immediately, then wait 2 full RAF frames so GPU raster tiles settle before animating
+    // Paint frame 0 immediately, then latch startTime on the next RAF so React mount / layer setup never eats into pull-back
     apply(0);
 
     const tick = (now: number) => {
@@ -198,65 +203,40 @@ export function LiveFilmReelTransition({
 
       if (elapsed >= durations.totalMs) {
         rafId = null;
-
-        // Beat (a): Keep solid #0a0705 overlay 100% opaque while fading ONLY the chapter title & glow to opacity: 0
-        const overlayNode = rootRef.current;
-        if (overlayNode) {
-          overlayNode.style.backgroundColor = '#0a0705';
-          const chapterNodes = overlayNode.querySelectorAll<HTMLElement>(
-            '[data-reel-chapter-text="true"], [data-reel-chapter-glow="true"]',
-          );
-          chapterNodes.forEach((node) => {
-            node.style.transition = 'opacity 170ms ease-out';
-            node.style.opacity = '0';
-          });
-        }
-
-        // Mount live AboutView silently underneath the solid opaque #0a0705 backdrop while text fades out
+        // Mount live AboutView cleanly behind the full-bleed settled reel overlay
         if (!switched) {
           switched = true;
           onSwitchPageRef.current();
         }
-
-        // Beat (b): Only AFTER chapter title is completely invisible (180ms), fade out the solid #0a0705 backdrop
-        textFadeTimerId = window.setTimeout(() => {
+        // Give the browser two paint frames to commit AboutView before fading out
+        settleRaf1 = window.requestAnimationFrame(() => {
           if (cancelled) return;
-          settleRaf1 = window.requestAnimationFrame(() => {
+          settleRaf2 = window.requestAnimationFrame(() => {
             if (cancelled) return;
-            settleRaf2 = window.requestAnimationFrame(() => {
-              if (cancelled) return;
-              if (rootRef.current) {
-                rootRef.current.style.transition = 'opacity 230ms ease-out';
-                rootRef.current.style.opacity = '0';
-              }
-              finishTimerId = window.setTimeout(() => {
-                if (!cancelled) onCompleteRef.current();
-              }, 240);
-            });
+            if (rootRef.current) {
+              rootRef.current.style.opacity = '0';
+            }
+            finishTimerId = window.setTimeout(() => {
+              if (!cancelled) onCompleteRef.current();
+            }, 240);
           });
-        }, 180);
+        });
         return;
       }
       rafId = window.requestAnimationFrame(tick);
     };
 
-    bootRaf1 = window.requestAnimationFrame(() => {
+    bootRafId = window.requestAnimationFrame(() => {
       if (cancelled) return;
-      bootRaf2 = window.requestAnimationFrame(() => {
-        if (cancelled) return;
-        rafId = window.requestAnimationFrame(tick);
-      });
+      rafId = window.requestAnimationFrame(tick);
     });
 
     return () => {
       cancelled = true;
-      rootEl.classList.remove('is-transitioning');
-      if (bootRaf1 !== null) window.cancelAnimationFrame(bootRaf1);
-      if (bootRaf2 !== null) window.cancelAnimationFrame(bootRaf2);
+      if (bootRafId !== null) window.cancelAnimationFrame(bootRafId);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (settleRaf1 !== null) window.cancelAnimationFrame(settleRaf1);
       if (settleRaf2 !== null) window.cancelAnimationFrame(settleRaf2);
-      if (textFadeTimerId !== null) window.clearTimeout(textFadeTimerId);
       if (finishTimerId !== null) window.clearTimeout(finishTimerId);
     };
   }, [baseGateScale, durations.totalMs, effectsEnabled, geom, railTileW, totalSlots, trackStride]);
@@ -266,7 +246,7 @@ export function LiveFilmReelTransition({
       ref={rootRef}
       data-testid="live-film-reel-overlay"
       aria-hidden="true"
-      className="no-print print:hidden fixed inset-0 z-[120] overflow-hidden bg-[#0a0705] text-[#FFF7ED] select-none"
+      className="no-print print:hidden fixed inset-0 z-[120] overflow-hidden bg-[#070403] text-[#FFF7ED] select-none transition-opacity duration-[240ms] ease-out"
       style={{ opacity: 1, isolation: 'isolate' }}
     >
       {/* Warm obsidian backlight pool */}
@@ -314,7 +294,7 @@ export function LiveFilmReelTransition({
                   slotRefs.current[slotIdx] = el;
                 }}
                 className="relative shrink-0 bg-[#0b0705]"
-                style={{ width: geom.vw, height: geom.vh, visibility: 'visible' }}
+                style={{ width: geom.vw, height: geom.vh, visibility: slotIdx <= 2 ? 'visible' : 'hidden' }}
               >
                 <div
                   className="relative h-full w-full overflow-hidden"

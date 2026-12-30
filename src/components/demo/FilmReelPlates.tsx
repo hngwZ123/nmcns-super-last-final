@@ -209,21 +209,21 @@ export function getAllFilmReelImageUrls(): string[] {
   return getFilmReelImageUrlsForCount(FILM_REEL_INTERMEDIATE_PLATES.length);
 }
 
-const RETAINED_REEL_IMAGES = new Map<string, HTMLImageElement>();
+const PREFETCHED_REEL_URLS = new Set<string>();
 
 /**
- * Prefetches, pre-decodes, and retains strong Image references once during browser idle time
- * so repeated entries into the 35mm film-strip never show blank/black thumbnails.
+ * Prefetches and pre-decodes film reel images once during browser idle time
+ * so clicking "Enter Portfolio" starts the 35mm whip with zero decode hitch.
  */
 export function prefetchFilmReelImages(frameCount = 5): void {
   if (typeof window === 'undefined' || typeof Image === 'undefined') return;
   const urls = getFilmReelImageUrlsForCount(frameCount);
   for (const url of urls) {
-    if (RETAINED_REEL_IMAGES.has(url)) continue;
+    if (PREFETCHED_REEL_URLS.has(url)) continue;
+    PREFETCHED_REEL_URLS.add(url);
     const img = new Image();
-    img.decoding = 'sync';
+    img.decoding = 'async';
     img.src = url;
-    RETAINED_REEL_IMAGES.set(url, img);
     if (typeof img.decode === 'function') {
       img.decode().catch(() => {
         // Ignore decode failures for missing/slow optional assets
@@ -283,8 +283,7 @@ export const FilmReelCoverPlate = memo(function FilmReelCoverPlate({
         <img
           src={heroBg}
           alt=""
-          loading="eager"
-          decoding="sync"
+          decoding="async"
           className="h-full w-full object-cover object-center opacity-90"
         />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_24%_52%,rgba(234,88,12,0.26)_0%,rgba(153,27,27,0.18)_34%,rgba(8,4,3,0.72)_72%,rgba(5,2,2,0.92)_100%)]" />
@@ -395,8 +394,6 @@ export const FilmReelCoverPlate = memo(function FilmReelCoverPlate({
               <img
                 src={profile.photoUrl}
                 alt={profile.fullName}
-                loading="eager"
-                decoding="sync"
                 className="h-full w-full scale-[1.22] object-cover object-[48%_48%]"
               />
             </div>
@@ -452,27 +449,21 @@ export const FilmReelAboutPlate = memo(function FilmReelAboutPlate({
   const { profile } = SEED_ZINE;
   return (
     <div
-      className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#0a0705] px-6 text-center text-[#FFF7ED]"
+      className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#070403] px-6 text-center text-[#FFF7ED]"
       style={{ contain: 'layout paint style', isolation: 'isolate' }}
     >
-      {/* Warm obsidian-amber darkroom glow (fades out with chapter text before backdrop reveals AboutView) */}
+      {/* Warm obsidian-amber darkroom glow matching Cover and AboutView */}
       <div
         aria-hidden="true"
-        data-reel-chapter-glow="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_56%_48%_at_50%_50%,rgba(245,158,11,0.22)_0%,rgba(180,83,9,0.1)_42%,#0a0705_82%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_56%_48%_at_50%_50%,rgba(245,158,11,0.22)_0%,rgba(180,83,9,0.1)_42%,#070403_82%)]"
       />
       <div
         aria-hidden="true"
-        data-reel-chapter-glow="true"
         className="pointer-events-none absolute inset-0 opacity-[0.04]"
         style={{ backgroundImage: "url('/assets/film-grain-128.png')", backgroundRepeat: 'repeat' }}
       />
 
-      <div
-        data-reel-chapter-text="true"
-        className="relative z-10 flex flex-col items-center"
-        style={{ opacity: 1 }}
-      >
+      <div className="relative z-10 flex flex-col items-center">
         <span className="font-mono text-[11px] font-medium uppercase tracking-[0.34em] text-[#FDE68A]/80">
           {lang === 'vi' ? 'CHƯƠNG 01 · 01 / 04' : 'CHAPTER 01 · 01 / 04'}
         </span>
@@ -527,7 +518,7 @@ function PlateMedia({
         src={src}
         alt={alt}
         loading="eager"
-        decoding="sync"
+        decoding="async"
         onError={() => setFailed(true)}
         className={`h-full w-full brightness-[0.86] contrast-[0.95] ${
           cropTaskbar
